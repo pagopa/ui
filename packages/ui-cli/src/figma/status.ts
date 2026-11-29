@@ -185,7 +185,7 @@ export function nextCommand(report: Omit<StatusReport, "next">): string {
     )
   }
   if (report.requests.linked.length)
-    return `answer the ${report.requests.linked.length} open design request(s) a pending node points at (${list(report.requests.linked.slice(0, 3))}) before briefing those nodes`
+    return `answer the ${report.requests.linked.length} open design request(s) a pending node points at (${list(report.requests.linked)}) before briefing those nodes`
   if (report.comments.open)
     return `pnpm ui-cli figma comments (${report.comments.open} open Figma comment(s), ${report.comments.mappedOpen} on a mapped node)`
   const census = report.surface.stats

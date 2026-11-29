@@ -86,6 +86,59 @@ export const ReducedMotionScroll: Story = {
   },
 }
 
+function CallerHandlerExample() {
+  const target = React.useRef<HTMLDivElement>(null)
+  const [clicks, setClicks] = React.useState(0)
+  return (
+    <div className="pui:grid pui:gap-4">
+      <div
+        ref={target}
+        role="region"
+        aria-label="Informazioni"
+        tabIndex={0}
+        className="pui:h-32 pui:w-64 pui:overflow-auto"
+      >
+        {Array.from({ length: 20 }, (_, index) => (
+          <p key={index} className="pui:py-2">
+            Informazione {index + 1}
+          </p>
+        ))}
+      </div>
+      <p className="pui:text-sm">{`Click del chiamante: ${clicks}`}</p>
+      <ScrollToBottom target={target} onClick={() => setClicks((value) => value + 1)} />
+    </div>
+  )
+}
+
+/** The caller's `onClick` runs next to the scroll instead of replacing it. */
+export const CallerHandler: Story = {
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
+  parameters: { a11yContract: { reflow: false } },
+  beforeEach: () => {
+    const original = window.matchMedia.bind(window)
+    const preference = spyOn(window, "matchMedia").mockImplementation((query) => {
+      const media = original(query)
+      if (query === "(prefers-reduced-motion: reduce)")
+        Object.defineProperty(media, "matches", { value: true })
+      return media
+    })
+    return () => preference.mockRestore()
+  },
+  render: () => <CallerHandlerExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const region = canvas.getByRole("region", { name: "Informazioni" })
+    const scroll = spyOn(region, "scrollTo")
+    try {
+      await userEvent.click(canvas.getByRole("button", { name: "Vai in fondo" }))
+      await expect(canvas.getByText("Click del chiamante: 1")).toBeVisible()
+      await expect(scroll).toHaveBeenCalledWith({ top: region.scrollHeight, behavior: "instant" })
+    } finally {
+      scroll.mockRestore()
+    }
+  },
+}
+
 /**
  * The same control with the engine's own preference, not a mock. It is the
  * harness proof for the `storybook-reduced-motion` pass: the story asserts the

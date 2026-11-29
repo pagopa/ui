@@ -79,7 +79,6 @@ function SideNav({
         <NavLinks
           items={items}
           profile={profile}
-          condensed={condensed}
           expandLabel={expandLabel}
           collapseLabel={collapseLabel}
         />

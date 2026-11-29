@@ -212,7 +212,6 @@ function ProductModule({
       className={cn(
         "pui:flex pui:w-full pui:min-w-0 pui:items-center pui:gap-4 pui:rounded-lg pui:border pui:border-border pui:bg-card pui:p-4",
         disabled ? "pui:cursor-not-allowed" : "pui:cursor-pointer",
-        className,
       )}
     >
       {content}
@@ -235,7 +234,7 @@ function ProductModule({
         onValueChange={() => onSelect(true)}
         name={selectName}
         disabled={disabled}
-        className="pui:@container/product-module pui:w-full pui:min-w-0"
+        className={cn("pui:@container/product-module pui:w-full pui:min-w-0", className)}
         {...props}
       >
         {row}
@@ -246,7 +245,7 @@ function ProductModule({
   return (
     <div
       data-slot="product-module"
-      className="pui:@container/product-module pui:w-full pui:min-w-0"
+      className={cn("pui:@container/product-module pui:w-full pui:min-w-0", className)}
       {...props}
     >
       {row}

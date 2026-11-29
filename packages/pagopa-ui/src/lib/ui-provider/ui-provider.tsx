@@ -49,8 +49,6 @@ interface UIContextValue {
   locale: string
   messages: Messages
   calendarLocale: CalendarLocale
-  /** Nesting depth of the provider, so the innermost theme scope wins. */
-  depth: number
   /**
    * Theme scopes from the outermost provider down to this one. An overlay reads
    * the chain of the provider it is rendered under, never of a sibling.
@@ -65,7 +63,6 @@ const UIContext = React.createContext<UIContextValue>({
   locale: "it-IT",
   messages: itMessages,
   calendarLocale: itCalendarLocale,
-  depth: 0,
   themeChain: [],
 })
 
@@ -201,7 +198,6 @@ function UIProvider({
       calendarLocale:
         calendarLocale ??
         (locale === undefined ? parent.calendarLocale : calendarLocaleFor(locale)),
-      depth: parent.depth + 1,
       themeChain,
       portalHost: overlayRoot,
     }),

@@ -69,6 +69,9 @@ export const LinkBadges: Story = {
     const links = within(canvasElement).getAllByRole("link")
     await expect(links).toHaveLength(5)
     for (const link of links) {
+      // The pill lays out at 24px on its own: the caption line box plus the
+      // vertical padding and border reach the target, so `min-h-6`/`min-w-6`
+      // only pin it. The assertion fails if the type or padding ever shrinks it.
       const box = link.getBoundingClientRect()
       await expect(box.height).toBeGreaterThanOrEqual(24)
       await expect(box.width).toBeGreaterThanOrEqual(24)

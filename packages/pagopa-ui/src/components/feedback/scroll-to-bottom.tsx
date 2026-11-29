@@ -19,6 +19,9 @@ function ScrollToBottom({
   label: labelProp,
   className,
   ref,
+  type = "button",
+  onClick,
+  "aria-label": ariaLabel,
   ...props
 }: ScrollToBottomProps) {
   const t = useMessages("scrollToBottom")
@@ -43,11 +46,13 @@ function ScrollToBottom({
       data-slot="scroll-to-bottom"
       {...props}
       ref={ref}
-      type="button"
+      type={type}
       size="icon"
       className={cn("pui:size-14 pui:rounded-full pui:shadow-32", className)}
-      aria-label={label}
-      onClick={() => {
+      aria-label={ariaLabel ?? label}
+      onClick={(event) => {
+        onClick?.(event)
+        if (event.defaultPrevented) return
         const element = target?.current
         const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "instant"

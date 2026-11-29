@@ -6,8 +6,11 @@ import { Avatar } from "@/components/content/avatar"
 import { CorrectionTag } from "@/components/content/correction-tag"
 import { Tag } from "@/components/content/tag"
 import { ErrorState } from "@/components/feedback/error-state"
+import { ScrollToBottom } from "@/components/feedback/scroll-to-bottom"
 import { SuccessState } from "@/components/feedback/success-state"
 import { WaitingState } from "@/components/feedback/waiting-state"
+import { ProductModule } from "@/components/composites/product-module"
+import { SideNav } from "@/components/navigation/side-nav"
 import { DatePicker } from "@/components/inputs/date-picker"
 import { Separator } from "@/components/primitives/separator"
 
@@ -113,4 +116,40 @@ test("stamps the separator root once when the padding wrapper draws the line", (
   expect(slots).toHaveLength(1)
   expect(html).toContain('id="sep-2"')
   expect(html).toContain('data-slot="separator-line"')
+})
+
+test("lands the caller's className on the product module root in every variant", () => {
+  const variants = [
+    <ProductModule key="action" title="Carta" action={{ label: "Attiva" }} className="probe" />,
+    <ProductModule key="radio" title="Carta" onSelect={() => undefined} className="probe" />,
+    <ProductModule key="legacy" name="Carta" className="probe" />,
+  ]
+
+  for (const element of variants) {
+    const html = render(element)
+    const root = html.slice(0, html.indexOf(">"))
+
+    expect(root).toContain('data-slot="product-module"')
+    expect(root).toContain("probe")
+    expect(html.match(/probe/g)).toHaveLength(1)
+  }
+})
+
+test("keeps the caller's button type and accessible name on the scroll control", () => {
+  const html = render(<ScrollToBottom type="submit" aria-label="Torna in fondo" />)
+
+  const button = html.slice(0, html.indexOf(">"))
+  expect(button).toContain('type="submit"')
+  expect(button).toContain('aria-label="Torna in fondo"')
+})
+
+test("keeps the mobile disclosure readable when the rail is condensed", () => {
+  const html = render(<SideNav condensed items={[{ label: "Pagamenti", href: "/pagamenti" }]} />)
+
+  const disclosure = html.slice(html.indexOf("<details"), html.indexOf("</details>"))
+  expect(disclosure).toContain("Pagamenti")
+  expect(disclosure).not.toContain("pui:sr-only")
+
+  // The desktop rail still hides its labels until it expands.
+  expect(html.slice(html.indexOf('data-slot="side-nav-panel"'))).toContain("pui:sr-only")
 })
