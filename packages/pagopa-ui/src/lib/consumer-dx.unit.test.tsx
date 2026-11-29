@@ -180,7 +180,7 @@ const requiredSuffixCases: [string, React.ReactElement][] = [
 ]
 
 test.each(requiredSuffixCases)(
-  "announces the caller's required suffix on the %s",
+  "renders the caller's required suffix on the %s",
   (_name, element) => {
     const html = render(element)
 

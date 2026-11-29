@@ -36,9 +36,10 @@ export interface DragAndDropProps
   multiple?: boolean
   name?: string
   /**
-   * Class of the drop card. `ref`, `style`, `id` and the remaining `div`
-   * attributes reach the field root that holds the label and the card, while
-   * the class styles the surface a page sizes and paints.
+   * Class of the drop card. `ref`, `style` and the remaining `div` attributes
+   * reach the field root that holds the label and the card, while the class
+   * styles the surface a page sizes and paints. `id` is the exception: it names
+   * the hidden file input the label and the error text point at.
    */
   className?: string
   onFilesChange?: (files: File[]) => void

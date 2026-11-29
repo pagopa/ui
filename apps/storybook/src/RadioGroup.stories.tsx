@@ -62,6 +62,7 @@ export const WithError: Story = {
     legend: "Canale di pagamento",
     error: "Seleziona un canale per continuare.",
     required: true,
+    requiredLabel: "(campo obbligatorio qui)",
   },
   render: (args) => (
     <RadioGroup {...args}>
@@ -69,4 +70,13 @@ export const WithError: Story = {
       <RadioField value="office" label="Presso uno sportello" />
     </RadioGroup>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // The caller's suffix reaches the accessible name, not just the markup.
+    const group = canvas.getByRole("radiogroup", {
+      name: "Canale di pagamento (campo obbligatorio qui)",
+    })
+    await expect(group).toHaveAttribute("aria-invalid", "true")
+    await expect(group).toHaveAccessibleDescription("Seleziona un canale per continuare.")
+  },
 }

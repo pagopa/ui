@@ -187,7 +187,7 @@ export const RadioFieldFeedback: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const group = canvas.getByRole("radiogroup", { name: "Canale con verifica" })
+    const group = canvas.getByRole("radiogroup", { name: "Canale con verifica (obbligatorio)" })
     await expect(group).toBeVisible()
     await expect(group).toHaveAttribute("aria-required", "true")
 
