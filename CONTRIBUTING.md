@@ -497,6 +497,24 @@ workflow. Alongside the Nx checks below, it formats projects and runs
 `validate`, `trivy` and Terraform plans for infrastructure projects under the
 `infra-<env>-ci` GitHub environments.
 
+Those plans follow Nx affectedness, and Nx carries `{workspaceRoot}/nx.json` in
+the inputs of every target: the reusable workflow selects the environments from
+`nx affected`, so a change to a workspace-global file — `nx.json`,
+`pnpm-lock.yaml`, `tsconfig.base.json`, `.tflint.hcl`, `trivy.yml` — plans every
+infrastructure environment even when no file under `infra/` moved. The plans
+then wait for their environment approval, which is the expected answer on a
+frontend pull request: approving them is cheaper than the alternatives, because
+`nx.json` is not a configurable input and `validate.yaml` is one delegated job
+with no per-job gate, so scoping the plans to `infra/**` belongs to the reusable
+workflow. Nx names the file as the reason every project is affected:
+
+```bash
+pnpm nx show projects --affected --files=nx.json -t=validate --explain
+```
+
+A pull request that touches none of those five files already runs no Terraform
+job.
+
 Terraform roots under `infra/` are inferred by `@pagopa/nx-terraform`. Shared
 Terraform modules live in `_modules` directories; changing one marks every
 project in its area as affected. Projects with a `Dockerfile` are inferred by
