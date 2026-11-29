@@ -1,3 +1,47 @@
+## 0.1.12 (2026-11-29)
+
+### 🚀 Features
+
+- feat(icons): render the subpath icon exports through the Icon shell ([#214](https://github.com/pagopa/ui/pull/214), [#199](https://github.com/pagopa/ui/issues/199))
+
+  `@pagopa/ui/icons/<slug>` resolved straight to the generated module, so an import from it shipped a bare `svg`: no `.pagopa-icon` class for consumer CSS to exempt, no decorative default, and `size`/`aria-*` ignored. Each generated module now wraps the drawing in that shell, and artwork ids are compiled from `useId()`, so two instances of one glyph can no longer collide on a DOM id.
+
+  BREAKING: a subpath icon no longer accepts `width`, `height` or `children`; it takes the published `GlyphProps` (`size`, `decorative`, `label`, `className` and the SVG attributes). `IconComponent` is no longer exported: use `Glyph`, which is what `DropdownItem.icon` takes. A `Glyph` is not a drawing, so `<Icon source={Glyph} />` is a compile error instead of a silently prop-less icon.
+
+- feat(components): host props and refs, a text contract, theme-aware portals and lighter tables ([#214](https://github.com/pagopa/ui/pull/214), [#199](https://github.com/pagopa/ui/issues/199))
+
+  Every public component now forwards `className`, `ref` and the host element attributes to its root (`Table`, `Header`, `Footer`, `Preheader`, `SideNav`, `Pagination`, `Snackbar`, `DatePicker`, `Dropdown`), and every public root carries a stable `data-slot` so a scoped CSS reset can target it.
+
+  Every rendered and announced string moved into the message dictionary, with a caller prop over the default: `Cookies` (`label`, `closeLabel`, `learnMoreLabel`, `rejectLabel`, `acceptLabel`), `CheckoutModule` (`amountLabel`, `noticeCodeLabel`, `legacyTitle`, `legacyDescription`, `legacySuggestion`, `continueLabel`, `editLabel`), the required suffix on the field and choice components (`requiredLabel`), and the calendar locales, which `DatePicker` now accepts through the provider.
+
+  Portalled overlays inherit the provider's theme scope: `Dialog`, `Drawer`, `Popover`, `Tooltip`, `SelectField`, `Autocomplete` and `Dropdown` resolve the tokens of the `UIProvider` they belong to instead of the first one mounted. `Table` draws its built-in illustrations per pictogram module instead of importing the catalogue.
+
+  BREAKING: the message dictionary gained required keys, so a full dictionary passed to `UIProvider` must add them; a partial dictionary merged over the defaults needs no change.
+
+
+### 🩹 Fixes
+
+- fix(ui-provider): keep each provider's theme scope to its own portals ([#214](https://github.com/pagopa/ui/pull/214), [#199](https://github.com/pagopa/ui/issues/199))
+
+  All mounted providers shared one theme scope list and one portal host, so two sibling `UIProvider` trees bled their tokens into each other's overlays, and an inline token override rewrote every custom property on the shared host on each render. Each provider now owns its portal host and applies its own scope chain, and the provider root keeps its inline style so the properties still inherit to in-provider descendants.
+
+- fix(a11y): measurable focus contrast, opaque badges and a 24px stepper target ([#214](https://github.com/pagopa/ui/pull/214), [#199](https://github.com/pagopa/ui/issues/199))
+
+  Button, PinPoint, Badge, Accordion and CarouselStepper now meet the WCAG 2.1/2.2 AA focus and target rules: every keyboard focus cue has a measurable contrast against its background, `Badge` is opaque, and the stepper hit target reaches 24px. The story harness also splits reduced-motion from forced-colors and proves the text stays readable at 200% zoom.
+
+- chore(figma): record the propsMap of the checkbox, radio and drawer nodes ([#214](https://github.com/pagopa/ui/pull/214), [#199](https://github.com/pagopa/ui/issues/199))
+- fix(components): forward the caller's handler, size and area on four pre-release defects ([#214](https://github.com/pagopa/ui/pull/214), [#199](https://github.com/pagopa/ui/issues/199))
+
+  `ScrollToBottom` spread the host props and then overwrote `type`, `aria-label` and `onClick`, so a caller's click handler never ran: it now runs the handler first and skips the scroll when the handler cancelled the event, and `type` and `aria-label` are overridable.
+
+  `ProductModule` put the caller's `className` on the inner card in the `radio` variant and on the outer wrapper elsewhere: it now lands on the root of every variant.
+
+  `SideNav` passed `condensed` to the mobile disclosure, where the `sr-only` labels gate on a desktop-only group, so a condensed rail hid the labels on mobile: the disclosure keeps its text now, and the desktop rail still collapses.
+
+### ❤️ Thank You
+
+- Danilo Spinelli @gunzip
+
 ## 0.1.11 (2026-11-28)
 
 ### 🚀 Features
