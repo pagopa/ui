@@ -112,25 +112,24 @@ function SideNav({
   )
 }
 
+// The labels are resolved once by the public component; this list never
+// re-reads the dictionary to find a default it already holds.
 function NavLinks({
   items,
   profile,
   nested = false,
   condensed = false,
-  expandLabel: expandLabelProp,
-  collapseLabel: collapseLabelProp,
+  expandLabel,
+  collapseLabel,
 }: {
   items: NavItem[]
   profile?: SideNavProfile
   nested?: boolean
   condensed?: boolean
-  expandLabel?: (label: string) => string
-  collapseLabel?: (label: string) => string
+  expandLabel: (label: string) => string
+  collapseLabel: (label: string) => string
 }) {
   const Link = useLinkComponent()
-  const t = useMessages("sideNav")
-  const expandLabel = expandLabelProp ?? t.expandLabel
-  const collapseLabel = collapseLabelProp ?? t.collapseLabel
   return (
     <>
       <ul>
