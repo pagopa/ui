@@ -43,7 +43,19 @@ export function App() {
 ```
 
 The provider renders the root the token variables are published on; a component
-tree outside it is unstyled. The stylesheet encapsulates with CSS cascade layers
+tree outside it is unstyled. `className` and `style` land on that same root, and
+a `--*` declaration or a theme class also reaches the overlays: dialogs,
+popovers, drawers, tooltips, dropdown menus, selects and autocompletes mount in a
+library-owned root appended to `document.body`, which repeats the innermost
+provider's theme scope.
+
+```tsx
+<UIProvider className="brand-theme" style={{ "--pui-primary": "#0b3ee3" }}>
+  {children}
+</UIProvider>
+```
+
+The stylesheet encapsulates with CSS cascade layers
 and `:where()` rather than `@scope`, so it needs nothing beyond layer support:
 Chrome 99+, Safari 15.4+ or Firefox 97+.
 
@@ -64,9 +76,12 @@ each one with its literal, so the stylesheet a consumer loads declares none.
 `@pagopa/ui/tokens.css` ships the block alone for a page that does not load the
 component stylesheet, and `@pagopa/ui/tokens.dtcg.json` is the same contract in
 Design Tokens Community Group format, every `$value` the value the stylesheet
-declares. The `--pui-*` properties are the override surface: setting one on a
-root above the components restyles them. A rename is a breaking change listed in
-the changelog. See the
+declares. The `--pui-*` properties are the override surface, and where you set
+one decides what it reaches: on `UIProvider`'s `style` or `className` it themes
+the provider and everything it portals, on an element inside the provider it
+themes only that subtree, and on an ancestor above the provider it is shadowed
+by the provider's own declaration and reaches nothing. A rename is a breaking
+change listed in the changelog. See the
 [tokens guide](../../apps/storybook/src/guides/tokens.md) for the loading
 options and the two examples.
 
@@ -144,7 +159,21 @@ import { UIProvider, enMessages } from "@pagopa/ui"
 ```
 
 `locale` is the BCP 47 code the components format with; `calendarLocale` takes
-a react-day-picker locale. Override a single label, leaving the rest Italian:
+a day-grid locale, either a `react-day-picker` locale you already have or one of
+the two the package ships. They are exported as values, so a strict install
+never has to add `react-day-picker` to its own manifest:
+
+```tsx
+import { itCalendarLocale, enUSCalendarLocale } from "@pagopa/ui"
+
+;<UIProvider locale="en-US" calendarLocale={enUSCalendarLocale}>
+  {children}
+</UIProvider>
+```
+
+Left out, `calendarLocale` follows `locale`: the Italian grid under an `it`
+locale, the English one otherwise. Override a single label, leaving the rest
+Italian:
 
 ```tsx
 <UIProvider messages={{ pagination: { previousLabel: "Indietro" } }}>

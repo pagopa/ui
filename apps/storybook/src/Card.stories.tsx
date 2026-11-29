@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { Icon } from "@/components/icons/icon"
 import { Default as ArrowIcon } from "@/components/icons/generated/arrow"
 
 import { Badge } from "@/components/primitives/badge"
@@ -14,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/primitives/card"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 interface ServiceCardProps {
   size?: "default" | "sm"
@@ -38,7 +38,7 @@ function ServiceCard({ size, variant }: ServiceCardProps) {
       <CardFooter className="pui:justify-end pui:bg-muted">
         <Button variant="ghost">
           Apri il servizio
-          <Icon source={ArrowIcon} aria-hidden="true" />
+          <ArrowIcon aria-hidden="true" />
         </Button>
       </CardFooter>
     </Card>
@@ -55,6 +55,9 @@ const meta = {
     variant: { control: "select", options: ["default", "product", "product-image"] },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     docs: {
       description: {
         component:

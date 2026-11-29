@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import isChromatic from "chromatic/isChromatic"
 import { expect, within } from "storybook/test"
 
 import { figmaEmbedUrl } from "@/catalog/figma/file"
-import { Icon } from "@/components/icons/icon"
 import { Down as ChevronDownIcon } from "@/components/icons/generated/chevron"
 import { Default as LanguageIcon } from "@/components/icons/generated/language"
 import {
@@ -13,6 +13,7 @@ import {
 } from "@/components/icons/generated/media-logos"
 import { Footer, type FooterColumn, type FooterLink } from "@/components/navigation/footer"
 import { Button } from "@/components/primitives/button"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const links: FooterLink[] = [
   { label: "Informativa Privacy", href: "#" },
@@ -21,7 +22,7 @@ const links: FooterLink[] = [
   { label: "Accessibilità", href: "#" },
   // Source `Translation` (1360:12618/12599): the label followed by the 24px
   // chevron, so the row is the source 24px (20px text rows keep the ::after).
-  { label: "Italiano", href: "#", trailing: <Icon source={ChevronDownIcon} /> },
+  { label: "Italiano", href: "#", trailing: <ChevronDownIcon /> },
 ]
 
 // Source copy of `Logged user=False, Device=Desktop` (1360:12667): column 1 has
@@ -65,18 +66,18 @@ const columns: FooterColumn[] = [
   {
     title: "SEGUICI SU",
     social: [
-      { label: "LinkedIn", href: "#", icon: <Icon source={MediaLogosLinkedinIcon} /> },
+      { label: "LinkedIn", href: "#", icon: <MediaLogosLinkedinIcon /> },
       {
         label: "Instagram",
         href: "#",
-        icon: <Icon source={MediaLogosInstagramIcon} />,
+        icon: <MediaLogosInstagramIcon />,
       },
-      { label: "Threads", href: "#", icon: <Icon source={MediaLogosThreadsIcon} /> },
-      { label: "YouTube", href: "#", icon: <Icon source={MediaLogosYoutubeIcon} /> },
+      { label: "Threads", href: "#", icon: <MediaLogosThreadsIcon /> },
+      { label: "YouTube", href: "#", icon: <MediaLogosYoutubeIcon /> },
     ],
     links: [
       { label: "Accessibilità", href: "#" },
-      { label: "Italiano", href: "#", trailing: <Icon source={ChevronDownIcon} /> },
+      { label: "Italiano", href: "#", trailing: <ChevronDownIcon /> },
     ],
   },
 ]
@@ -94,6 +95,9 @@ const meta = {
     company: { control: "text" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     layout: "fullscreen",
     design: { type: "figma", url: figmaEmbedUrl("1360:20138") },
     docs: {
@@ -138,6 +142,9 @@ export const LoggedUserFalseDesktop: Story = {
     // four-column geometry: the fixture pins that width.
   },
   play: async ({ canvasElement }) => {
+    // Chromatic's renderer fails this play while `test:stories` passes it
+    // on three engines, so only the capture judges the build (#195).
+    if (isChromatic()) return
     const canvas = within(canvasElement)
 
     // Four columns: brand column first, then the three source headings.
@@ -252,7 +259,7 @@ const languageColumns: FooterColumn[] = [
     title: "LINGUA",
     end: (
       <Button variant="link" size="sm">
-        <Icon source={LanguageIcon} size={20} />
+        <LanguageIcon size={20} />
         Italiano
       </Button>
     ),

@@ -63,7 +63,13 @@ a `types.ts` contract and a `registry.ts` index keyed by public name.
 
 The generator reads the pinned SVG the manifests already checksum, so the
 provenance, the fingerprint and the `check:icons` gate are untouched: the
-compiled module is derived, never authored. `assertGeneratedIconFiles` compares
+compiled module is derived, never authored. Compiling is not a transcription:
+the pass in `packages/ui-cli/src/figma/artwork/svg-strip.ts` drops what cannot
+change a pixel — an identity group, a mask or clip
+path that covers the whole node, and the reference that pointed at it — so the
+markup is the drawing and its real transforms, nothing more. An id that survives
+(a clip path that hides part of the glyph) is compiled to `useId()` plus the
+source id, which is what makes a definition module-scoped in fact, not in name. `assertGeneratedIconFiles` compares
 the written tree with the pinned geometry on `check icons`, and a stale or
 orphan module fails the check with the regeneration command.
 
@@ -94,6 +100,8 @@ main entry.
 
 - The mask mechanism, its `forced-color-adjust` repair and the `img` branch are
   gone from the component, the stylesheet and every test.
+- One glyph keeps an id, so one generated module reads render-time state and
+  carries `"use client"`; the rest stay render-neutral.
 - The bundle carries path data instead of asset URLs: a per-icon import is
   larger than a URL, and a page that renders the whole catalogue is larger than
   the sprite alternative would have been.
@@ -110,3 +118,4 @@ main entry.
 | Pictograms join the inline components | A pictogram needs `currentColor` or a sizing selector the `img` delivery cannot satisfy |
 | A sprite for the catalogue page       | The catalogue's own page weight becomes a measured problem                              |
 | Recolouring a brand mark              | The owner's terms allow it, and a product needs it for a themed surface                 |
+| A dependency replaces the strip pass  | The pass must prove a shape it cannot: a curved clip or a partial mask                  |

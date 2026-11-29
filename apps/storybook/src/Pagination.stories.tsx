@@ -1,11 +1,13 @@
 import * as React from "react"
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite"
+import isChromatic from "chromatic/isChromatic"
 import { expect, fn, userEvent, within } from "storybook/test"
 
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import { Pagination } from "@/components/navigation/pagination"
 
 import paginationGuide from "./guides/pagination.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const selectEmptyPage = fn()
 
@@ -36,6 +38,9 @@ const meta = {
     onPageChange: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     docs: {
       description: {
         component: `Application-controlled pagination: the current page is normalised, the controls stay native buttons, the ellipses are decorative and not announced.
@@ -134,6 +139,9 @@ export const CollapseWidth: Story = {
     </div>
   ),
   play: async ({ canvasElement }) => {
+    // Chromatic's renderer fails this play while `test:stories` passes it
+    // on three engines, so only the capture judges the build (#195).
+    if (isChromatic()) return
     const region = (width: number) => {
       const wrapper = canvasElement.querySelector<HTMLElement>(`[data-pagination-width="${width}"]`)
       if (!wrapper) throw new Error(`Missing the ${width}px pagination region`)

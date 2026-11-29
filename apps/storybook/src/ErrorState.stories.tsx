@@ -4,6 +4,7 @@ import { expect, within } from "storybook/test"
 import { ErrorState } from "@/components/feedback/error-state"
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Feedback/ErrorState",
@@ -18,6 +19,9 @@ const meta = {
     code: { control: "text" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("749:5695") },
     layout: "fullscreen",
     docs: {
@@ -65,20 +69,20 @@ const sourceArgs = {
 }
 
 export const Playground: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   // The fixture carries the source state (code row + both actions, `749:5694`).
   args: { code: sourceArgs.code, actions: sourceArgs.actions },
 }
 
 export const WithAction: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   args: { actions: <Button>Riprova</Button> },
 }
 
 export const WithCode: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   args: {
     code: "PPT_001",

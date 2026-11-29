@@ -25,6 +25,32 @@ function declaredFlag(args: ArgsDef, token: string): ArgsDef[string] | undefined
   return negated?.type === "boolean" ? negated : undefined
 }
 
+// A retired node stays in the tree so the old spelling can point at the new
+// one: a guide, a workflow or a printed hint that still names it is exactly what
+// this gate is for, so the retired node reads as unresolved rather than as a
+// command that works.
+const RETIRED = /^Retired: use (.+)$/
+
+function retirement(command: CommandDef, path: readonly string[]): string | null {
+  const description = readable(command.meta)?.description
+  const match = typeof description === "string" ? RETIRED.exec(description) : null
+  return match
+    ? `retired ui-cli command "${["ui-cli", ...path].join(" ")}" — use ${match[1]}`
+    : null
+}
+
+// A flag consumes the token after it when the flag declares a value and the
+// token is one: `--flag=value` already carries its value, and a following
+// `--other` is a flag, never a value.
+function consumesValue(
+  declared: NonNullable<ReturnType<typeof declaredFlag>>,
+  token: string,
+  next: string | undefined,
+): boolean {
+  if (next === undefined || token.includes("=")) return false
+  return declared.type === "string" ? !next.startsWith("--") : acceptsOptionalValue(declared, next)
+}
+
 export function unresolvedCliTokens(root: CommandDef, tokens: readonly string[]): string | null {
   let command = root
   const path: string[] = []
@@ -35,19 +61,9 @@ export function unresolvedCliTokens(root: CommandDef, tokens: readonly string[])
     if (token.startsWith("-")) {
       const declared = declaredFlag(args, token)
       if (!declared) return `unknown ui-cli flag ${token} for "${["ui-cli", ...path].join(" ")}"`
-      if (
-        declared.type === "string" &&
-        !token.includes("=") &&
-        tokens[index + 1] !== undefined &&
-        !tokens[index + 1].startsWith("--")
-      )
-        index += 1
-      else if (
-        !token.includes("=") &&
-        tokens[index + 1] !== undefined &&
-        acceptsOptionalValue(declared, tokens[index + 1])
-      )
-        index += 1
+      const retiredFlag = RETIRED.exec(declared.description ?? "")
+      if (retiredFlag) return `retired ui-cli flag ${token} — use ${retiredFlag[1]}`
+      if (consumesValue(declared, token, tokens[index + 1])) index += 1
       continue
     }
     const subCommands = readable(command.subCommands)
@@ -59,6 +75,8 @@ export function unresolvedCliTokens(root: CommandDef, tokens: readonly string[])
       if (!resolved) return null
       command = resolved
       path.push(token)
+      const retired = retirement(resolved, path)
+      if (retired) return retired
       continue
     }
     if (!Object.values(args).some((arg) => arg.type === "positional"))

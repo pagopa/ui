@@ -45,6 +45,7 @@ function Separator({
           padding === 0 ? undefined : verticalPaddingClasses[padding],
           className,
         )}
+        {...props}
       >
         <span
           aria-hidden="true"
@@ -65,25 +66,44 @@ function Separator({
     )
   }
 
-  const line = (
-    <SeparatorPrimitive
-      data-slot="separator"
-      orientation={orientation}
-      className={cn(
-        "pui:shrink-0 pui:bg-border pui:data-horizontal:h-px pui:data-horizontal:w-full pui:data-vertical:w-px pui:data-vertical:self-stretch",
-        padding === 0 && className,
-      )}
-      {...props}
-    />
+  const lineClassName = cn(
+    "pui:shrink-0 pui:bg-border pui:data-horizontal:h-px pui:data-horizontal:w-full pui:data-vertical:w-px pui:data-vertical:self-stretch",
+    padding === 0 && className,
   )
-  if (padding === 0) return line
+
+  // The padded variants wrap the line, so the wrapper is the root: it carries
+  // `data-slot="separator"` and the caller's attributes, and the line inside is
+  // a part of it rather than a second root.
+  if (padding === 0) {
+    return (
+      <SeparatorPrimitive
+        data-slot="separator"
+        orientation={orientation}
+        className={lineClassName}
+        {...props}
+      />
+    )
+  }
   if (orientation === "vertical") {
-    return <div className={cn(verticalPaddingClasses[padding], className)}>{line}</div>
+    return (
+      <div
+        data-slot="separator"
+        className={cn(verticalPaddingClasses[padding], className)}
+        {...props}
+      >
+        <SeparatorPrimitive
+          data-slot="separator-line"
+          orientation={orientation}
+          className={lineClassName}
+        />
+      </div>
+    )
   }
   return (
     <div
-      data-slot="separator-padding"
+      data-slot="separator"
       className={cn("pui:flex pui:w-full pui:items-center", className)}
+      {...props}
     >
       <span
         aria-hidden="true"
@@ -91,11 +111,10 @@ function Separator({
         className={cn("pui:h-px pui:shrink-0", horizontalInsetClasses[padding])}
       />
       <SeparatorPrimitive
-        data-slot="separator"
+        data-slot="separator-line"
         data-separator-segment=""
         orientation={orientation}
         className="pui:min-w-0 pui:flex-1 pui:bg-border pui:data-horizontal:h-px"
-        {...props}
       />
       <span
         aria-hidden="true"

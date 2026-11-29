@@ -7,6 +7,7 @@ import { SourceFrame } from "./support/source-frame"
 import { DialogTemplate } from "./templates/DialogTemplate"
 
 import templatesGuide from "./guides/templates.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 // The source composition of set `1909:98992`: the dialog copy, the option row
 // and the two actions. The copy is caller-owned (a template ships behaviour,
@@ -51,6 +52,9 @@ const meta = {
   component: DialogTemplate,
   args: { title: sourceTitle, description: sourceDescription },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     // The frame stories render the dialog statically: there is no open
     // lifecycle to own the focus or answer Escape.
     a11yContract: { dialog: false },

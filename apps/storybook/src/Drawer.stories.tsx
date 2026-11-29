@@ -4,11 +4,11 @@ import { expect, screen, userEvent, waitFor, within } from "storybook/test"
 
 import { Drawer, DrawerClose } from "@/components/overlays/drawer"
 import { Button } from "@/components/primitives/button"
-import { Icon } from "@/components/icons/icon"
 import { Default as FlagIcon } from "@/components/icons/generated/flag"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import drawerGuide from "./guides/drawer.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Overlays/Drawer",
@@ -38,6 +38,9 @@ const meta = {
     closeLabel: { control: "text" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     docs: {
       description: {
         component: `Side panel with a focus trap, Escape to close and focus restore to the trigger.\n\n${drawerGuide}`,
@@ -134,7 +137,7 @@ function SourceFrame({ direction }: { direction: "bottom" | "right" }) {
         }
         title="Drawer title"
         description={<SourceDescription />}
-        icon={<Icon source={FlagIcon} size={40} className="pui:text-primary" />}
+        icon={<FlagIcon size={40} className="pui:text-primary" />}
         footer={<Button className="pui:w-full pui:tablet:w-auto">Primary</Button>}
         footerPlacement="flow"
         showHandle={false}

@@ -3,13 +3,13 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, userEvent, within } from "storybook/test"
 
 import { Banner } from "@/components/feedback/banner"
-import { Icon } from "@/components/icons/icon"
 import { Default as EmojiObjectsIcon } from "@/components/icons/generated/emoji-objects"
 import { PagoPAPictogram } from "@/components/icons/PagoPAPictogram"
 import { Chip } from "@/components/inputs/chips"
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import bannerGuide from "./guides/banners.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 type BannerSourceArgs = Pick<
   React.ComponentProps<typeof Banner>,
@@ -86,7 +86,7 @@ function SourceBannerCase({
       }
       icon={
         tertiary && color !== "grey" ? (
-          <Icon source={EmojiObjectsIcon} size={24} className="pui:text-choice-icon" />
+          <EmojiObjectsIcon size={24} className="pui:text-choice-icon" />
         ) : undefined
       }
       pictogram={
@@ -130,6 +130,9 @@ const meta = {
     onDismiss: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("261:6501") },
     docs: {
       description: {

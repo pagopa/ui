@@ -14,6 +14,7 @@ import {
   Button,
   CheckoutModule,
   Chip,
+  CorrectionTag,
   CheckboxField,
   DatePicker,
   DatePickerField,
@@ -21,8 +22,11 @@ import {
   DialogClose,
   Drawer,
   DrawerClose,
+  enUSCalendarLocale,
+  enMessages,
   iconNames,
   Image,
+  itCalendarLocale,
   InputChip,
   MenuDropdown,
   MultiSelectField,
@@ -54,6 +58,7 @@ import {
 } from "__PAGOPA_UI_PACKAGE__"
 import { Feedback as EntryFeedback } from "__PAGOPA_UI_PACKAGE__/icons"
 import Feedback from "__PAGOPA_UI_PACKAGE__/icons/feedback"
+import MailErrorIcon from "__PAGOPA_UI_PACKAGE__/icons/mail-error"
 import "__PAGOPA_UI_PACKAGE__/styles.css"
 
 const sourceIconVariants = [
@@ -1008,9 +1013,60 @@ function ConsumerOverlays() {
   )
 }
 
-// The controlled disclosure: the caller owns the open sections, so URL state or
-// a form opens one, and the caller reads the root through the contract it
-// forwarded.
+// The seams a consumer only meets outside the workspace: two instances of one
+// id-scoped glyph (the first hidden), a theme scope that has to reach a portal,
+// and the two message dictionaries of the provider.
+function ConsumerSeams() {
+  return (
+    <section aria-label="Cuciture del pacchetto" style={{ display: "grid", gap: 16 }}>
+      {/* The first copy is hidden, so a shared clip id would resolve to ink the
+          reader never sees and the visible copy would paint nothing. */}
+      <div data-testid="consumer-duplicate-icon-hidden" style={{ display: "none" }}>
+        <MailErrorIcon size={24} />
+      </div>
+      <div data-testid="consumer-duplicate-icon-visible">
+        <MailErrorIcon size={24} />
+      </div>
+      <div data-testid="consumer-locale-it">
+        <CorrectionTag status="valid" />
+      </div>
+      <div data-testid="consumer-locale-en">
+        <UIProvider locale="en-US" messages={enMessages}>
+          <CorrectionTag status="valid" />
+        </UIProvider>
+      </div>
+      <UIProvider
+        className="consumer-theme-scope"
+        style={{ "--pui-primary": "rgb(0, 90, 212)", color: "var(--pui-primary)" }}
+      >
+        <div data-testid="consumer-theme-inline">Tema del provider</div>
+        <Dialog
+          trigger={
+            <Button id="consumer-theme-dialog-trigger" variant="outline">
+              Apri dialogo a tema
+            </Button>
+          }
+          title="Dettagli a tema"
+        >
+          <p data-testid="consumer-theme-portal">Contenuto in portale</p>
+        </Dialog>
+      </UIProvider>
+      {/* The day grid a consumer needs is the library's dependency, not its
+          own: the runtime values cross the package boundary on their own. */}
+      <div data-testid="consumer-calendar-locales">
+        <output data-testid="consumer-calendar-locale-it">{itCalendarLocale.code}</output>
+        <output data-testid="consumer-calendar-locale-en">{enUSCalendarLocale.code}</output>
+        <DatePicker
+          label="Data con calendario italiano"
+          calendarLocale={itCalendarLocale}
+          onConfirm={() => undefined}
+          onCancel={() => undefined}
+        />
+      </div>
+    </section>
+  )
+}
+
 function ConsumerDisclosure() {
   const [value, setValue] = React.useState<string[]>(["uno"])
   const [root, setRoot] = React.useState<HTMLDivElement | null>(null)
@@ -1135,6 +1191,7 @@ function Consumer() {
         {submitted}
       </output>
       <ConsumerOverlays />
+      <ConsumerSeams />
       <ConsumerDisclosure />
       <Dialog
         trigger={
@@ -1186,10 +1243,11 @@ function Consumer() {
         }}
       >
         {/* The icon family ships on its own entry, so a consumer that names one
-            icon bundles that component and no other artwork. */}
+            icon bundles that component and no other artwork. The glyph owns the
+            drawing and the shell owns the box, so the box is `size`. */}
         <div style={{ display: "flex", gap: 8, color: "var(--pui-primary)" }}>
-          <Feedback aria-hidden width={24} height={24} />
-          <EntryFeedback aria-hidden width={24} height={24} />
+          <Feedback aria-hidden size={24} />
+          <EntryFeedback aria-hidden size={24} />
         </div>
         {iconCases.map(({ name, variant }) => (
           <div

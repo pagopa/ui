@@ -17,7 +17,7 @@
       "options": {
         "script": "format"
       },
-      "cache": true,
+      "cache": false,
       "configurations": {
         "ci": {
           "script": "format:check"
@@ -36,11 +36,7 @@
         },
         "cwd": "packages/ui-cli"
       },
-      "inputs": [
-        "default",
-        "{workspaceRoot}/packages/ui-cli/**",
-        "{workspaceRoot}/packages/pagopa-ui/src/index.css"
-      ],
+      "inputs": ["default", "tooling", "{workspaceRoot}/packages/pagopa-ui/src/index.css"],
       "executor": "nx:run-commands",
       "cache": true,
       "outputs": []

@@ -1,12 +1,12 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 
-import { Icon } from "@/components/icons/icon"
 import { Default as StorefrontIcon } from "@/components/icons/generated/storefront"
 import { PinPoint } from "@/components/overlays/pin-point"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
+import { expectFocusContrast, focusWithKeyboard } from "./support/a11y-contract"
 import pinPointGuide from "./guides/pin-point.md?raw"
 
 const meta = {
@@ -67,6 +67,41 @@ export const PinPointSelection: Story = {
     await expect(pin).toHaveAttribute("aria-pressed", "false")
     await userEvent.click(pin)
     await expect(pin).toHaveAttribute("aria-pressed", "true")
+    await focusWithKeyboard(pin)
+    await expectFocusContrast(pin)
+  },
+}
+
+const callerClick = fn()
+const callerPressed = fn()
+
+export const CallerHandlerComposes: Story = {
+  render: () => (
+    <MapSurface>
+      <PinPoint
+        label="Sede del Comune"
+        x={38}
+        y={54}
+        onClick={callerClick}
+        onPressedChange={callerPressed}
+        style={{ backgroundColor: "rgb(255, 0, 0)" }}
+      />
+    </MapSurface>
+  ),
+  play: async ({ canvasElement }) => {
+    const pin = within(canvasElement).getByRole("button", { name: "Sede del Comune" })
+    // The caller's own declaration keeps the component's coordinates: neither
+    // the handler nor the position replaces the other. The declared strings are
+    // read off the leaf, because a computed style resolves the percentage to
+    // the pixel the map surface laid out.
+    await expect(pin.style.left).toBe("38%")
+    await expect(pin.style.top).toBe("54%")
+    // Read off the declaration rather than the paint: the forced-colours
+    // condition replaces author backgrounds, so only the merged style survives.
+    await expect(pin.style.backgroundColor).toBe("rgb(255, 0, 0)")
+    await userEvent.click(pin)
+    await expect(callerClick).toHaveBeenCalledTimes(1)
+    await expect(callerPressed).toHaveBeenCalledWith(true)
   },
 }
 
@@ -110,7 +145,7 @@ export const SourceSelected: Story = {
   render: () => (
     <SourceFrame>
       <PinPoint label="Sede del Comune" active>
-        <Icon source={StorefrontIcon} size={28} />
+        <StorefrontIcon size={28} />
       </PinPoint>
     </SourceFrame>
   ),

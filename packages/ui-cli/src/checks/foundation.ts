@@ -5,6 +5,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { z } from "zod"
 
+import { lineOf } from "../lib/ast.ts"
 import { readJson } from "../lib/json.ts"
 import { walkFiles } from "../lib/fs.ts"
 import type { Workspace } from "../adapters/workspace.ts"
@@ -60,8 +61,23 @@ const ROOTS = [COMPONENTS, TEMPLATES]
 // are the source's, so a token rule cannot own them.
 const DERIVED = ["src/components/icons/generated/"]
 
+// Every utility below owns a slice of the scale, so its arbitrary form is
+// measured before the catch-all `arbitrary-length`; the more specific rule wins
+// the region and reports once.
 export const RULES = {
-  "arbitrary-length": /\[[^[\]]*?\d+(?:\.\d+)?(?:px|rem)\b[^[\]]*?\]/g,
+  "arbitrary-sizing":
+    /\b(?:min-w|min-h|max-w|max-h|w|h|size)-\[[^[\]]*?\d+(?:\.\d+)?(?:px|rem)(?![a-z0-9])[^[\]]*\]/g,
+  "arbitrary-depth": /\bz-\[[^[\]]*\]/g,
+  "arbitrary-shadow": /\bshadow-\[[^[\]]*\]/g,
+  "arbitrary-leading": /\bleading-\[[^[\]]*\]/g,
+  "arbitrary-animation": /\banimate-\[[^[\]]*\]/g,
+  // A colour written as a functional notation is a literal in every position,
+  // arbitrary value or not. The Tailwind colour names are `palette-color`'s.
+  "functional-color": /(?:rgba?|hsla?|oklch|oklab)\([^()]*\)/g,
+  // The lookahead is what closes the escape: `\b` never matches between `px`
+  // and `_`, so `w-[6px_8px]` used to pass. A following letter or digit still
+  // ends the match, so `40remx` is not read as a length.
+  "arbitrary-length": /\[[^[\]]*?\d+(?:\.\d+)?(?:px|rem)(?![a-z0-9])[^[\]]*?\]/g,
   "tailwind-text-size": /\btext-(?:xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|8xl|9xl)\b/g,
   "font-weight": /\bfont-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)\b/g,
   "raw-figma-variable": /--figma-[a-z0-9-]+/g,
@@ -70,6 +86,11 @@ export const RULES = {
     /\b(?:bg|text|border|ring|outline|fill|stroke|from|to|via|divide|decoration|accent|caret)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/g,
   "off-scale-spacing":
     /\b-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:\d+(?:\.\d+)?|px)\b/g,
+  // Widths and heights read the same scale as spacing: `w-89` and `h-8.5` are
+  // multipliers of the four-pixel step, and the named container widths
+  // (`max-w-7xl`) are compared as the length they stand for.
+  "off-scale-sizing":
+    /\b(?:min-w|min-h|max-w|max-h|w|h|size)-(?:\d+(?:\.\d+)?|px|3xs|2xs|xs|sm|md|lg|xl|[2-7]xl)\b/g,
   // Elevation comes only from the Figma shadow tokens, never from Tailwind.
   "shadow-scale": /\bshadow-(?:2xs|xs|sm|md|lg|xl|2xl)\b/g,
   // A centred scrollable list loses its start beyond the scroll origin. Both
@@ -84,8 +105,40 @@ export const RULES = {
   "default-breakpoint": /(?<![@\w-])(?:max-)?(?:sm|md|lg|xl|2xl):/g,
 } as const
 
+// The named container widths of the scale, in the length each one stands for.
+const CONTAINER_WIDTHS: Record<string, number> = {
+  "3xs": 16,
+  "2xs": 18,
+  xs: 20,
+  sm: 24,
+  md: 28,
+  lg: 32,
+  xl: 36,
+  "2xl": 42,
+  "3xl": 48,
+  "4xl": 56,
+  "5xl": 64,
+  "6xl": 72,
+  "7xl": 80,
+}
+
 export type RuleName = keyof typeof RULES
 const ALL_RULES = [...Object.keys(RULES), ...STYLE_RULES]
+
+// Each rule names the token-first replacement, so a diagnostic says where the
+// value belongs instead of only that it is wrong.
+const REPLACEMENTS: Partial<Record<string, string>> = {
+  "arbitrary-sizing":
+    "take the size from the spacing scale or from the surface's own container token (`w-(--pui-dialog-width)`)",
+  "arbitrary-depth":
+    "takes its index from the surface's place in the stacking order (`z-50` for an overlay), not from a literal",
+  "arbitrary-shadow": "use an elevation token (`shadow-16`, `shadow-32`)",
+  "arbitrary-leading":
+    "use the line-height the text style already carries (`text-body`, `text-h5`)",
+  "arbitrary-animation": "declare the motion in the semantic stylesheet and reference it by name",
+  "functional-color": "use a semantic colour token (`bg-primary`, `text-foreground`)",
+  "arbitrary-length": "use the spacing scale or a semantic dimension token",
+}
 
 export type Occurrence = {
   rule: string
@@ -147,10 +200,6 @@ function stringLiterals(
   return { source, literals, program: parsed.program }
 }
 
-function lineOf(source: string, offset: number): number {
-  return source.slice(0, offset).split("\n").length
-}
-
 function allowedSpacing(manifest: FoundationManifest): Set<number> {
   const values = new Set([0])
   for (const entry of Object.values(manifest.foundations)) {
@@ -159,14 +208,31 @@ function allowedSpacing(manifest: FoundationManifest): Set<number> {
   return values
 }
 
+// A utility reads the scale in four-pixel steps, so a multiplier is compared as
+// the length it declares. A named container width is declared in rem, so it
+// lands on the same pixel scale as the manifest spacing before the comparison.
+function stepOf(multiplier: string | undefined): number | null {
+  if (multiplier === undefined) return null
+  if (multiplier === "px") return 1
+  const named = CONTAINER_WIDTHS[multiplier]
+  if (named !== undefined) return named * 16
+  return Math.round(Number(multiplier) * 4 * 100) / 100
+}
+
 function spacingValue(token: string): number | null {
   const match =
     /\b-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(\d+(?:\.\d+)?|px)\b/.exec(
       token,
     )
-  if (!match) return null
-  if (match[1] === "px") return 1
-  return Math.round(Number(match[1]) * 4 * 100) / 100
+  return match ? stepOf(match[1]) : null
+}
+
+function sizingValue(token: string): number | null {
+  const match =
+    /\b(?:min-w|min-h|max-w|max-h|w|h|size)-(\d+(?:\.\d+)?|px|3xs|2xs|xs|sm|md|lg|xl|[2-7]xl)\b/.exec(
+      token,
+    )
+  return match ? stepOf(match[1]) : null
 }
 
 // The semantic names are generated from the stylesheet, so the gate reads them
@@ -213,19 +279,32 @@ export function measure(workspace: Workspace, manifest: FoundationManifest): Occ
       const { source, literals, program } = stringLiterals(parseSource, file)
       occurrences.push(...inlineStyleOccurrences(program, source, identity, knownTokens))
       for (const literal of literals) {
+        // A more specific rule owns its region: `shadow-[0_0_0_6px_rgb(…)]` is
+        // an elevation and a colour and a length, and one diagnostic has to be
+        // the one that names the fix. Rules run in declaration order, so the
+        // narrow ones win the tokens the catch-all would otherwise re-report.
+        const claimed: Array<[number, number]> = []
         for (const [rule, pattern] of Object.entries(RULES)) {
           pattern.lastIndex = 0
           for (const match of literal.value.matchAll(pattern)) {
             const token = match[0]
+            const start = match.index ?? 0
+            const end = start + token.length
+            if (claimed.some(([from, to]) => start < to && from < end)) continue
             if (rule === "off-scale-spacing") {
               const value = spacingValue(token)
               if (value === null || spacing.has(value)) continue
             }
+            if (rule === "off-scale-sizing") {
+              const value = sizingValue(token)
+              if (value === null || spacing.has(value)) continue
+            }
+            claimed.push([start, end])
             occurrences.push({
               rule,
               file: identity,
               token,
-              line: lineOf(source, literal.start + (match.index ?? 0)),
+              line: lineOf(source, literal.start + start),
             })
           }
         }
@@ -306,8 +385,9 @@ export function evaluateFoundation(
     if (!ALL_RULES.includes(rule)) continue
     const current = counts[rule] ?? 0
     if (current > ceiling) {
+      const replacement = REPLACEMENTS[rule] ?? "use a foundation token"
       errors.push(
-        `${rule}: ${current} occurrences, the ceiling is ${ceiling} — use a foundation token or register an exception in ${EXCEPTIONS_PATH}, then run \`pnpm nx run pagopa-ui:foundation:check\``,
+        `${rule}: ${current} occurrences, the ceiling is ${ceiling} — ${replacement}, or register an exception with its node and reason in ${EXCEPTIONS_PATH}, then run \`pnpm nx run pagopa-ui:foundation:check\``,
       )
       for (const example of (examples[rule] ?? []).slice(0, 5)) errors.push(`  ${example}`)
     } else if (current < ceiling) {

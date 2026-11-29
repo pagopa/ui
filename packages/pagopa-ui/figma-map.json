@@ -1273,7 +1273,21 @@
       "unexported": [
         "Checkbox"
       ],
-      "story": "components-checkbox--source-default"
+      "story": "components-checkbox--source-default",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Feedback": false,
+              "Focused": false,
+              "Selected": true
+            }
+          }
+        }
+      }
     },
     "194:3661": {
       "figma": "CheckboxWithLabel",
@@ -1283,7 +1297,22 @@
       "exports": [
         "CheckboxField"
       ],
-      "story": "components-inputs-checkboxfield--source-default"
+      "story": "components-inputs-checkboxfield--source-default",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Default disable": false,
+              "Feedback": false,
+              "Selected": true,
+              "Selected disabled": true
+            }
+          }
+        }
+      }
     },
     "194:3677": {
       "figma": "RadioButtonSingleElement",
@@ -1294,7 +1323,21 @@
       "unexported": [
         "RadioGroupItem"
       ],
-      "story": "components-inputs-radiofield--radio-indicator-states"
+      "story": "components-inputs-radiofield--radio-indicator-states",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Feedback error": false,
+              "Focused": false,
+              "Selected": true
+            }
+          }
+        }
+      }
     },
     "194:3700": {
       "figma": "RadioButtonGroup",
@@ -1305,7 +1348,29 @@
         "RadioField",
         "RadioGroup"
       ],
-      "story": "components-inputs-radiofield--rich-radio-options"
+      "story": "components-inputs-radiofield--rich-radio-options",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Available": {
+            "prop": "disabled",
+            "values": {
+              "No": true,
+              "Yes": false
+            }
+          },
+          "Skeleton": {
+            "prop": "loading",
+            "values": {
+              "No": false,
+              "Icon + Title": true,
+              "Icon + Title + Description": true,
+              "Title": true,
+              "Title + Description": true
+            }
+          }
+        }
+      }
     },
     "194:3763": {
       "figma": "CheckboxGroup",
@@ -1315,7 +1380,26 @@
       "exports": [
         "CheckboxField"
       ],
-      "story": "components-inputs-checkboxfield--source-rich-selected"
+      "story": "components-inputs-checkboxfield--source-rich-selected",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Selected": {
+            "prop": "checked",
+            "values": {
+              "No": false,
+              "Yes": true
+            }
+          },
+          "Available": {
+            "prop": "disabled",
+            "values": {
+              "No": true,
+              "Yes": false
+            }
+          }
+        }
+      }
     },
     "194:3841": {
       "figma": "RadioButtonWithLabel",
@@ -1325,7 +1409,23 @@
       "exports": [
         "RadioField"
       ],
-      "story": "components-inputs-radiofield--radio-field-feedback"
+      "story": "components-inputs-radiofield--radio-field-feedback",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Default disable": false,
+              "Feedback": false,
+              "Focused": false,
+              "Selected": true,
+              "Selected disabled": true
+            }
+          }
+        }
+      }
     },
     "197:1985": {
       "figma": "Chip",
@@ -1490,7 +1590,35 @@
       "exports": [
         "Banner"
       ],
-      "story": "components-feedback-banner--dismissable"
+      "story": "components-feedback-banner--dismissable",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Color": {
+            "prop": "color",
+            "values": {
+              "Grey": "grey",
+              "Primary": "primary",
+              "White": "white"
+            }
+          },
+          "Hierarchy": {
+            "prop": "hierarchy",
+            "values": {
+              "Primary": "primary",
+              "Secondary": "secondary",
+              "Tertiary": "tertiary"
+            }
+          },
+          "Direction": {
+            "prop": "direction",
+            "values": {
+              "Horizontal": "horizontal",
+              "Vertical": "vertical"
+            }
+          }
+        }
+      }
     },
     "295:1360": {
       "figma": "Switch",
@@ -1500,7 +1628,26 @@
       "exports": [
         "SwitchField"
       ],
-      "story": "components-inputs-switchfield--source-start-placement"
+      "story": "components-inputs-switchfield--source-start-placement",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Checked": {
+            "prop": "checked",
+            "values": {
+              "False": false,
+              "True": true
+            }
+          },
+          "Enable": {
+            "prop": "disabled",
+            "values": {
+              "False": true,
+              "True": false
+            }
+          }
+        }
+      }
     },
     "329:1629": {
       "figma": "SavingMoney",
@@ -2131,7 +2278,26 @@
       "exports": [
         "SwitchField"
       ],
-      "story": "components-inputs-switchfield--source-switches"
+      "story": "components-inputs-switchfield--source-switches",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Checked": {
+            "prop": "checked",
+            "values": {
+              "No": false,
+              "Yes": true
+            }
+          },
+          "Availability": {
+            "prop": "unavailable",
+            "values": {
+              "No": true,
+              "Yes": false
+            }
+          }
+        }
+      }
     },
     "357:4970": {
       "figma": "Snackbar",
@@ -2250,7 +2416,19 @@
       "exports": [
         "TextField"
       ],
-      "story": "components-inputs-textfield--playground"
+      "story": "components-inputs-textfield--playground",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "* Required": {
+            "prop": "required",
+            "values": {
+              "False": false,
+              "True": true
+            }
+          }
+        }
+      }
     },
     "602:9417": {
       "figma": "Select",
@@ -2261,7 +2439,19 @@
         "MultiSelectField",
         "SelectField"
       ],
-      "story": "components-inputs-selectfield--source-frame"
+      "story": "components-inputs-selectfield--source-frame",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "*Required": {
+            "prop": "required",
+            "values": {
+              "False": false,
+              "True": true
+            }
+          }
+        }
+      }
     },
     "610:33637": {
       "figma": "Scrollbar",
@@ -2329,7 +2519,11 @@
       "exports": [
         "ProductCard"
       ],
-      "story": "components-data-display-productcard--source-image"
+      "story": "components-data-display-productcard--source-image",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     },
     "759:6399": {
       "figma": "AccordionItem",
@@ -2359,7 +2553,11 @@
       "exports": [
         "CatalogueCard"
       ],
-      "story": "components-data-display-productcard--source-catalogue-card"
+      "story": "components-data-display-productcard--source-catalogue-card",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     },
     "824:8838": {
       "figma": "Autocomplete",
@@ -2418,7 +2616,11 @@
       "exports": [
         "Dialog"
       ],
-      "story": "components-overlays-dialog--source-case"
+      "story": "components-overlays-dialog--source-case",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     },
     "1101:3862": {
       "figma": "contacts",
@@ -2508,7 +2710,11 @@
       "exports": [
         "Tabs"
       ],
-      "story": "components-tabs--default"
+      "story": "components-tabs--default",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     },
     "1154:4493": {
       "figma": "Form Wizard Template",
@@ -2538,7 +2744,11 @@
       "exports": [
         "Drawer"
       ],
-      "story": "components-overlays-drawer--source-desktop"
+      "story": "components-overlays-drawer--source-desktop",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     },
     "1293:8394": {
       "figma": "ButtonGroup",
@@ -2637,7 +2847,11 @@
       "exports": [
         "Table"
       ],
-      "story": "components-data-display-table--source-desktop"
+      "story": "components-data-display-table--source-desktop",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     },
     "1360:20138": {
       "figma": "Footer",
@@ -4162,7 +4376,9 @@
     "badgeVariants": [],
     "buttonVariants": [],
     "enMessages": [],
+    "enUSCalendarLocale": [],
     "iconNames": [],
+    "itCalendarLocale": [],
     "itMessages": [],
     "pictogramNames": [],
     "tabsListVariants": []

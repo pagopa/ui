@@ -10,11 +10,13 @@ set -euo pipefail
 NODE_VERSION="${NODE_VERSION:-24.14.1}"
 PNPM_VERSION="${PNPM_VERSION:-11.28.6}"
 PAGOPA_UI_REPO="${PAGOPA_UI_REPO:-https://github.com/pagopa/ui.git}"
-# The ref the agent's workspace is cut from: it must already carry the `ui-cli`
-# this skill calls, so a command the skill names cannot fail on a missing flag
-# or a fixed bug (such as census drift reconciliation, partial rules snapshots,
-# and batched surface sync with composition verification).
-PAGOPA_UI_REF="${PAGOPA_UI_REF:-8505a0dbadfa668a0cc44392dad5ba37d151dd68}"
+# The ref the agent's workspace is cut from, defaulting to the branch the skill
+# ships with: a pinned commit goes stale silently and grades the skill against a
+# `ui-cli` that is not the one in the same checkout, so a renamed flag or a fixed
+# bug only shows up as a red eval nobody can reproduce. Override it to reproduce
+# an older run or to try a branch before it merges:
+#   PAGOPA_UI_REF=<sha> harbor-bench convert evals/evals.json ...
+PAGOPA_UI_REF="${PAGOPA_UI_REF:-main}"
 
 WORKSPACE=/workspace
 
@@ -53,7 +55,32 @@ deps="$(mktemp -d)"
 (
   cd "$deps"
   npm init -y >/dev/null
-  npm install --silent --no-audit --no-fund citty@0.2.2 zod@4.6.7 oxc-parser@0.127.0 sharp@0.35.5 js-yaml@4.1.1
+  # The versions come from the checkout, never from this file: a hardcoded range
+  # grades the skill against a CLI whose dependencies the image happened to
+  # install, and a pin drifts the moment the manifest moves. The `dependencies`
+  # block is the runtime set, and the three devDependencies the CLI imports from
+  # source (`js-yaml`, `oxc-parser`, `sharp`) join it because a published build
+  # would ship them as dependencies.
+  runtime_deps="$(
+    node - "$WORKSPACE/packages/ui-cli/package.json" js-yaml oxc-parser sharp <<'JS'
+const fs = require("node:fs")
+const [manifestPath, ...importedFromSource] = process.argv.slice(2)
+const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
+const declared = { ...manifest.devDependencies, ...manifest.dependencies }
+const names = [...new Set([...Object.keys(manifest.dependencies ?? {}), ...importedFromSource])]
+const specs = names.map((name) => {
+  const range = declared[name]
+  if (range === undefined) {
+    console.error(`figma-to-code eval: ${name} is not declared in ${manifestPath}`)
+    process.exit(1)
+  }
+  return `${name}@${range}`
+})
+process.stdout.write(specs.join(" "))
+JS
+  )"
+  echo "figma-to-code eval: installing $runtime_deps"
+  npm install --silent --no-audit --no-fund $runtime_deps
 )
 cp -a "$deps/node_modules" "$WORKSPACE/packages/ui-cli/node_modules"
 rm -rf "$deps"

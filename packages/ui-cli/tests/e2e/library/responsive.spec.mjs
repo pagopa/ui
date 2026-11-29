@@ -15,7 +15,7 @@ test("responsive: the packed artifact keeps its responsive compositions", async 
   try {
     const module = page
       .getByTestId("consumer-narrow-module")
-      .locator('[data-slot="checkout-module"]')
+      .locator('[data-slot="checkout-module-card"]')
     await module.waitFor()
     assert.equal(
       await module.evaluate((element) => getComputedStyle(element).flexDirection),

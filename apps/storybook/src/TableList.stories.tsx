@@ -4,7 +4,6 @@ import { expect, userEvent, within } from "storybook/test"
 
 import { TableList } from "@/components/data-display/table-list"
 import { type TableListItemField } from "@/components/data-display/table-list-item"
-import { Icon } from "@/components/icons/icon"
 import { Default as MailIcon } from "@/components/icons/generated/mail"
 import { PagoPAPictogram } from "@/components/icons/PagoPAPictogram"
 import { Pagination } from "@/components/navigation/pagination"
@@ -13,6 +12,7 @@ import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import tablesGuide from "./guides/tables.md?raw"
 import { SourceFrame } from "./support/source-frame"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 interface CampaignRow {
   id: number
@@ -75,7 +75,7 @@ function campaignFields(row: CampaignRow): TableListItemField[] {
       label: "Comunicazioni",
       value: row.messages,
       mono: true,
-      icon: <Icon source={MailIcon} />,
+      icon: <MailIcon />,
     },
   ]
 }
@@ -99,6 +99,9 @@ const meta = {
     rows: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     layout: "padded",
     design: { type: "figma", url: figmaEmbedUrl("9624:10625") },
     docs: {

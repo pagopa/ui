@@ -4,7 +4,6 @@ import { expect, userEvent, within } from "storybook/test"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import { CorrectionTag } from "@/components/content/correction-tag"
 import { Timeline, type TimelineItemStatus } from "@/components/data-display/timeline"
-import { Icon } from "@/components/icons/icon"
 import { Default as MailIcon } from "@/components/icons/generated/mail"
 import { Default as MarkEmailReadIcon } from "@/components/icons/generated/mark-email-read"
 import { Default as SecondLetterIcon } from "@/components/icons/generated/second-letter"
@@ -12,6 +11,7 @@ import { Default as TroubleshootIcon } from "@/components/icons/generated/troubl
 
 import timelineGuide from "./guides/timeline.md?raw"
 import { SourceFrame } from "./support/source-frame"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 // The source sample of set `12812:16248` (`Device=Desktop|Mobile`): one Default
 // item with its correction tag. The element publishes a single item, so the
@@ -62,6 +62,9 @@ const meta = {
   },
   argTypes: { items: { control: false }, label: { control: "text" } },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("12812:16248") },
     docs: {
       description: {
@@ -77,7 +80,7 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Playground: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -90,7 +93,7 @@ export const Playground: Story = {
 }
 
 export const PlainItems: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   args: {
     items: [
@@ -128,7 +131,7 @@ export const PlainItems: Story = {
 }
 
 export const Touchpoints: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   args: {
     label: "Touchpoint della notifica",
@@ -137,19 +140,19 @@ export const Touchpoints: Story = {
         id: "validation",
         title: "Notifica in validazione",
         status: "default",
-        icon: <Icon source={TroubleshootIcon} size={24} />,
+        icon: <TroubleshootIcon size={24} />,
         correction: <CorrectionTag status="valid" />,
         touchpoints: [
           {
             id: "digital",
             label: "Prima comunicazione digitale",
-            icon: <Icon source={MarkEmailReadIcon} size={24} />,
+            icon: <MarkEmailReadIcon size={24} />,
             correction: <CorrectionTag status="valid" />,
           },
           {
             id: "paper",
             label: "Seconda {Raccomandata A/R}",
-            icon: <Icon source={SecondLetterIcon} size={24} />,
+            icon: <SecondLetterIcon size={24} />,
             defaultOpen: true,
             events: [
               {
@@ -166,7 +169,7 @@ export const Touchpoints: Story = {
           {
             id: "analog",
             label: "Invio analogico",
-            icon: <Icon source={MailIcon} size={24} />,
+            icon: <MailIcon size={24} />,
           },
         ],
       },
@@ -186,7 +189,7 @@ export const Touchpoints: Story = {
 }
 
 export const Multidestinatario: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   args: {
     label: "Touchpoint per destinatario",
@@ -195,7 +198,7 @@ export const Multidestinatario: Story = {
         id: "multi",
         title: "Notifica in validazione",
         status: "default",
-        icon: <Icon source={TroubleshootIcon} size={24} />,
+        icon: <TroubleshootIcon size={24} />,
         correction: <CorrectionTag status="valid" />,
         recipients: [
           {
@@ -205,12 +208,12 @@ export const Multidestinatario: Story = {
               {
                 id: "mario-digital",
                 label: "Prima comunicazione digitale",
-                icon: <Icon source={MarkEmailReadIcon} size={24} />,
+                icon: <MarkEmailReadIcon size={24} />,
               },
               {
                 id: "mario-paper",
                 label: "Seconda {Raccomandata A/R}",
-                icon: <Icon source={SecondLetterIcon} size={24} />,
+                icon: <SecondLetterIcon size={24} />,
               },
             ],
           },
@@ -221,7 +224,7 @@ export const Multidestinatario: Story = {
               {
                 id: "ente-digital",
                 label: "Prima comunicazione digitale",
-                icon: <Icon source={MarkEmailReadIcon} size={24} />,
+                icon: <MarkEmailReadIcon size={24} />,
                 correction: <CorrectionTag status="valid" />,
               },
             ],
@@ -249,7 +252,7 @@ const cursorFixture = (nodeId: string, status: TimelineItemStatus, label: string
 )
 
 export const DotSuccess: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: {
     layout: "fullscreen",
     a11yContract: { reflow: false },
@@ -259,7 +262,7 @@ export const DotSuccess: Story = {
 }
 
 export const DotError: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: {
     layout: "fullscreen",
     a11yContract: { reflow: false },
@@ -269,7 +272,7 @@ export const DotError: Story = {
 }
 
 export const DotWarning: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: {
     layout: "fullscreen",
     a11yContract: { reflow: false },
@@ -279,7 +282,7 @@ export const DotWarning: Story = {
 }
 
 export const DotInfo: Story = {
-  // Reflow exemption debt, tracked in docs/design-requests/2026-11-26-reflow-exemption-debt.md.
+  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: {
     layout: "fullscreen",
     a11yContract: { reflow: false },

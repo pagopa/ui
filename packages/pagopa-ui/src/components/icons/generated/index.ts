@@ -158,5 +158,3 @@ export { default as PictureAsPdf } from "./picture-as-pdf"
 export { default as AccountBalance } from "./account-balance"
 export { default as IdCard } from "./id-card"
 export { default as MediaLogos } from "./media-logos"
-
-export type { IconComponent, IconVariantComponents } from "./types"

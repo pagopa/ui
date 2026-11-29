@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useRef, useState, type ComponentProps } from "react"
 import { cn } from "@/lib/cn"
 import { useLocale, useMessages } from "@/lib/ui-provider"
 import type { CalendarLocale, DateRange } from "@/components/primitives/calendar"
@@ -16,7 +16,7 @@ interface DatePickerRange {
   to: Date
 }
 
-type DatePickerProps = {
+type DatePickerProps = Omit<ComponentProps<"fieldset">, "children"> & {
   /** Panel label. @default messages.datePicker.label */
   label?: string
   onCancel: () => void
@@ -24,7 +24,7 @@ type DatePickerProps = {
   className?: string
   /** BCP 47 locale of the panel's own formatting (weekday names, footer, caption). @default the provider locale, "it-IT" at the root */
   locale?: string
-  /** Day-grid locale of the shared Calendar (a react-day-picker `Locale`). @default the provider calendar locale, Italian at the root */
+  /** Day-grid locale of the shared Calendar (a react-day-picker `Locale`). @default the provider calendar locale, which follows the provider locale */
   calendarLocale?: CalendarLocale
   /**
    * Complete footer line of the panel, from the formatted date: the caller
@@ -42,9 +42,9 @@ type DatePickerProps = {
   /** Panel confirm action text. @default messages.datePicker.confirmLabel */
   confirmLabel?: string
 } & (
-  | { mode?: "single"; value?: Date; onConfirm: (value: Date) => void }
-  | { mode: "range"; value?: DatePickerRange; onConfirm: (value: DatePickerRange) => void }
-)
+    | { mode?: "single"; value?: Date; onConfirm: (value: Date) => void }
+    | { mode: "range"; value?: DatePickerRange; onConfirm: (value: DatePickerRange) => void }
+  )
 
 function DatePicker(props: DatePickerProps) {
   const {
@@ -60,6 +60,14 @@ function DatePicker(props: DatePickerProps) {
     missingEndDateError: missingEndDateErrorProp,
     cancelLabel: cancelLabelProp,
     confirmLabel: confirmLabelProp,
+    // The panel's own contract, taken out of `props` so `...rest` holds only
+    // attributes a `<fieldset>` accepts: `onConfirm` is an event-like prop and
+    // `value` an object, both of which React would reject on the element.
+    mode,
+    value: valueProp,
+    onConfirm,
+    ref,
+    ...rest
   } = props
   const t = useMessages("datePicker")
   const { locale: providerLocale, calendarLocale: providerCalendarLocale } = useLocale()
@@ -74,13 +82,14 @@ function DatePicker(props: DatePickerProps) {
   const confirmLabel = confirmLabelProp ?? t.confirmLabel
   const ids = useFieldIds()
   const root = useRef<HTMLFieldSetElement>(null)
-  const value =
-    props.mode === "range"
-      ? props.value
-      : props.value
-        ? { from: props.value, to: props.value }
-        : undefined
-  const valueKey = `${props.mode ?? "single"}:${value?.from.getTime()}:${value?.to.getTime()}`
+  const setRoot = (node: HTMLFieldSetElement | null) => {
+    root.current = node
+    if (typeof ref === "function") ref(node)
+    else if (ref) ref.current = node
+  }
+  const value: DatePickerRange | undefined =
+    valueProp instanceof Date ? { from: valueProp, to: valueProp } : valueProp
+  const valueKey = `${mode ?? "single"}:${value?.from.getTime()}:${value?.to.getTime()}`
   const [defaultMonth] = useState(() => new Date())
   const [selection, setSelection] = useState<{
     key: string
@@ -107,7 +116,7 @@ function DatePicker(props: DatePickerProps) {
   const from = current.range?.from
   const to = current.range?.to
   const formattedDate = from
-    ? props.mode === "range" && to
+    ? mode === "range" && to
       ? `${dateFormat.format(from)} - ${dateFormat.format(to)}`
       : dateFormat.format(from)
     : undefined
@@ -140,7 +149,7 @@ function DatePicker(props: DatePickerProps) {
   return (
     <fieldset
       data-slot="date-picker"
-      ref={root}
+      ref={setRoot}
       aria-invalid={Boolean(error) || undefined}
       aria-describedby={error ? ids.errorId : undefined}
       aria-labelledby={`${ids.controlId}-label`}
@@ -148,6 +157,7 @@ function DatePicker(props: DatePickerProps) {
         "pui:flex pui:min-w-0 pui:w-full pui:max-w-85 pui:flex-col pui:gap-2 pui:rounded-2xl pui:bg-card pui:shadow-32",
         className,
       )}
+      {...rest}
     >
       {/* The source header stacks its label row and its month row directly (8049:39382,
           8258:45660), then a full-bleed divider. The stack gap buys the label row's
@@ -161,7 +171,7 @@ function DatePicker(props: DatePickerProps) {
         {label}
       </div>
       <div className="pui:flex pui:flex-col pui:gap-2">
-        {props.mode === "range" ? (
+        {mode === "range" ? (
           <Calendar
             {...calendarProps}
             mode="range"
@@ -214,15 +224,15 @@ function DatePicker(props: DatePickerProps) {
               reportError(missingDateError)
               return
             }
-            if (props.mode === "range") {
+            if (mode === "range") {
               if (!to) {
                 reportError(missingEndDateError)
                 return
               }
-              props.onConfirm({ from, to })
+              onConfirm({ from, to })
               return
             }
-            props.onConfirm(from)
+            onConfirm(from)
           }}
         >
           {confirmLabel}

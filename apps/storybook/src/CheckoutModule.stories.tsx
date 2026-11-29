@@ -2,11 +2,12 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
 
 import { CheckoutModule } from "@/components/composites/checkout-module"
-import { Icon } from "@/components/icons/icon"
 import { Default as CreditCardIcon } from "@/components/icons/generated/credit-card"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
+import checkoutGuide from "./guides/checkout.md?raw"
 import { SourceFrame } from "./support/source-frame"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const edit = fn()
 const legacyContinue = fn()
@@ -16,7 +17,7 @@ const meta = {
   title: "Components/Composites/CheckoutModule",
   component: CheckoutModule,
   args: {
-    description: "Description",
+    description: "Descrizione",
     suggestion: "Suggerito perché sei già cliente",
     onEdit: fn(),
   },
@@ -40,12 +41,14 @@ const meta = {
     suggestion: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("382:7813") },
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "Responsive payment-method row with caller-owned `title`, `brand`, `suggestion` and `onAction`. Supplying `title` does not invent a brand, description or recommendation. The existing no-title payment-data composition, `amount`/`creditor`/`noticeCode` and `onEdit`/`onContinue` remain supported. `loading` and `skeleton` show placeholder bars; the trailing action is a text link with an accessible target.",
+        component: `Responsive payment-method row with caller-owned \`title\`, \`brand\`, \`suggestion\` and \`onAction\`. Supplying \`title\` does not invent a brand, description or recommendation. The existing no-title payment-data composition, \`amount\`/\`creditor\`/\`noticeCode\` and \`onEdit\`/\`onContinue\` remain supported. \`loading\` and \`skeleton\` show placeholder bars; the trailing action is a text link with an accessible target.\n\n${checkoutGuide}`,
       },
     },
   },
@@ -65,8 +68,8 @@ export const Playground: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByRole("heading", { name: "Payment data" })).toBeVisible()
-    await expect(canvas.getByText("Description")).toBeVisible()
+    await expect(canvas.getByRole("heading", { name: "Dati di pagamento" })).toBeVisible()
+    await expect(canvas.getByText("Descrizione")).toBeVisible()
     await expect(canvas.getByText("Suggerito perché sei già cliente")).toBeVisible()
     await userEvent.click(canvas.getByRole("button", { name: "Modifica" }))
   },
@@ -76,8 +79,8 @@ export const ReadOnly: Story = {
   args: { showButton: false },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByRole("heading", { name: "Payment data" })).toBeVisible()
-    await expect(canvas.getByText("Description")).toBeVisible()
+    await expect(canvas.getByRole("heading", { name: "Dati di pagamento" })).toBeVisible()
+    await expect(canvas.getByText("Descrizione")).toBeVisible()
     await expect(canvas.queryAllByRole("button")).toHaveLength(0)
   },
 }
@@ -112,7 +115,7 @@ export const SkeletonState: Story = {
   args: { skeleton: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    const region = canvas.getByRole("region", { name: "Payment data" })
+    const region = canvas.getByRole("region", { name: "Dati di pagamento" })
     await expect(region).toHaveAttribute("aria-busy", "true")
     await expect(canvas.queryAllByRole("button")).toHaveLength(0)
   },
@@ -149,7 +152,7 @@ export const NativeBehavior: Story = {
 
 export const Branded: Story = {
   args: {
-    brand: <Icon source={CreditCardIcon} size={24} />,
+    brand: <CreditCardIcon size={24} />,
     title: "Carta di credito o debito",
     description: "Visa •••• 4532",
     suggestion: { label: "Suggerito perché sei già cliente" },
@@ -174,8 +177,8 @@ export const CallerOwnedReadOnly: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByRole("heading", { name: "Carta di credito o debito" })).toBeVisible()
-    await expect(canvas.queryByText("Payment data")).not.toBeInTheDocument()
-    await expect(canvas.queryByText("Description")).not.toBeInTheDocument()
+    await expect(canvas.queryByText("Dati di pagamento")).not.toBeInTheDocument()
+    await expect(canvas.queryByText("Descrizione")).not.toBeInTheDocument()
     await expect(canvas.queryByText("Suggerito perché sei già cliente")).not.toBeInTheDocument()
     await expect(canvas.queryByRole("img", { name: "PayPal" })).not.toBeInTheDocument()
     await expect(canvas.queryAllByRole("button")).toHaveLength(0)

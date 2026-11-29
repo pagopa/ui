@@ -13,7 +13,7 @@ One run does every read the comparison needs, in the order that fails fastest:
 
 1. The node in the inventory. A node the inventory does not hold has no page, no
    variants and no story, so the run stops and names the refresh
-   (`pnpm ui-cli update inventory --triage`).
+   (`pnpm ui-cli update inventory`).
 2. The registry's targets for it — module, export, story — and the story and
    export the case captures.
 3. The declared devices, from the inventory's set and the device policy.
@@ -42,10 +42,10 @@ loop; `align --device <name>` per device is that loop
 ## `record <nodeId> --status implemented` — one atomic write
 
 `--status` decides; the target flags (`--module`, `--export`, `--story`,
-`--story-exports`, `--note`, `--reason`) travel with it
+`--story-exports`, `--note`, `--reason`, `--props`) travel with it
 ([statuses](catalogue/statuses.md)). One run writes every document the decision
-entails — the registry, the page surface, the note-length baseline, the story
-titles and the consumer map — then regenerates the catalogue and reports what the
+entails — the registry, the page surface, the story titles and the consumer
+map — then regenerates the catalogue and reports what the
 written documents still say: `warn:` lines for a target that reads oddly,
 `stale:` for a residue the write left behind, and the catalogue verdict.
 
@@ -69,6 +69,34 @@ Run precedence:
 Two runs are idempotent: the generators are deterministic, so a second run on an
 unchanged tree prints `unchanged:` and writes the same bytes. Repeating a `record`
 is the safe way to confirm the tree already says what you meant.
+
+## `--props` — the variant mapping a consumer reads
+
+A component set's Figma variants are not the React props that carry them: the
+layer says `Size=Medium`, the API says `size="md"`. `--props` records the
+translation with the decision, as JSON keyed by the Figma property name:
+
+```bash
+pnpm ui-cli record 12:34 --status implemented \
+  --module components/primitives/example \
+  --export Example --story "Primitives/Example" --story-exports Example \
+  --props '{"Size":{"prop":"size","values":{"Small":"sm","Medium":"md"}},"Kind":{"prop":"variant"}}'
+```
+
+Each entry names the React prop in `prop`; `values` renames options whose
+spelling differs, and is omitted when the option names already are the prop
+values. The option values keep their JSON type, so a record that maps
+`Padding=16` to a number yields `padding={16}` for the consumer.
+
+The mapping reaches the package through the consumer map: `figma-map.json`
+carries it as `propsMap` per node, `@pagopa/ui/figma-map.json` ships it, and a
+consuming agent renders the component from the map instead of guessing a prop
+name or an option spelling from a layer. `record` validates it against the
+pinned inventory before writing — a property the node does not declare as a
+variant, or an option its variants do not carry, exits `2` and the tree is
+unchanged. `check map` re-validates every recorded map against the snapshot, so
+a mapping that outlived the file it was written against fails the gate instead
+of shipping.
 
 **What "resumable" means here.** `align` writes nothing, so there is nothing to
 resume — a re-run is a fresh read. `record` is all-or-nothing, so there is no
