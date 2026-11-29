@@ -56,8 +56,8 @@
   },
   "scripts": {
     "build": "tsc -b && vite build && tsc -p tsconfig.lib.json && node ../ui-cli/src/cli.ts build prepare-types && node ../ui-cli/src/cli.ts check css && node ../ui-cli/src/cli.ts figma map --write",
-    "lint": "oxlint --fix",
-    "lint:check": "oxlint",
+    "lint": "oxlint --fix --deny-warnings",
+    "lint:check": "oxlint --deny-warnings",
     "typecheck": "tsc -b --force",
     "test": "vitest --run",
     "test:unit": "vitest --run --project unit",
