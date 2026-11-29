@@ -6,7 +6,7 @@
 
 import { ClassProp } from 'class-variance-authority/types';
 import { ComponentProps } from 'react';
-import { DayPickerLocale } from 'react-day-picker';
+import type { ComponentType } from 'react';
 import { JSX } from 'react';
 import { JSXElementConstructor } from 'react';
 import * as React_2 from 'react';
@@ -805,7 +805,7 @@ export type DropdownItem = (DropDownItemBase & {
 export interface DropDownItemBase extends ItemRowContent {
     // (undocumented)
     destructive?: boolean;
-    icon?: IconComponent;
+    icon?: Glyph;
     // (undocumented)
     id: string;
     indent?: boolean;
@@ -857,7 +857,7 @@ export type EmptyStateProps = Omit<StateProps, "extra"> & {
 export const enMessages: Messages;
 
 // @public
-export const enUSCalendarLocale: DayPickerLocale;
+export const enUSCalendarLocale: CalendarLocale;
 
 // @public
 export function ErrorState(input: ErrorStateProps): React_2.JSX.Element;
@@ -978,6 +978,20 @@ export interface GenericEventDetails {
     reason: string;
 }
 
+// @public
+export type Glyph = ComponentType<GlyphProps>;
+
+// @public
+export type GlyphProps = Omit<SVGProps<SVGSVGElement>, "children" | "height" | "width"> & {
+    className?: string;
+    decorative?: boolean;
+    label?: string;
+    size?: number;
+    children?: never;
+    height?: never;
+    width?: never;
+};
+
 // @public (undocumented)
 export function Header(input: HeaderProps): React_2.JSX.Element;
 
@@ -1018,9 +1032,6 @@ export interface HeaderProps extends Omit<React_2.ComponentProps<"header">, "chi
 
 // @public
 export type HeadingTag = "h2" | "h3" | "h4" | "h5" | "h6";
-
-// @public
-export type IconComponent = (props: SVGProps<SVGSVGElement>) => ReactElement;
 
 // @public (undocumented)
 export const iconNames: readonly ["CIE", "CIEID", "IO logo", "Media logos", "SEND", "SPID", "account_balance", "account_balance_wallet", "account_circle", "add", "adf_scanner", "approval_delegation", "arrow", "arrow_menu_close", "attach_email", "attach_file", "auto_awesome_mosaic", "backspace", "block", "bolt", "bug_report", "business_center", "cached", "call", "call_split", "cancel", "category", "chat", "check", "check_box", "check_circle", "check_indeterminate_small", "chevron", "close", "code", "confirmation_number", "construction", "contacts", "content_copy", "credit_card", "dashboard", "delete", "dialpad", "directions_subway", "dns", "download", "drafts", "edit", "emoji_objects", "error", "euro", "event", "exit_to_app", "favorite", "feedback", "filter", "fingerprint", "first_letter", "flag", "flight_takeoff", "folder", "forum", "forward_to_inbox", "gavel", "gpp_bad", "grading", "health_and_safety", "help", "history", "hourglass_top", "how_to_reg", "id_card", "inbox", "info", "integration_instructions", "inventory_2", "ios_share", "keep", "keyboard_hide", "kid_star", "language", "leaderboard", "left_panel_close", "license", "local_laundry_service", "local_post_office", "location_on", "lock", "login", "logout", "mail", "mail_error", "mail_off", "mail_pec", "mail_shield", "mark_email_read", "mark_email_unread", "menu", "menu_book", "mobile_2", "mobile_vibrate", "mode_off_on", "more_vert", "my_location", "near_me", "news", "no_accounts", "notifications_active", "online_address", "open_in_browser", "open_in_new", "pagoPA", "payments", "pedal_bike", "person", "photo", "picture_as_pdf", "privacy_tip", "qr_code", "radio_button", "receipt_long", "report", "save", "savings", "schedule", "schedule_send", "school", "search", "search_check_2", "second_letter", "sell", "send", "settings", "settings_remote", "share", "shopping_cart", "sort", "storefront", "supervised_user_circle", "support", "swipe", "swipe_down", "table_chart", "theater_comedy", "third_letter", "toggle_off", "touch_app", "troubleshoot", "unfold", "unsubscribe", "upload", "verified", "verified_user", "view_sidebar", "visibility", "volunteer_activism", "vpn_key", "wand_shine", "warning"];
@@ -1264,7 +1275,7 @@ export type InputChipProps = React_2.ComponentProps<"span"> & {
 export type InputProps = React_2.ComponentProps<"input">;
 
 // @public
-export const itCalendarLocale: DayPickerLocale;
+export const itCalendarLocale: CalendarLocale;
 
 // @public (undocumented)
 export interface ItemRowContent {

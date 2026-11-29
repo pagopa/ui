@@ -5,6 +5,8 @@ import { expect, userEvent, within } from "storybook/test"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import { Cookies } from "@/components/navigation/cookies"
 
+import cookiesGuide from "./guides/cookies.md?raw"
+
 const meta = {
   title: "Components/Navigation/Cookies",
   component: Cookies,
@@ -40,8 +42,7 @@ const meta = {
     design: { type: "figma", url: figmaEmbedUrl("1360:23904") },
     docs: {
       description: {
-        component:
-          "Cookie preferences bar on a white surface: the text action “Scopri di più”, “Rifiuta tutti” and “Accetta tutti”, and an optional close; no implicit action. Up to the desktop breakpoint the source stacks (`Device=Mobile` `1360:12856` and `Device=Tablet` `1360:12844`): the close stays next to the text and the action block wraps below the copy — on mobile the two filled actions take the full width while the text action stays centred; from `lg` the source single row `Device=Desktop` (`1360:23903`) brings the close into the action group.",
+        component: `Cookie preferences bar on a white surface: the text action “Scopri di più”, “Rifiuta tutti” and “Accetta tutti”, and an optional close; no implicit action. Up to the desktop breakpoint the source stacks (\`Device=Mobile\` \`1360:12856\` and \`Device=Tablet\` \`1360:12844\`): the close stays next to the text and the action block wraps below the copy — on mobile the two filled actions take the full width while the text action stays centred; from \`lg\` the source single row \`Device=Desktop\` (\`1360:23903\`) brings the close into the action group.\n\n${cookiesGuide}`,
       },
     },
   },

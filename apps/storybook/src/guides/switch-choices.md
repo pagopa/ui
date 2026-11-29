@@ -42,3 +42,13 @@ without clipping.
 `SwitchGroup` is the separate fieldset and legend collection extension. The source
 set that carries the "SwitchGroup" name is a single rich option and maps to
 `SwitchField`: source names never determine identity or composition.
+
+`required` states the constraint in words, not by the asterisk alone: the
+decorative asterisk comes with `requiredLabel` (`"(obbligatorio)"` by default)
+inside the label, so the accessible name reads the words once and the native
+`required` attribute still carries the constraint. The suffix is visually hidden
+on this control, so pass a different value rather than a visible one:
+
+```tsx
+<SwitchField label="Accetto i termini" name="terms" required requiredLabel="(richiesto)" />
+```

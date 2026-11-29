@@ -283,3 +283,69 @@ export const NestedLocaleProviderKeepsTheTheme: Story = {
     )
   },
 }
+
+/**
+ * Two providers side by side are two theme boundaries, not one: each owns the
+ * root its own overlays land in, so an overlay opened under the second provider
+ * never reads the variables of the first. A shared root - the shape this had
+ * before each provider kept its own - makes both dialogs the same colour.
+ */
+export const SiblingProvidersKeepTheirOwnTheme: Story = {
+  name: "SiblingProvidersKeepTheirOwnTheme",
+  render: () => (
+    <div className="pui:grid pui:gap-8">
+      <UIProvider className="demo-first" style={OUTER_THEME}>
+        <Dialog trigger={<Button>Apri primo</Button>} title="Primo">
+          <p>Contenuto del primo provider.</p>
+        </Dialog>
+      </UIProvider>
+      <UIProvider className="demo-second" style={INNER_THEME}>
+        <Dialog trigger={<Button>Apri secondo</Button>} title="Secondo">
+          <p>Contenuto del secondo provider.</p>
+        </Dialog>
+      </UIProvider>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const scopeOf = (element: Element) =>
+      window.getComputedStyle(element).getPropertyValue("--pui-primary").trim()
+    const rootOf = (element: Element) => element.closest("[data-pagopa-ui-portal-root]")
+    const firstScope = () =>
+      [...document.querySelectorAll<HTMLElement>("[data-pagopa-ui-portal-root]")].find((root) =>
+        root.classList.contains("demo-first"),
+      )
+    const secondScope = () =>
+      [...document.querySelectorAll<HTMLElement>("[data-pagopa-ui-portal-root]")].find((root) =>
+        root.classList.contains("demo-second"),
+      )
+
+    // Two boundaries, so two roots, and neither carries the other's class.
+    await expect(firstScope()).not.toBeNull()
+    await expect(secondScope()).not.toBeNull()
+    await expect(firstScope()).not.toBe(secondScope())
+
+    await userEvent.click(canvas.getByRole("button", { name: "Apri primo" }))
+    const first = await screen.findByRole("dialog", { name: "Primo" })
+    await waitFor(() => expect(first).toBeVisible())
+    await expect(scopeOf(first)).toBe("rgb(0, 0, 1)")
+    await expect(rootOf(first)).toBe(firstScope())
+
+    // The first dialog is modal, so the sibling button is inert until it closes.
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Primo" })).toBeNull())
+
+    await userEvent.click(canvas.getByRole("button", { name: "Apri secondo" }))
+    const second = await screen.findByRole("dialog", { name: "Secondo" })
+    await waitFor(() => expect(second).toBeVisible())
+    await expect(scopeOf(second)).toBe("rgb(0, 0, 2)")
+    await expect(rootOf(second)).toBe(secondScope())
+
+    // The second provider's declaration left the first root alone.
+    const declaredOn = (root: HTMLElement | undefined) =>
+      root === undefined
+        ? "no portal root"
+        : window.getComputedStyle(root).getPropertyValue("--pui-primary").trim()
+    await expect(declaredOn(firstScope())).toBe("rgb(0, 0, 1)")
+  },
+}

@@ -77,9 +77,8 @@ Every other affordance the library renders is the source glyph itself: `chevron`
 for the directional state, `close`, `check`, `check_circle` for field success,
 `report` for field error, `warning` and `info` for the `HeaderAlert` and `Alert`
 tones, the `Button` loading spinner, and `check_indeterminate_small` for the
-`OTPField` separator. `DropdownItem.icon` takes the pipeline's `IconComponent`, so a
-row leads with any entry of an icon's `variants` map — the drawing before the
-shell, because the row owns the box.
+`OTPField` separator. `DropdownItem.icon` takes a published `Glyph`, so a row
+leads with any glyph component the icon entry exports, its box already applied.
 
 ## Provenance and licence
 

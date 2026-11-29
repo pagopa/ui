@@ -1,5 +1,5 @@
+export { type Glyph, type GlyphProps } from "./icon"
 export { PagoPAIcon, type PagoPAIconProps } from "./PagoPAIcon"
-export type { IconComponent } from "./generated/types"
 export { PagoPAPictogram, type PagoPAPictogramProps } from "./PagoPAPictogram"
 export {
   figmaIconNames as iconNames,

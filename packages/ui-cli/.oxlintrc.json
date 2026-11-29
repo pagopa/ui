@@ -45,7 +45,6 @@
       "files": [
         "src/adapters/dom-probe.ts",
         "src/checks/consumer-dx.ts",
-        "src/checks/data-slots.ts",
         "src/checks/foundation-styles.ts",
         "src/checks/foundation.ts",
         "src/checks/import-layers.ts",

@@ -50,8 +50,8 @@ variant component, and `lucide-react` left the `packages/pagopa-ui` and
 counterpart and use the closest source glyph, recorded in the icon guide:
 `Camera` → `photo`, `Building2` → `account_balance`, `FileText` →
 `receipt_long` and the neutral sort `ArrowUpDown` → `unfold`. `DropdownItem.icon`
-no longer exposes the lucide `LucideIcon` type — it takes the pipeline's
-`IconComponent` — which is the breaking change the deferral anticipated.
+no longer exposes the lucide `LucideIcon` type — it takes a published `Glyph` —
+which is the breaking change the deferral anticipated.
 
 **Decision deferred (2026-10-12):** replacing the remaining `lucide-react` icons
 with the published `PagoPAIcon` catalogue.

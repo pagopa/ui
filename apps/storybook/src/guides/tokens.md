@@ -99,14 +99,17 @@ mount into a `data-pagopa-ui-portal-root` subtree — so legacy markup you rende
 inside `UIProvider` keeps the browser's own margins, list markers and
 `content-box` box model.
 
-Library overlays render in one shared, library-owned root appended to
-`document.body` on first use, with or without a provider, and never capture
-unrelated host dialogs or portals. Overlay content is client-rendered, like any
-body portal. Server-rendered component markup remains in the provider root. The
-root is a singleton per document: every provider and React root on the page
-shares it, and it is not shadow-DOM or iframe aware. Because it is shared, a
-theme does not follow by inheritance: the provider repeats its `className` and
-its `--*` declarations on the root, and the innermost provider wins, so
+Library overlays render in a library-owned root appended to `document.body` on
+mount, and never capture unrelated host dialogs or portals. Each `UIProvider`
+owns its own root: an overlay reads the root of the provider it is rendered
+under, so two sibling providers never share one, and a nested provider adds its
+scope over its ancestors instead of replacing it. A tree with no provider
+portals into `document.body` itself. Overlay content is client-rendered, like
+any body portal. Server-rendered component markup remains in the provider root.
+The root is not shadow-DOM or iframe aware. Because a portalled subtree leaves
+the provider's DOM branch, a theme does not follow by inheritance: the provider
+repeats the `className` and `--*` declarations of its own chain on its root,
+outermost first, and the innermost provider wins, so
 `<UIProvider className="brand" style={{ "--pui-primary": … }}>` themes the
 overlays as it themes the tree. Declarations other than custom properties stay on
 the provider element, where they describe that box and not its subtree.
@@ -213,7 +216,7 @@ reaches the components. There are two supported places left, and they differ:
 ```
 
 The provider's own `className` and `style` are the wide surface: the provider
-copies them onto the portal container, so a `Dialog`, a `Drawer` or a `Snackbar`
+copies them onto its portal container, so a `Dialog`, a `Drawer` or a `Popover`
 — rendered outside the provider's subtree — carries the same theme. An element
 **inside** the provider themes its subtree and stops at the boundary, so the
 same class there leaves a portalled overlay unthemed:

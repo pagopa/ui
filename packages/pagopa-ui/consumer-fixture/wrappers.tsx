@@ -7,7 +7,7 @@
  * props type, so a component whose props type stops being importable, acquires
  * a raw third-party type or requires reaching into `@base-ui/react`, fails here.
  */
-import type { Key } from "react"
+import type { ComponentType, Key, SVGProps } from "react"
 import type { VariantProps } from "class-variance-authority"
 
 import * as UI from "@pagopa/ui"
@@ -298,3 +298,10 @@ export const rejectedAccordionValue: NonNullable<AccordionProps["value"]> = "shi
 
 // @ts-expect-error -- `TableProps` has no `variant` axis to fall back on.
 export const rejectedTable: TableProps<Row> = { variant: "compact" }
+
+declare const glyph: UI.Glyph
+// The glyph owns its box: it forbids `children`, `height` and `width`, so it
+// never widens back to a raw drawing. That is what keeps a published glyph out
+// of `Icon source`, where the shell would override the caller's `size` and name.
+// @ts-expect-error -- a `Glyph` is not a raw `SVGProps` drawing.
+export const rejectedGlyphAsDrawing: ComponentType<SVGProps<SVGSVGElement>> = glyph

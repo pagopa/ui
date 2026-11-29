@@ -209,12 +209,13 @@ function allowedSpacing(manifest: FoundationManifest): Set<number> {
 }
 
 // A utility reads the scale in four-pixel steps, so a multiplier is compared as
-// the length it declares.
+// the length it declares. A named container width is declared in rem, so it
+// lands on the same pixel scale as the manifest spacing before the comparison.
 function stepOf(multiplier: string | undefined): number | null {
   if (multiplier === undefined) return null
   if (multiplier === "px") return 1
   const named = CONTAINER_WIDTHS[multiplier]
-  if (named !== undefined) return (named * 16) / 4
+  if (named !== undefined) return named * 16
   return Math.round(Number(multiplier) * 4 * 100) / 100
 }
 

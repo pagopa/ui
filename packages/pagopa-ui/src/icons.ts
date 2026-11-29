@@ -4,3 +4,4 @@
 // `PagoPAIcon` paint the same box and honour the same accessibility props;
 // `PagoPAIcon` resolves a runtime name and is served by the main entry.
 export * from "./components/icons/generated"
+export type { Glyph, GlyphProps } from "./components/icons/icon"

@@ -15,3 +15,17 @@ Label, description, validation and required state stay associated with the
 native control. The error is exposed through the native invalid state and its
 associated message, not by replacing the outline artwork. Form reset follows
 native behaviour.
+
+`required` states the constraint in words, not by the asterisk alone: the
+decorative asterisk comes with `requiredLabel` (`"(obbligatorio)"` by default)
+inside the label or legend, so the accessible name reads the words once and the
+native `required` attribute still carries the constraint. `CheckboxGroup` and
+`CheckboxField` both take it, and it is visually hidden on this control, so pass
+a different value rather than a visible suffix:
+
+```tsx
+<CheckboxGroup legend="Canali di notifica" name="channels" required requiredLabel="(richiesto)">
+  <CheckboxField value="email" label="Email" />
+  <CheckboxField value="sms" label="SMS" />
+</CheckboxGroup>
+```

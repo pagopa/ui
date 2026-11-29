@@ -273,14 +273,17 @@ test("sizing utilities backed by a foundation token are allowed", () => {
   fixture(
     ({ run }) => {
       const result = run()
-      assert.match(result.problems.join("\n"), /off-scale-sizing: 3 occurrences/)
-      for (const token of ["w-89", "max-w-7xl", "h-8.5"]) {
+      assert.match(result.problems.join("\n"), /off-scale-sizing: 4 occurrences/)
+      // A named container width is declared in rem, so it is compared in px
+      // against the manifest spacing: `max-w-xs` is 320, not 80.
+      for (const token of ["w-89", "max-w-7xl", "max-w-xs", "h-8.5"]) {
         assert.match(result.problems.join("\n"), new RegExp(token.replace(".", "\\.")))
       }
     },
     {
       files: {
-        "src/components/off.tsx": 'export const off = <div className="w-89 max-w-7xl h-8.5" />\n',
+        "src/components/off.tsx":
+          'export const off = <div className="w-89 max-w-7xl max-w-xs h-8.5" />\n',
       },
     },
   )

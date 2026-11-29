@@ -12,7 +12,7 @@ import {
 import { Down as ChevronDownIcon } from "@/components/icons/generated/chevron"
 import { Default as ErrorOutlinedIcon } from "@/components/icons/generated/error"
 import { Default as MoreVertIcon } from "@/components/icons/generated/more-vert"
-import type { IconComponent } from "@/components/icons/generated/types"
+import type { Glyph } from "@/components/icons/icon"
 import { Button } from "@/components/primitives/button"
 import {
   DropdownMenu,
@@ -30,8 +30,8 @@ import { ItemRow, type ItemRowContent } from "./item-row"
 
 export interface DropDownItemBase extends ItemRowContent {
   id: string
-  /** Rendered as the row leading glyph; any pinned variant component fits. */
-  icon?: IconComponent
+  /** Rendered as the row leading glyph; a published glyph from the icon entry fits. */
+  icon?: Glyph
   destructive?: boolean
   separatorBefore?: boolean
   /** Source Level=Second: nested row. */

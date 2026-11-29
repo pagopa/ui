@@ -28,3 +28,22 @@ unavailable, and follows native disabled-control submission exclusion; completin
 loading does not reset the selection, which intentionally differs from the
 source's unchecked skeleton indicator. Text rows can grow and feedback is not
 clipped.
+
+`required` states the constraint in words, not by the asterisk alone: the
+decorative asterisk comes with `requiredLabel` (`"(obbligatorio)"` by default)
+inside the label or legend, so the accessible name reads the words once and the
+native `required` attribute still carries the constraint. `RadioGroup` and
+`RadioField` both take it, and it is visually hidden on this control, so pass a
+different value rather than a visible suffix:
+
+```tsx
+<RadioGroup
+  legend="Canale di conferma"
+  name="contact"
+  defaultValue="email"
+  required
+  requiredLabel="(richiesto)"
+>
+  <RadioField value="email" label="Email" />
+</RadioGroup>
+```

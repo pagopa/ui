@@ -5,6 +5,7 @@ import { CheckoutModule } from "@/components/composites/checkout-module"
 import { Default as CreditCardIcon } from "@/components/icons/generated/credit-card"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
+import checkoutGuide from "./guides/checkout.md?raw"
 import { SourceFrame } from "./support/source-frame"
 import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
@@ -47,8 +48,7 @@ const meta = {
     layout: "fullscreen",
     docs: {
       description: {
-        component:
-          "Responsive payment-method row with caller-owned `title`, `brand`, `suggestion` and `onAction`. Supplying `title` does not invent a brand, description or recommendation. The existing no-title payment-data composition, `amount`/`creditor`/`noticeCode` and `onEdit`/`onContinue` remain supported. `loading` and `skeleton` show placeholder bars; the trailing action is a text link with an accessible target.",
+        component: `Responsive payment-method row with caller-owned \`title\`, \`brand\`, \`suggestion\` and \`onAction\`. Supplying \`title\` does not invent a brand, description or recommendation. The existing no-title payment-data composition, \`amount\`/\`creditor\`/\`noticeCode\` and \`onEdit\`/\`onContinue\` remain supported. \`loading\` and \`skeleton\` show placeholder bars; the trailing action is a text link with an accessible target.\n\n${checkoutGuide}`,
       },
     },
   },

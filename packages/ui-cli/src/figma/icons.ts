@@ -764,7 +764,7 @@ function generateIconComponents(
     "index.ts",
     `${GENERATED_MARKER}\n${plans
       .map((plan) => `export { default as ${plan.exportName} } from "./${plan.slug}"`)
-      .join("\n")}\n\nexport type { IconComponent, IconVariantComponents } from "./types"\n`,
+      .join("\n")}\n`,
   )
   for (const plan of plans) {
     const entry = Object.entries(expected).find(([, value]) => value.name === plan.name)

@@ -13,7 +13,15 @@ import fs from "node:fs"
 import { z } from "zod"
 
 import type { Workspace } from "../adapters/workspace.ts"
-import { asNode, isFunctionNode, keyName, nodes, walkOwn, type Ast } from "../lib/ast.ts"
+import {
+  asNode,
+  isFunctionNode,
+  keyName,
+  nodes,
+  unwrapExpression,
+  walkOwn,
+  type Ast,
+} from "../lib/ast.ts"
 import { applyExceptions } from "./exceptions.ts"
 import { readJson } from "../lib/json.ts"
 import { createSourceModules } from "../lib/source-modules.ts"
@@ -35,33 +43,21 @@ const SOURCE = /^src\/.+\.tsx?$/
 function literalStrings(value: Ast): string[] | null {
   const names = new Set<string>()
   function visit(node: Ast): boolean {
-    switch (node.type) {
+    const inner = unwrapExpression(node)
+    if (!inner) return false
+    if (inner !== node) return visit(inner)
+    switch (inner.type) {
       case "Literal":
-        if (typeof node.value !== "string") return false
-        names.add(node.value)
+        if (typeof inner.value !== "string") return false
+        names.add(inner.value)
         return true
       case "JSXExpressionContainer": {
-        const expression = asNode(node.expression)
+        const expression = asNode(inner.expression)
         return expression ? visit(expression) : false
       }
-      case "ConditionalExpression": {
-        const consequent = asNode(node.consequent)
-        const alternate = asNode(node.alternate)
-        return consequent && alternate ? visit(consequent) && visit(alternate) : false
-      }
-      case "LogicalExpression": {
-        const left = asNode(node.left)
-        const right = asNode(node.right)
-        return left && right ? visit(left) && visit(right) : false
-      }
-      case "ParenthesizedExpression":
-      case "TSAsExpression":
-      case "TSSatisfiesExpression":
-      case "TSNonNullExpression":
-      case "TSInstantiationExpression": {
-        const expression = asNode(node.expression)
-        return expression ? visit(expression) : false
-      }
+      case "ConditionalExpression":
+      case "LogicalExpression":
+        return bothSides(inner, visit)
       default:
         return false
     }
@@ -70,6 +66,15 @@ function literalStrings(value: Ast): string[] | null {
 }
 
 const SLOT_ATTRIBUTE = "data-slot"
+
+// `a ? b : c` and `a && b`: the value is readable only when both sides are.
+function bothSides(node: Ast, visit: (node: Ast) => boolean): boolean {
+  const [first, second] =
+    node.type === "ConditionalExpression"
+      ? [asNode(node.consequent), asNode(node.alternate)]
+      : [asNode(node.left), asNode(node.right)]
+  return first !== null && second !== null && visit(first) && visit(second)
+}
 
 // A stamp on one of Base UI's menu roots never reaches the DOM, so the primitive
 // has to stamp the element it renders instead.
@@ -155,26 +160,9 @@ function absorb(into: Slots, from: Slots): void {
   into.computed ||= from.computed
 }
 
-// `{ … } as const`, `{ … } satisfies X`, `({ … })`: the value sits under the
-// type-level wrapper, so the reader looks through it.
-const VALUE_WRAPPERS = new Set([
-  "TSAsExpression",
-  "TSSatisfiesExpression",
-  "TSTypeAssertion",
-  "TSNonNullExpression",
-  "ParenthesizedExpression",
-])
-
-function unwrapped(node: Ast): Ast {
-  let current = node
-  while (VALUE_WRAPPERS.has(current.type)) {
-    const inner = asNode(current.expression)
-    if (!inner) break
-    current = inner
-  }
-  return current
-}
-
+// `{ … } as const`, `{ … } satisfies X`, `({ … })`: the stamp sits in the
+// object the expression carries, so the reader unwraps first and judges what is
+// left.
 function propsStamp(
   unresolved: Ast,
   reader: { resolve: (name: string) => Ast | null },
@@ -182,50 +170,28 @@ function propsStamp(
 ): Slots {
   const slots = noSlots()
   if (depth > MAX_DEPTH) return slots
-  const node = unwrapped(unresolved)
+  const node = unwrapExpression(unresolved)
+  if (!node) return slots
   switch (node.type) {
     case "ObjectExpression":
-      for (const property of nodes(node.properties)) {
-        if (property.type === "SpreadElement") {
-          const argument = asNode(property.argument)
-          if (argument) absorb(slots, propsStamp(argument, reader, depth + 1))
-          continue
-        }
-        if (keyName(property.key) === SLOT_ATTRIBUTE) {
-          addSlot(property.value, slots)
-          continue
-        }
-        // `useRender({ props: renderProps })`: the stamp is one level in.
-        const value = asNode(property.value)
-        if (value) absorb(slots, propsStamp(value, reader, depth + 1))
-      }
-      return slots
+      return objectStamp(node, reader, depth)
     case "Identifier": {
       const name = typeof node.name === "string" ? node.name : null
       const target = name ? reader.resolve(name) : null
       return target ? propsStamp(target, reader, depth + 1) : slots
     }
-    case "ConditionalExpression": {
-      const consequent = asNode(node.consequent)
-      const alternate = asNode(node.alternate)
-      if (consequent) absorb(slots, propsStamp(consequent, reader, depth + 1))
-      if (alternate) absorb(slots, propsStamp(alternate, reader, depth + 1))
-      return slots
-    }
+    case "ConditionalExpression":
     case "LogicalExpression": {
-      const left = asNode(node.left)
-      const right = asNode(node.right)
-      if (left) absorb(slots, propsStamp(left, reader, depth + 1))
-      if (right) absorb(slots, propsStamp(right, reader, depth + 1))
-      return slots
+      // The stamp may sit in either side, and one side is enough to know it.
+      const sides =
+        node.type === "ConditionalExpression"
+          ? [asNode(node.consequent), asNode(node.alternate)]
+          : [asNode(node.left), asNode(node.right)]
+      return stampsOf(sides, reader, depth)
     }
-    case "CallExpression": {
+    case "CallExpression":
       // `mergeProps({ … }, props)` keeps the literal in its first argument.
-      for (const argument of nodes(node.arguments)) {
-        absorb(slots, propsStamp(argument, reader, depth + 1))
-      }
-      return slots
-    }
+      return stampsOf(nodes(node.arguments), reader, depth)
     case "JSXExpressionContainer": {
       const expression = asNode(node.expression)
       return expression ? propsStamp(expression, reader, depth + 1) : slots
@@ -235,6 +201,39 @@ function propsStamp(
   }
 }
 
+// The stamp a props object spells, wherever it puts it: a `data-slot` key, a
+// spread of another object, or one level in (`useRender({ props: … })`).
+function objectStamp(
+  node: Ast,
+  reader: { resolve: (name: string) => Ast | null },
+  depth: number,
+): Slots {
+  const slots = noSlots()
+  for (const property of nodes(node.properties)) {
+    if (property.type !== "SpreadElement" && keyName(property.key) === SLOT_ATTRIBUTE) {
+      addSlot(property.value, slots)
+      continue
+    }
+    // A spread stamp is the spread argument; anything else is one level in.
+    const stamp = asNode(property.type === "SpreadElement" ? property.argument : property.value)
+    if (stamp) absorb(slots, propsStamp(stamp, reader, depth + 1))
+  }
+  return slots
+}
+
+// The stamps several expressions carry, folded into one.
+function stampsOf(
+  candidates: (Ast | null | undefined)[],
+  reader: { resolve: (name: string) => Ast | null },
+  depth: number,
+): Slots {
+  const slots = noSlots()
+  for (const candidate of candidates) {
+    if (candidate) absorb(slots, propsStamp(candidate, reader, depth + 1))
+  }
+  return slots
+}
+
 type Rendering =
   | { readonly kind: "nothing" }
   | { readonly kind: "unreadable"; readonly reason: string }
@@ -242,6 +241,11 @@ type Rendering =
 
 const NOTHING: Rendering = { kind: "nothing" }
 const unreadable = (reason: string): Rendering => ({ kind: "unreadable", reason })
+
+// Kinds that render no element at all, and the kinds that render one - a JSX
+// element, a fragment, or a call whose result is the element.
+const SILENT = new Set(["JSXEmptyExpression", "Literal", "NullLiteral"])
+const RENDERABLE = new Set(["CallExpression", "JSXElement", "JSXFragment", "NewExpression"])
 
 // The kebab-case a component's slot is named with: `PagoPAIcon` reads
 // `pago-pa-icon`, `MicroEvent` reads `micro-event`.
@@ -351,56 +355,54 @@ function createComponentReader(workspace: Workspace) {
 
   function rendered(expression: Ast, file: string, depth: number): Rendering {
     if (depth > MAX_DEPTH) return unreadable("the rendered expression nests too deeply")
-    switch (expression.type) {
-      case "Literal":
-        // A literal renders text or nothing, never an element to stamp.
-        return NOTHING
+    const node = unwrapExpression(expression)
+    if (!node) return unreadable("an empty wrapper")
+    if (node !== expression) return rendered(node, file, depth + 1)
+    // A literal renders text or nothing, never an element to stamp.
+    if (SILENT.has(node.type)) return NOTHING
+    switch (node.type) {
       case "Identifier":
-        if (expression.name === "undefined") return NOTHING
-        return follow(expression, file, depth)
-      case "NullLiteral":
-      case "JSXEmptyExpression":
-        return NOTHING
-      case "ConditionalExpression": {
-        const consequent = asNode(expression.consequent)
-        const alternate = asNode(expression.alternate)
-        if (!consequent || !alternate) return unreadable("a branch renders nothing readable")
-        return merge([rendered(consequent, file, depth + 1), rendered(alternate, file, depth + 1)])
-      }
-      case "LogicalExpression": {
-        const left = asNode(expression.left)
-        const right = asNode(expression.right)
-        if (!left || !right) return unreadable("an operand renders nothing readable")
-        return merge([rendered(left, file, depth + 1), rendered(right, file, depth + 1)])
-      }
+        return node.name === "undefined" ? NOTHING : follow(node, file, depth)
+      case "ConditionalExpression":
+      case "LogicalExpression":
+        return alternatives(node, file, depth)
       case "SequenceExpression": {
-        const last = nodes(expression.expressions).at(-1)
+        const last = nodes(node.expressions).at(-1)
         return last ? rendered(last, file, depth + 1) : unreadable("an empty sequence")
-      }
-      case "ParenthesizedExpression":
-      case "TSAsExpression":
-      case "TSSatisfiesExpression":
-      case "TSNonNullExpression":
-      case "TSInstantiationExpression": {
-        const inner = asNode(expression.expression)
-        return inner ? rendered(inner, file, depth + 1) : unreadable("an empty wrapper")
       }
       case "ArrowFunctionExpression":
       case "FunctionExpression":
-      case "FunctionDeclaration": {
-        const body = asNode(expression.body)
-        return body ? rendered(body, file, depth + 1) : unreadable("an empty function body")
-      }
+      case "FunctionDeclaration":
+        return functionBody(node, file, depth)
       case "BlockStatement":
         return unreadable("a block statement renders nothing")
-      case "JSXFragment":
-      case "JSXElement":
-      case "CallExpression":
-      case "NewExpression":
-        return element(expression, { resolve: (name) => resolve(file, name, depth + 1) })
       default:
-        return unreadable(`\`${expression.type}\` is not a rendering this gate can read`)
+        return RENDERABLE.has(node.type)
+          ? element(node, { resolve: (name) => resolve(file, name, depth + 1) })
+          : unreadable(`\`${node.type}\` is not a rendering this gate can read`)
     }
+  }
+
+  // A branch or an operand renders only when every side does: `cond ? a : b`
+  // and `a || b` both leave the gate with two renderings to read.
+  function alternatives(expression: Ast, file: string, depth: number): Rendering {
+    const conditional = expression.type === "ConditionalExpression"
+    const [first, second] = conditional
+      ? [asNode(expression.consequent), asNode(expression.alternate)]
+      : [asNode(expression.left), asNode(expression.right)]
+    if (!first || !second) {
+      return unreadable(
+        conditional ? "a branch renders nothing readable" : "an operand renders nothing readable",
+      )
+    }
+    return merge([rendered(first, file, depth + 1), rendered(second, file, depth + 1)])
+  }
+
+  // A function body, however it is spelled: `() => <div />` and `function () {}`
+  // both hand the gate the expression that renders.
+  function functionBody(expression: Ast, file: string, depth: number): Rendering {
+    const body = asNode(expression.body)
+    return body ? rendered(body, file, depth + 1) : unreadable("an empty function body")
   }
 
   function follow(expression: Ast, file: string, depth: number): Rendering {

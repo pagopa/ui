@@ -51,6 +51,29 @@ export const walk = (node: Ast, visit: (node: Ast) => void): void => descend(nod
  */
 export const walkOwn = (node: Ast, visit: (node: Ast) => void): void => descend(node, true, visit)
 
+// `x as const`, `x satisfies T`, `x!`, `(x)`, `f<T>`: the value a check judges
+// sits under the type-level wrapper, so a reader that judges the expression
+// looks through every one of them rather than a list of its own.
+const EXPRESSION_WRAPPERS = new Set([
+  "ParenthesizedExpression",
+  "TSAsExpression",
+  "TSInstantiationExpression",
+  "TSNonNullExpression",
+  "TSSatisfiesExpression",
+  "TSTypeAssertion",
+])
+
+/** The value under the type-level wrappers, or null when one of them is empty. */
+export function unwrapExpression(node: Ast): Ast | null {
+  let current = node
+  while (EXPRESSION_WRAPPERS.has(current.type)) {
+    const inner = asNode(current.expression)
+    if (!inner) return null
+    current = inner
+  }
+  return current
+}
+
 /** A 1-based line for a byte offset in the source. */
 export const lineOf = (source: string, offset: number): number =>
   source.slice(0, offset).split("\n").length
