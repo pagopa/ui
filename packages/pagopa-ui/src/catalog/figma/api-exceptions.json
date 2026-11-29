@@ -4,7 +4,7 @@
     "src/components/primitives/*": "shadcn/Base UI primitives exported for composition; Figma mapping attaches to the composed family components, not to the primitives",
     "src/components/icons/*": "icon and pictogram runtime plus generated name lists, covered by the • Icon and • Pictograms bulk rules",
     "pagopa-ui-artwork*": "the generated artwork package: the icon and pictogram name lists and the variant types are covered by the • Icon and • Pictograms bulk rules",
-    "src/lib/ui-provider/calendar-locales.ts": "Runtime day-grid locales re-exported so a consumer themes a calendar without adding react-day-picker to its own manifest: data with no visual surface of its own, while the calendar it feeds is mapped separately"
+    "src/components/primitives/calendar-locales.ts": "Runtime day-grid locales re-exported so a consumer themes a calendar without adding react-day-picker to its own manifest: data with no visual surface of its own, while the calendar it feeds is mapped separately"
   },
   "exports": {
     "ErrorSummary": "Form-level error announcement: the single live region of the field family's error strategy (flusso D). It lists the caller-owned messages with links back to their controls; no independent Figma source node, retained as a deliberate accessibility extension, not a source-alignment claim.",

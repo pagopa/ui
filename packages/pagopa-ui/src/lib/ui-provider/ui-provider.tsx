@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import type { CalendarLocale } from "@/components/primitives/calendar"
+import { enUSCalendarLocale, itCalendarLocale } from "@/components/primitives/calendar-locales"
 import { cn } from "@/lib/cn"
 
-import { enUSCalendarLocale, itCalendarLocale } from "./calendar-locales"
 import { itMessages } from "./messages/it"
 import { mergeMessages } from "./messages/merge"
 import type { DeepPartial, Messages } from "./messages/types"

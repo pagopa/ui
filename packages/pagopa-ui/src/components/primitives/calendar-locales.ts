@@ -2,7 +2,7 @@
 
 import { enUS, it } from "react-day-picker/locale"
 
-import type { CalendarLocale } from "@/components/primitives/calendar"
+import type { CalendarLocale } from "./calendar"
 
 /**
  * Italian day grid, ready to pass as `calendarLocale`. Exported so a consumer
