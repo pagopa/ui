@@ -1276,7 +1276,17 @@
       "story": "components-checkbox--source-default",
       "propsMap": {
         "version": 1,
-        "props": {}
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Feedback": false,
+              "Focused": false,
+              "Selected": true
+            }
+          }
+        }
       }
     },
     "194:3661": {
@@ -1287,7 +1297,22 @@
       "exports": [
         "CheckboxField"
       ],
-      "story": "components-inputs-checkboxfield--source-default"
+      "story": "components-inputs-checkboxfield--source-default",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Default disable": false,
+              "Feedback": false,
+              "Selected": true,
+              "Selected disabled": true
+            }
+          }
+        }
+      }
     },
     "194:3677": {
       "figma": "RadioButtonSingleElement",
@@ -1298,7 +1323,21 @@
       "unexported": [
         "RadioGroupItem"
       ],
-      "story": "components-inputs-radiofield--radio-indicator-states"
+      "story": "components-inputs-radiofield--radio-indicator-states",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Feedback error": false,
+              "Focused": false,
+              "Selected": true
+            }
+          }
+        }
+      }
     },
     "194:3700": {
       "figma": "RadioButtonGroup",
@@ -1341,7 +1380,26 @@
       "exports": [
         "CheckboxField"
       ],
-      "story": "components-inputs-checkboxfield--source-rich-selected"
+      "story": "components-inputs-checkboxfield--source-rich-selected",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Selected": {
+            "prop": "checked",
+            "values": {
+              "No": false,
+              "Yes": true
+            }
+          },
+          "Available": {
+            "prop": "disabled",
+            "values": {
+              "No": true,
+              "Yes": false
+            }
+          }
+        }
+      }
     },
     "194:3841": {
       "figma": "RadioButtonWithLabel",
@@ -1351,7 +1409,23 @@
       "exports": [
         "RadioField"
       ],
-      "story": "components-inputs-radiofield--radio-field-feedback"
+      "story": "components-inputs-radiofield--radio-field-feedback",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Default disable": false,
+              "Feedback": false,
+              "Focused": false,
+              "Selected": true,
+              "Selected disabled": true
+            }
+          }
+        }
+      }
     },
     "197:1985": {
       "figma": "Chip",
@@ -2670,7 +2744,11 @@
       "exports": [
         "Drawer"
       ],
-      "story": "components-overlays-drawer--source-desktop"
+      "story": "components-overlays-drawer--source-desktop",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     },
     "1293:8394": {
       "figma": "ButtonGroup",

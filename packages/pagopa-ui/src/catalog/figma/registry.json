@@ -460,7 +460,8 @@
         "module": "src/components/overlays/drawer.tsx",
         "export": "Drawer",
         "story": "apps/storybook/src/Drawer.stories.tsx",
-        "storyExports": ["SourceDesktop", "SourceMobile"]
+        "storyExports": ["SourceDesktop", "SourceMobile"],
+        "props": {}
       },
       "note": "Reviewed desktop 1278:6528 (417x800) and mobile 1278:6526 (320x646): mobile matches, desktop uses the nearest 416px token (1px residue); body description, 40px action gap, bottom sheet without a handle, 8px header gap and shadow-32. The 2026-11-20 drift changed nothing in this tree. Pending the shared width/mobile decision and the unreviewed Service detail, Search, Filters and Sort dependencies: https://github.com/pagopa/ui/issues/39."
     },
@@ -782,7 +783,17 @@
         "export": "Checkbox",
         "story": "apps/storybook/src/Checkbox.stories.tsx",
         "storyExports": ["SourceDefault", "SourceSelected", "SourceFeedback", "SourceFocused"],
-        "props": {}
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Feedback": false,
+              "Focused": false,
+              "Selected": true
+            }
+          }
+        }
       },
       "note": "2026-11-20 drift: Status=Focused (194:3659) is renamed Status=Feedback — the red uncovered glyph is the aria-invalid state, not focus — and a real Status=Focused (16548:43287) adds the blue check_box glyph plus a 22px 2px #3C65E9 perimeter. F-05 is answered: focus keeps the shared blue perimeter, red only under aria-invalid. Adaptations native-target-minimum (44px invisible target) and keyboard-focus-perimeter (outline outside the box, shared ring blue-500 instead of the source blue-400) hold. One case per Status: 194-3654-default, -selected, -feedback, -focused."
     },
@@ -798,7 +809,19 @@
           "SourceSelected",
           "SourceSelectedDisabled",
           "SourceFeedback"
-        ]
+        ],
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Default disable": false,
+              "Feedback": false,
+              "Selected": true,
+              "Selected disabled": true
+            }
+          }
+        }
       },
       "note": "2026-11-20 drift: the inner layer Checkbox single element is renamed CheckboxSingleElement in 194:3662 and 194:3674, and a focused row is added. Figma auto-named that row Status=Status6 (16548:43293): the drawn row is mapped as 194-3661-focused and the naming defect is filed in https://github.com/pagopa/ui/issues/144. Status=Feedback (194:3674) stays the red glyph. Adaptations native-target-minimum, native-unavailable-state and keyboard-focus-perimeter hold. Six cases: default, default-disabled, selected, selected-disabled, feedback, focused."
     },
@@ -808,7 +831,18 @@
         "module": "src/components/primitives/radio-group.tsx",
         "export": "RadioGroupItem",
         "story": "apps/storybook/src/RadioField.stories.tsx",
-        "storyExports": ["RadioIndicatorStates"]
+        "storyExports": ["RadioIndicatorStates"],
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Feedback error": false,
+              "Focused": false,
+              "Selected": true
+            }
+          }
+        }
       },
       "note": "2026-11-20 drift: Status=Active (194:3680) is renamed Status=Selected and Status=Focused (16548:42601) is added — the blue check_circle glyph with a 24px 2px #3C65E9 Ellipse perimeter inside the frame. Nothing else moved: the 20px glyph stays centred in the 24px frame (2px inset), the 44px target is the invisible after:-inset-2.5 expansion, and keyboard focus keeps the shared outside perimeter (keyboard-focus-perimeter, ring blue-500 against the source blue-400). Cases: 194-3677-default, -selected, -feedback-error, -focused."
     },
@@ -859,7 +893,23 @@
           "SourceRichDefault",
           "SourceRichDefaultUnavailable",
           "SourceRichError"
-        ]
+        ],
+        "props": {
+          "Selected": {
+            "prop": "checked",
+            "values": {
+              "No": false,
+              "Yes": true
+            }
+          },
+          "Available": {
+            "prop": "disabled",
+            "values": {
+              "No": true,
+              "Yes": false
+            }
+          }
+        }
       },
       "note": "2026-11-20 drift: queued through its CheckboxSingleElement dependency, this node has no change of its own at the pinned version (0 nodes in the snapshot diff). The five rich-option stories and their cases still render the documented compositions, so the mapping stands unchanged."
     },
@@ -869,7 +919,20 @@
         "module": "src/components/inputs/radio-field.tsx",
         "export": "RadioField",
         "story": "apps/storybook/src/RadioField.stories.tsx",
-        "storyExports": ["RadioFieldFeedback", "FigmaStateMatrix"]
+        "storyExports": ["RadioFieldFeedback", "FigmaStateMatrix"],
+        "props": {
+          "Status": {
+            "prop": "checked",
+            "values": {
+              "Default": false,
+              "Default disable": false,
+              "Feedback": false,
+              "Focused": false,
+              "Selected": true,
+              "Selected disabled": true
+            }
+          }
+        }
       },
       "note": "2026-11-20 drift: Status=Focused (16548:42584) is added — a 320x56 row, 16/16 padding, 8px gap and the 24px indicator at the Default position; the drift also left a stray Ellipse 6 (16548:42600, 24x24, 2px #3C65E9) overflowing it, filed in https://github.com/pagopa/ui/issues/144 and not mapped. Focus draws the library perimeter outside the frame (keyboard-focus-perimeter, ring blue-500 against the source blue-400). Story exports drop RadioIndicatorStates (194:3677) and RadioSourceStateMatrix (194:3700), which the gate skipped while two nodes claimed them."
     },
