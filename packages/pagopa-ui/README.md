@@ -63,6 +63,45 @@ React and ReactDOM are peer dependencies. The package ships compiled CSS,
 fonts, artwork, and TypeScript declarations; consumers do not need Tailwind,
 shadcn, or the repository's build aliases.
 
+## Tailwind 4
+
+`styles.css` is compiled: every utility the components spell ships in it,
+declared once under the `pui:` prefix (`pui:inline-flex`, `pui:bg-primary`),
+inside the `pagopa-ui.base` and `pagopa-ui.utilities` layers. An application
+that imports it needs no Tailwind; a Tailwind 4 application that imports it
+beside its own stylesheet needs no scan, because the prefix keeps the two
+spellings apart and the host's layer order decides every tie on its own markup.
+
+A `@source` is needed only by a Tailwind build that is itself what declares a
+`pui:` utility. A class you type at the call site — `className="pui:bg-red-500"`
+to refine a component without replacing its stylesheet — is in nothing the
+package ships, so declare the variant and let your build scan your own sources:
+
+```css
+/* app/styles.css */
+@import "tailwindcss";
+@import "@pagopa/ui/styles.css";
+
+/* The variant the package uses: it makes `pui:` a spelling of your own, one
+   its unprefixed utilities cannot collide with. Without this line the build
+   drops the candidate and the element renders without those declarations. */
+@custom-variant pui (&);
+```
+
+Add the package's bundle to the scan only when your build must also declare the
+utilities the components spell for themselves:
+
+```css
+@source "../node_modules/@pagopa/ui/dist";
+```
+
+Scanning `dist` finds the same candidates the artifact already carries — over a
+thousand of them — and emits a second, host-layered copy of every one, so point
+`@source` at the package when `styles.css` is not on the page, or when your
+build replaces its utilities layer, and not as a habit. A build that replaces
+`styles.css` altogether has no alternative: `dist` is the only place the
+utilities the shipped components use are named.
+
 ## Tokens
 
 The `--pui-*` custom properties in `styles.css` are the public token contract:
