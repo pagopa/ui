@@ -220,8 +220,14 @@ jobs:
             packages/pagopa-ui/src/catalog/figma/registry.json \
             packages/pagopa-ui/src/catalog/figma/page-surface.json \
             packages/pagopa-ui/src/catalog/figma/evidence-exceptions.json \
-            packages/pagopa-ui/src/catalog/figma/story-titles.json \
-            docs/figma-drift
+            packages/pagopa-ui/src/catalog/figma/story-titles.json
+          # `docs/figma-drift` exists only when the run found token drift: a
+          # component-only drift writes no record there. Naming the absent
+          # directory makes `git add` a fatal pathspec, which under `set -e`
+          # failed the run before the commit the inventory still needs.
+          if [ -d docs/figma-drift ]; then
+            git add docs/figma-drift
+          fi
           if git diff --cached --quiet; then
             echo "no change to commit"
             exit 0
