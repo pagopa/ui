@@ -1,7 +1,8 @@
 # ADR-0013 — The public token contract is semantic: `--pui-*`, named for the role
 
 - **Status:** Accepted — 2026-11-26. Revised 2026-11-27: RD5 records the three
-  sentences of #174 this record supersedes.
+  sentences of #174 this record supersedes. Revised 2026-12-01: RD6 publishes the
+  manifest scale beside the roles and records the DM Mono decision.
 - **Date:** 2026-11-26
 - **Context:** the published token contract was the Figma Variables verbatim. A
   host page read `--figma-color-blue-500` or `--figma-spacing-24`, names the
@@ -170,6 +171,38 @@ The surface this costs is provenance: a reader no longer learns which primitive 
 role derives from. That graph is build-time data, it stays in the manifest the
 generator reads, and it was never a contract.
 
+### RD6 — the scale is published, and the mono face publishes no file
+
+The contract began as the roles alone, because a role is the place a value is
+decided. A surface that matches the library also needs the steps a role is
+derived from: a page band that sits beside a card reads the same radius, the same
+elevation and the same type ramp, and had no name to read. The generator
+publishes the manifest scale beside the roles, one name per Figma entry with only
+the namespace swapped — `--pui-font-mono`, `--pui-text-hero-size`,
+`--pui-radius-8`, `--pui-spacing-3`, `--pui-shadow-16`, `--pui-elevation-1` — so
+a scale step keeps the manifest's own name and no step is invented. The roles
+stay hand-authored in the semantic block, because a role is the reviewed naming
+of an intent and the scale has no intent to name. A name has one owner: a role
+that shadows a published step, or a typography family with no declared stack,
+fails the token refresh.
+
+`Table`, `ErrorState` and `SnackbarErrorCode` render `font-mono`, and the Figma
+source sets that face in DM Mono. **No font file ships for it.** Titillio ships
+because the whole type scale rests on it; DM Mono renders a handful of code
+surfaces, and a second bundled family for them costs every host a download it
+mostly does not draw. The family is published instead as `--pui-font-mono`, with
+DM Mono first in the stack and the platform's monospace faces behind it
+(`ui-monospace`, `SFMono-Regular`, `Menlo`, `monospace`): a host that loads the
+face gets the design, and a host that does not still gets a readable mono. The
+stack is declared once, in the `@theme` block of `packages/pagopa-ui/src/index.css`,
+and the generator reads it from there, so the published value cannot drift from
+the one the components render.
+
+The open question belongs to the design owner, and it is a licensing and payload
+one rather than a naming one: whether DM Mono becomes a self-hosted asset the
+package ships, and if it does, which weights. Until that is answered the fallback
+chain is the contract, and a host that needs the source face loads it itself.
+
 ## 4. Consequences
 
 - A Figma rename changes no `--pui-*` name and no `--pui-*` value: the contract
@@ -185,8 +218,9 @@ generator reads, and it was never a contract.
 - The block grows by hand as the first place a new role appears. That is the
   cost of one source of truth, and it is paid where the change is reviewed
   anyway.
-- `etc/tokens.txt` records the 88 semantic roles alone, `js:` entries included:
-  the primitives left the surface when the build began resolving them.
+- `etc/tokens.txt` records the semantic roles and, since RD6, the manifest scale
+  they are drawn from, `js:` entries included: the primitives left the surface
+  when the build began resolving them.
 - The stylesheet a consumer downloads shrank by the primitive block, and the
   names it can read are the ones the contract names.
 

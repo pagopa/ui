@@ -422,8 +422,8 @@
        renders. The generated layer carries the shared foundation; these
        component-scoped extensions stay local and are recorded in the design
        request. The demo artboard geometry lives in apps/storybook/src/preview.css,
-       so a consumer receives no geometry for a frame it never renders. */
-    --pui-artboard-height: 650px; /* White Template page surface, 40.625rem */
+       so a consumer receives no geometry for a frame it never renders, and no
+       contract name exists for a height no component of its own draws. */
     --pui-dialog-width: 600px; /* Dialog desktop, 37.5rem */
     --pui-id-module-width: 410px; /* ID module from the 600px device step, 25.625rem */
     --pui-state-width: 368px; /* Error, waiting and success state columns, 23rem */
@@ -456,6 +456,12 @@
   --shadow-16: var(--figma-shadow-16);
   --font-heading: var(--font-sans);
   --font-sans: "Titillio", Arial, sans-serif;
+  /* The mono face of the Figma source, which Table, ErrorState and
+     SnackbarErrorCode render. No font file ships (ADR-0013 RD6): the stack names
+     DM Mono first and falls back to the monospace face the platform already
+     has, so a host that loads the file gets the design and a host that does
+     not still gets a readable mono. */
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-ring: var(--pui-ring);
   --color-otp-frame: var(--pui-otp-frame);
   --color-avatar-frame: var(--pui-avatar-frame);
