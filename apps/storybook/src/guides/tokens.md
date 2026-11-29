@@ -79,6 +79,21 @@ one the components render cannot drift. Whether DM Mono becomes an asset the
 package ships is an open question for the design owner (ADR-0013 RD6); until it is
 answered, this stack is the contract.
 
+### What the contract does not carry
+
+The contract is the whole of what a component may read. A source that spells a
+`--pui-*` name the stylesheet does not declare resolves to nothing in a host's
+build, and the utility it carries drops with it, so `ui-cli check public-tokens`
+fails on the spelling instead of leaving it to a review.
+
+A value that belongs to one component's own node is therefore not a public name.
+`PageSurface` keeps the 650px floor its template hugs with (`minHeight: 650` on
+White Template, node 50:1700), as a literal beside the comment that names the
+node and the foundation exception that records the reason. The demo artboard
+heights live in the Storybook stylesheet, where only the frames that draw them
+read them. A consumer receives the scale and the roles, and no geometry for a
+frame it never renders.
+
 ## Loading the tokens
 
 `styles.css` already ships the properties, so an application that renders the

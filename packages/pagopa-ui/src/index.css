@@ -422,8 +422,9 @@
        renders. The generated layer carries the shared foundation; these
        component-scoped extensions stay local and are recorded in the design
        request. The demo artboard geometry lives in apps/storybook/src/preview.css,
-       so a consumer receives no geometry for a frame it never renders, and no
-       contract name exists for a height no component of its own draws. */
+       so a consumer receives no geometry for a frame it never renders; a floor
+       one node states and one component draws stays a literal in that component,
+       where the node it names is reviewable beside it (see PageSurface). */
     --pui-dialog-width: 600px; /* Dialog desktop, 37.5rem */
     --pui-id-module-width: 410px; /* ID module from the 600px device step, 25.625rem */
     --pui-state-width: 368px; /* Error, waiting and success state columns, 23rem */

@@ -186,6 +186,15 @@ of an intent and the scale has no intent to name. A name has one owner: a role
 that shadows a published step, or a typography family with no declared stack,
 fails the token refresh.
 
+Component geometry stays out. A frame's own height is not a step a host reuses,
+so `PageSurface` keeps the 650px floor its node hugs with — White Template,
+`50:1700`, `minHeight: 650` at every breakpoint — as a literal beside the comment
+that names the node, registered in the foundation exceptions with its reason. The
+demo artboard heights live in the Storybook stylesheet, where only the frames
+that draw them read them. A name per frame would make the contract describe the
+artboards rather than the design system, which is what `--pui-artboard-height`
+did before this record.
+
 `Table`, `ErrorState` and `SnackbarErrorCode` render `font-mono`, and the Figma
 source sets that face in DM Mono. **No font file ships for it.** Titillio ships
 because the whole type scale rests on it; DM Mono renders a handful of code
@@ -221,6 +230,11 @@ chain is the contract, and a host that needs the source face loads it itself.
 - `etc/tokens.txt` records the semantic roles and, since RD6, the manifest scale
   they are drawn from, `js:` entries included: the primitives left the surface
   when the build began resolving them.
+- The contract is a promise the shipped sources keep, not only a file the
+  release reviews: `ui-cli check public-tokens` fails when a source spells a
+  `--pui-*` name the stylesheet does not declare, so removing a token cannot
+  leave a component reading nothing. The gate that caught `PageSurface`'s
+  artboard floor is the one that keeps the next removal honest.
 - The stylesheet a consumer downloads shrank by the primitive block, and the
   names it can read are the ones the contract names.
 

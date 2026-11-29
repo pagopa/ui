@@ -15,7 +15,12 @@ function PageSurface({ className, ...props }: PageSurfaceProps) {
     <section
       data-slot="page-surface"
       className={cn(
-        "pui:min-h-(--pui-artboard-height) pui:bg-background pui:text-foreground",
+        // The node hugs its content with a 650px floor (`minHeight` on every
+        // breakpoint), so the surface grows past the drawn height and never
+        // shrinks under it. One frame's geometry rather than a scale step a
+        // host reuses: it stays here, with the exception that records the node,
+        // and not in the token contract.
+        "pui:min-h-[650px] pui:bg-background pui:text-foreground",
         className,
       )}
       {...props}
