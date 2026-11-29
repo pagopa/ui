@@ -28,6 +28,7 @@
       "{workspaceRoot}/packages/ui-cli/package.json",
       "{workspaceRoot}/packages/ui-cli/playwright.config.mjs",
       "{workspaceRoot}/packages/ui-cli/tests/e2e/library-host-css-coexistence.spec.mjs",
+      "{workspaceRoot}/packages/ui-cli/tests/fixtures/library-host-css-coexistence/**/*",
       "{workspaceRoot}/packages/ui-cli/tests/fixtures/library-consumer/**/*",
       "{workspaceRoot}/packages/ui-cli/tests/fixtures/library-rsc-consumer/**/*"
     ],
