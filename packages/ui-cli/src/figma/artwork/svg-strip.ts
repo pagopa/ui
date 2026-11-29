@@ -5,6 +5,15 @@
 // Shipping them costs bytes and drags a document-wide id into a page that will
 // render the same glyph twice.
 
+// SVGO is the obvious dependency for this job and is deliberately not used. The
+// pass has to fail closed: a document it cannot prove is returned untouched,
+// while SVGO rewrites number precision, merges geometry and fail-opens on what
+// it does not understand. The rule this pass exists for — a mask or clip path
+// that covers exactly the node — has no SVGO plugin, so only the tokenizer and
+// the flattening would move. That is the cheap half of a ~300-line module whose
+// output is 196 generated modules: an upgrade would land in every one of them.
+// ADR-0012 records the trigger for revisiting the decision.
+
 import { ATTRIBUTE, ELEMENT as TAG } from "./svg-markup.ts"
 
 type SvgElement = {
