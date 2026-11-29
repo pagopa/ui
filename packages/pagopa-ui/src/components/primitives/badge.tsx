@@ -2,10 +2,13 @@
 
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { cn } from "@/lib/cn"
 
 import type { ElementProps } from "./props"
+
+/** Badge tone: the prop union is the public contract, the class recipe stays internal. */
+export type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "ghost" | "link"
 
 const badgeVariants = cva(
   "group/badge pui:inline-flex pui:min-h-5 pui:w-fit pui:shrink-0 pui:items-center pui:justify-center pui:gap-1 pui:overflow-hidden pui:rounded-4xl pui:border pui:border-transparent pui:px-2 pui:py-0.5 pui:text-caption-sb pui:whitespace-nowrap pui:transition-all pui:outline-none pui:focus-visible:outline-2 pui:focus-visible:outline-solid pui:focus-visible:outline-offset-2 pui:focus-visible:outline-ring pui:[a&]:min-h-6 pui:[a&]:min-w-6 pui:has-data-[icon=inline-end]:pr-1.5 pui:has-data-[icon=inline-start]:pl-1.5 pui:aria-invalid:border-destructive pui:aria-invalid:ring-destructive/20 pui:[&>svg:not(.pagopa-icon)]:pointer-events-none pui:[&>svg:not(.pagopa-icon)]:size-3!",
@@ -20,7 +23,7 @@ const badgeVariants = cva(
           "pui:border-border pui:text-foreground pui:[a&]:hover:bg-muted pui:[a&]:hover:text-muted-foreground",
         ghost: "pui:hover:bg-muted pui:hover:text-muted-foreground",
         link: "pui:text-primary pui:underline-offset-4 pui:hover:underline",
-      },
+      } satisfies Record<BadgeVariant, string>,
     },
     defaultVariants: {
       variant: "default",
@@ -31,18 +34,19 @@ const badgeVariants = cva(
 type BadgeDisplay = "label" | "numbered" | "plain" | "sidenav-icon"
 type BadgeBackground = "transparent" | "white" | "muted" | "primary"
 
-type BadgeProps = ElementProps<"span"> &
-  VariantProps<typeof badgeVariants> & {
-    /** Separates the indicator from the surrounding surface. */
-    background?: BadgeBackground
-    /**
-     * Source appearance: `label` is a short text, `numbered` a count, `plain`
-     * and `sidenav-icon` the indicator forms. @default "label"
-     */
-    display?: BadgeDisplay
-    /** `sidenav-icon` selected state. @default false */
-    selected?: boolean
-  }
+type BadgeProps = ElementProps<"span"> & {
+  /** Separates the indicator from the surrounding surface. */
+  background?: BadgeBackground
+  /**
+   * Source appearance: `label` is a short text, `numbered` a count, `plain`
+   * and `sidenav-icon` the indicator forms. @default "label"
+   */
+  display?: BadgeDisplay
+  /** `sidenav-icon` selected state. @default false */
+  selected?: boolean
+  /** Badge tone. @default "default" */
+  variant?: BadgeVariant | null
+}
 
 const badgeBackgroundRings: Record<BadgeBackground, string> = {
   transparent: "",

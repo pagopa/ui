@@ -1663,7 +1663,7 @@
         "module": "src/components/composites/identity-provider-picker.tsx",
         "export": "IdentityProviderPicker",
         "story": "apps/storybook/src/IdentityProviderPicker.stories.tsx",
-        "storyExports": ["Playground", "Desktop"]
+        "storyExports": ["Playground", "ContainerResponsive"]
       },
       "note": "Reviewed 2026-10-29: the delta carries no geometry for this node — the semantic diff of the pinned source found no structural field changed across its 803 nodes, so both declared devices were re-rendered: 731-20386-desktop-desktop and 731-20386-mobile-mobile verify clean with no residues. No component change."
     },

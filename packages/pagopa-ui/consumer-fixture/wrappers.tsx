@@ -8,8 +8,6 @@
  * a raw third-party type or requires reaching into `@base-ui/react`, fails here.
  */
 import type { ComponentType, Key, SVGProps } from "react"
-import type { VariantProps } from "class-variance-authority"
-
 import * as UI from "@pagopa/ui"
 import type {
   AccordionProps,
@@ -181,8 +179,8 @@ export const headerAlert = (props: HeaderAlertProps) => <UI.HeaderAlert {...prop
 export const identityProviderPickerRow = (props: IdentityProviderPickerRowProps) => (
   <UI.IdentityProviderPickerRow {...props} />
 )
-export const identityProviderPickerView = (props: IdentityProviderPickerProps) => (
-  <UI.IdentityProviderPickerView {...props} />
+export const identityProviderPicker = (props: IdentityProviderPickerProps) => (
+  <UI.IdentityProviderPicker {...props} />
 )
 export const input = (props: InputProps) => <UI.Input {...props} />
 export const inputChip = (props: InputChipProps) => <UI.InputChip {...props} />
@@ -270,20 +268,19 @@ export const table = (props: TableProps<Row>) => <UI.Table {...props} />
 
 export const tableList = (props: TableListProps<Row>) => <UI.TableList {...props} />
 
-// Variant helpers are part of the API too: their variant props must be
-// readable without importing `class-variance-authority` internals.
-export const buttonStyles = (props: VariantProps<typeof UI.buttonVariants>) =>
-  UI.buttonVariants(props)
+// A variant is chosen through the component's own props type: the
+// `class-variance-authority` helper that builds the classes stays internal, so
+// the union must be readable here without importing `class-variance-authority`.
+export const buttonVariant: NonNullable<ButtonProps["variant"]> = "outline"
 
-export const badgeStyles = (props: VariantProps<typeof UI.badgeVariants>) => UI.badgeVariants(props)
+export const badgeVariant: NonNullable<BadgeProps["display"]> = "label"
 
-export const alertStyles = (props: VariantProps<typeof UI.alertVariants>) => UI.alertVariants(props)
+export const alertVariant: NonNullable<AlertProps["variant"]> = "warning"
 
-export const alertContentStyles = (props: VariantProps<typeof UI.alertContentVariants>) =>
-  UI.alertContentVariants(props)
+export const tabsListVariant: NonNullable<TabsListProps["variant"]> = "line"
 
-export const tabsListStyles = (props: VariantProps<typeof UI.tabsListVariants>) =>
-  UI.tabsListVariants(props)
+// @ts-expect-error -- `ButtonProps["variant"]` is the published union, not a free string.
+export const rejectedButtonVariant: NonNullable<ButtonProps["variant"]> = "principal"
 
 // The value types are the wrapper's own, not a `@base-ui/react` namespace
 // export: a leaked primitive type would not accept these plain literals.

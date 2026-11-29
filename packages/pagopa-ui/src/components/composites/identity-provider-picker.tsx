@@ -6,7 +6,7 @@ import { Default as CloseIcon } from "@/components/icons/generated/close"
 import { Button } from "@/components/primitives/button"
 import { Heading, type HeadingTag } from "@/components/primitives/heading"
 import { cn } from "@/lib/cn"
-import { useLinkComponent } from "@/lib/ui-provider"
+import { useLinkComponent, useMessages } from "@/lib/ui-provider"
 
 export interface IdentityProviderPickerOption {
   id: string
@@ -23,10 +23,10 @@ export interface IdentityProviderPickerProps extends Omit<
   "children"
 > {
   title: string
-  closeLabel: string
+  /** Accessible name of the close button. @default messages.identityProviderPicker.closeLabel */
+  closeLabel?: string
   onClose: () => void
   providers: readonly IdentityProviderPickerOption[]
-  device?: "mobile" | "desktop"
   /** Heading tag of the module title. @default "h2" */
   titleAs?: HeadingTag
   className?: string
@@ -83,86 +83,86 @@ function IdentityProviderPickerRow({
   )
 }
 
-function IdentityProviderPickerView({
+function IdentityProviderPicker({
   title,
-  closeLabel,
+  closeLabel: closeLabelProp,
   onClose,
   providers,
-  device = "mobile",
   titleAs = "h2",
   className,
   ref,
   ...props
 }: IdentityProviderPickerProps) {
   const titleId = useId()
+  const t = useMessages("identityProviderPicker")
+  const closeLabel = closeLabelProp ?? t.closeLabel
 
   return (
-    <section
-      ref={ref}
-      data-slot="identity-provider-picker-view"
-      aria-labelledby={titleId}
-      // The source draws the module 410 wide from the tablet device step up
-      // (731:20387); below 600 it takes the available width.
-      className={cn(
-        "pui:w-full pui:max-w-full pui:bg-background pui:text-foreground pui:tablet:w-(--pui-id-module-width)",
-        className,
-      )}
-      data-id-module="true"
-      data-device={device}
-      {...props}
+    // The module owns the box it measures: the column it is placed in decides
+    // the build, so a caller that renders it in a narrow slot gets the mobile
+    // scale whatever the viewport is.
+    <div
+      className="pui:@container/id-module pui:w-full pui:min-w-0"
+      data-slot="identity-provider-picker"
     >
-      <header
+      <section
+        ref={ref}
+        data-slot="identity-provider-picker-view"
+        aria-labelledby={titleId}
+        // The source draws the module 410 wide from the tablet device step up
+        // (731:20387); below 600 it takes the available width.
         className={cn(
-          "pui:flex pui:items-center pui:gap-6 pui:px-6",
-          device === "desktop" ? "pui:min-h-20 pui:py-4" : "pui:min-h-19 pui:py-4",
+          "pui:w-full pui:max-w-full pui:bg-background pui:text-foreground pui:tablet:w-(--pui-id-module-width)",
+          className,
         )}
-        data-id-module-header="true"
+        data-id-module="true"
+        {...props}
       >
-        <Heading
-          as={titleAs}
-          className={cn(
-            "pui:min-w-0 pui:flex-1",
-            device === "desktop" ? "pui:text-title-xs" : "pui:text-title-xs-mobile",
-          )}
-          data-id-module-title="true"
-          id={titleId}
+        <header
+          className="pui:flex pui:min-h-19 pui:items-center pui:gap-6 pui:px-6 pui:py-4 pui:@min-narrow/id-module:min-h-20"
+          data-id-module-header="true"
         >
-          {title}
-        </Heading>
-        <Button
-          aria-label={closeLabel}
-          className="pui:shrink-0 pui:justify-end pui:text-foreground pui:hover:bg-transparent pui:hover:text-foreground"
-          data-id-module-close="true"
-          onClick={onClose}
-          size="icon"
-          type="button"
-          variant="ghost"
+          <Heading
+            as={titleAs}
+            className="pui:min-w-0 pui:flex-1 pui:text-title-xs-mobile pui:@min-narrow/id-module:text-title-xs"
+            data-id-module-title="true"
+            id={titleId}
+          >
+            {title}
+          </Heading>
+          <Button
+            aria-label={closeLabel}
+            className="pui:shrink-0 pui:justify-end pui:text-foreground pui:hover:bg-transparent pui:hover:text-foreground"
+            data-id-module-close="true"
+            onClick={onClose}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <CloseIcon size={24} />
+          </Button>
+        </header>
+        <ul
+          className="pui:m-0 pui:flex pui:w-full pui:list-none pui:flex-col pui:gap-2 pui:px-6 pui:pb-6"
+          data-id-module-providers="true"
         >
-          <CloseIcon size={24} />
-        </Button>
-      </header>
-      <ul
-        className="pui:m-0 pui:flex pui:w-full pui:list-none pui:flex-col pui:gap-2 pui:px-6 pui:pb-6"
-        data-id-module-providers="true"
-      >
-        {providers.map((provider) => (
-          <li className="pui:min-w-0" key={provider.id}>
-            <IdentityProviderPickerRow {...provider} />
-          </li>
-        ))}
-      </ul>
-    </section>
+          {providers.map((provider) => (
+            <li className="pui:min-w-0" key={provider.id}>
+              <IdentityProviderPickerRow {...provider} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   )
 }
 
 /**
  * Provider chooser for digital identity sign-in: a labelled section listing the
- * caller's providers as links, with a close action and an optional desktop step.
+ * caller's providers as links, with a close action. The module measures its own
+ * box: below the `narrow` container step it fills the column at the mobile
+ * scale, at or above it takes the source width and the desktop scale.
  *
  * Figma: IDModule (node 731:20386)
  */
-const IdentityProviderPicker = Object.assign(IdentityProviderPickerView, {
-  Provider: IdentityProviderPickerRow,
-})
-
-export { IdentityProviderPicker, IdentityProviderPickerRow, IdentityProviderPickerView }
+export { IdentityProviderPicker, IdentityProviderPickerRow }

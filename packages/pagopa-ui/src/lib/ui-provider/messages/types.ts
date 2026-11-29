@@ -30,6 +30,9 @@ export interface Messages {
     continueLabel: string
     editLabel: string
   }
+  identityProviderPicker: {
+    closeLabel: string
+  }
   paymentModule: {
     downloadLabel: string
   }

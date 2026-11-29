@@ -26,6 +26,9 @@ export const enMessages: Messages = {
     continueLabel: "Continue",
     editLabel: "Edit",
   },
+  identityProviderPicker: {
+    closeLabel: "Close",
+  },
   paymentModule: {
     downloadLabel: "Download",
   },

@@ -31,6 +31,9 @@ export const itMessages: Messages = {
     continueLabel: "Continua",
     editLabel: "Modifica",
   },
+  identityProviderPicker: {
+    closeLabel: "Chiudi",
+  },
   paymentModule: {
     downloadLabel: "Scarica",
   },

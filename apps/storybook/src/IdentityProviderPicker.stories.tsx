@@ -3,6 +3,7 @@ import { expect, fn, userEvent, within } from "storybook/test"
 
 import {
   IdentityProviderPicker,
+  IdentityProviderPickerRow,
   type IdentityProviderPickerOption,
 } from "@/components/composites/identity-provider-picker"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
@@ -78,14 +79,11 @@ const meta = {
   component: IdentityProviderPicker,
   args: {
     title: "Scegli il tuo SPID",
-    closeLabel: "Chiudi",
     onClose: fn(),
     providers: providerOptions,
-    device: "mobile",
   },
   argTypes: {
     closeLabel: { control: "text" },
-    device: { control: "inline-radio", options: ["mobile", "desktop"] },
     onClose: { control: false },
     providers: { control: false },
   },
@@ -127,13 +125,47 @@ export const Playground: Story = {
   },
 }
 
-export const Desktop: Story = {
+// The module measures its own box: the same two columns render the two builds
+// with no device prop and no viewport of their own.
+export const ContainerResponsive: Story = {
   parameters: {
     // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
     a11yContract: { reflow: false },
     design: { type: "figma", url: figmaEmbedUrl("731:20386") },
   },
-  args: { device: "desktop" },
+  render: (args) => (
+    <div className="pui:flex pui:flex-col pui:gap-6">
+      <div className="pui:w-(--pui-id-module-width)" data-column="narrow">
+        <IdentityProviderPicker {...args} />
+      </div>
+      <div className="pui:w-(--container-narrow)" data-column="wide">
+        <IdentityProviderPicker {...args} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const build = (column: string) => {
+      const module = canvasElement.querySelector<HTMLElement>(
+        `[data-column="${column}"] [data-id-module]`,
+      )
+      const header = module?.querySelector<HTMLElement>("[data-id-module-header]")
+      const title = module?.querySelector<HTMLElement>("[data-id-module-title]")
+      if (!module || !header || !title) throw new Error(`Expected the ${column} module`)
+      return {
+        width: Math.round(module.getBoundingClientRect().width),
+        header: Math.round(header.getBoundingClientRect().height),
+        titleSize: getComputedStyle(title).fontSize,
+      }
+    }
+
+    const narrow = build("narrow")
+    const wide = build("wide")
+
+    await expect(narrow.width).toBe(410)
+    await expect(wide.width).toBe(410)
+    await expect(wide.header).toBeGreaterThan(narrow.header)
+    await expect(wide.titleSize).not.toBe(narrow.titleSize)
+  },
 }
 
 export const SingleProvider: Story = {
@@ -144,7 +176,7 @@ export const SingleProvider: Story = {
   },
   render: () => (
     <div className="pui:w-80 pui:px-1">
-      <IdentityProviderPicker.Provider {...providerOptions[0]} />
+      <IdentityProviderPickerRow {...providerOptions[0]} />
     </div>
   ),
 }
