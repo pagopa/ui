@@ -1,6 +1,510 @@
 {
-  "$description": "The pagopa/ui token contract in Design Tokens Community Group format. Every entry is a published `--pui-*` role with the value it declares; the primitive layer a role is derived from is build-time only and is not part of this file.",
+  "$description": "The pagopa/ui token contract in Design Tokens Community Group format. Every entry is a published `--pui-*` token — a scale step the library draws with, or the role it draws it in — with the value it declares; the primitive layer a token is derived from is build-time only and is not part of this file.",
   "pui": {
+    "elevation-1": {
+      "$type": "shadow",
+      "$value": "0px 1px 3px 0px #002b551a, 0px 1px 1px 0px #002b550d, 0px 2px 1px -1px #002b551a"
+    },
+    "elevation-6": {
+      "$type": "shadow",
+      "$value": "0px 1px 18px 0px #002b551a, 0px 6px 10px 0px #002b550d, 0px 3px 5px -1px #002b551a"
+    },
+    "font-mono": {
+      "$type": "fontFamily",
+      "$value": "\"DM Mono\", ui-monospace, SFMono-Regular, Menlo, monospace"
+    },
+    "font-sans": {
+      "$type": "fontFamily",
+      "$value": "\"Titillio\", Arial, sans-serif"
+    },
+    "radius-0": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "radius-16": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "radius-2": {
+      "$type": "dimension",
+      "$value": "2px"
+    },
+    "radius-24": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "radius-4": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "radius-8": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "shadow-16": {
+      "$type": "shadow",
+      "$value": "0px 4px 16px 0px #0e0f131a"
+    },
+    "shadow-32": {
+      "$type": "shadow",
+      "$value": "0px 4px 32px 0px #0e0f131a"
+    },
+    "spacing-1": {
+      "$type": "dimension",
+      "$value": "1px"
+    },
+    "spacing-10": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "spacing-12": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "spacing-132": {
+      "$type": "dimension",
+      "$value": "132px"
+    },
+    "spacing-14": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "spacing-16": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "spacing-2": {
+      "$type": "dimension",
+      "$value": "2px"
+    },
+    "spacing-20": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "spacing-24": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "spacing-28": {
+      "$type": "dimension",
+      "$value": "28px"
+    },
+    "spacing-3": {
+      "$type": "dimension",
+      "$value": "3px"
+    },
+    "spacing-32": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "spacing-36": {
+      "$type": "dimension",
+      "$value": "36px"
+    },
+    "spacing-4": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "spacing-40": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "spacing-44": {
+      "$type": "dimension",
+      "$value": "44px"
+    },
+    "spacing-48": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "spacing-56": {
+      "$type": "dimension",
+      "$value": "56px"
+    },
+    "spacing-6": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "spacing-64": {
+      "$type": "dimension",
+      "$value": "64px"
+    },
+    "spacing-8": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "spacing-80": {
+      "$type": "dimension",
+      "$value": "80px"
+    },
+    "spacing-88": {
+      "$type": "dimension",
+      "$value": "88px"
+    },
+    "text-body-big-sb-line-height": {
+      "$type": "dimension",
+      "$value": "1.625rem"
+    },
+    "text-body-big-sb-size": {
+      "$type": "dimension",
+      "$value": "1.125rem"
+    },
+    "text-body-big-sb-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-body-line-height": {
+      "$type": "dimension",
+      "$value": "1.375rem"
+    },
+    "text-body-link-line-height": {
+      "$type": "dimension",
+      "$value": "1.3125rem"
+    },
+    "text-body-link-size": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "text-body-link-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-body-sb-line-height": {
+      "$type": "dimension",
+      "$value": "1.375rem"
+    },
+    "text-body-sb-size": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "text-body-sb-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-body-size": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "text-body-small-line-height": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "text-body-small-size": {
+      "$type": "dimension",
+      "$value": "0.875rem"
+    },
+    "text-body-small-weight": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "text-body-weight": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "text-button-line-height": {
+      "$type": "dimension",
+      "$value": "1.375rem"
+    },
+    "text-button-size": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "text-button-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-caption-line-height": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "text-caption-sb-line-height": {
+      "$type": "dimension",
+      "$value": "1.125rem"
+    },
+    "text-caption-sb-size": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    },
+    "text-caption-sb-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-caption-size": {
+      "$type": "dimension",
+      "$value": "0.875rem"
+    },
+    "text-caption-uppercase-line-height": {
+      "$type": "dimension",
+      "$value": "1.125rem"
+    },
+    "text-caption-uppercase-size": {
+      "$type": "dimension",
+      "$value": "0.75rem"
+    },
+    "text-caption-uppercase-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-caption-weight": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "text-h3-line-height": {
+      "$type": "dimension",
+      "$value": "2.0625rem"
+    },
+    "text-h3-size": {
+      "$type": "dimension",
+      "$value": "1.375rem"
+    },
+    "text-h3-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-h4-line-height": {
+      "$type": "dimension",
+      "$value": "1.5rem"
+    },
+    "text-h4-size": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "text-h4-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-hero-line-height": {
+      "$type": "dimension",
+      "$value": "3rem"
+    },
+    "text-hero-size": {
+      "$type": "dimension",
+      "$value": "2rem"
+    },
+    "text-hero-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-label-line-height": {
+      "$type": "dimension",
+      "$value": "1.375rem"
+    },
+    "text-label-mini-line-height": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "text-label-mini-sb-line-height": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "text-label-mini-sb-size": {
+      "$type": "dimension",
+      "$value": "0.875rem"
+    },
+    "text-label-mini-sb-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-label-mini-size": {
+      "$type": "dimension",
+      "$value": "0.875rem"
+    },
+    "text-label-mini-weight": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "text-label-overline-line-height": {
+      "$type": "number",
+      "$value": 1
+    },
+    "text-label-overline-size": {
+      "$type": "dimension",
+      "$value": "0.875rem"
+    },
+    "text-label-overline-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-label-sb-line-height": {
+      "$type": "dimension",
+      "$value": "1.375rem"
+    },
+    "text-label-sb-size": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "text-label-sb-weight": {
+      "$type": "fontWeight",
+      "$value": 600
+    },
+    "text-label-size": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "text-label-weight": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "text-mono-letter-spacing": {
+      "$type": "dimension",
+      "$value": "0.5px"
+    },
+    "text-mono-line-height": {
+      "$type": "dimension",
+      "$value": "1.3125rem"
+    },
+    "text-mono-size": {
+      "$type": "dimension",
+      "$value": "1rem"
+    },
+    "text-mono-weight": {
+      "$type": "fontWeight",
+      "$value": 400
+    },
+    "text-title-lg-line-height": {
+      "$type": "dimension",
+      "$value": "3.125rem"
+    },
+    "text-title-lg-mobile-line-height": {
+      "$type": "dimension",
+      "$value": "2.5rem"
+    },
+    "text-title-lg-mobile-size": {
+      "$type": "dimension",
+      "$value": "1.75rem"
+    },
+    "text-title-lg-mobile-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-lg-size": {
+      "$type": "dimension",
+      "$value": "2.25rem"
+    },
+    "text-title-lg-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-md-line-height": {
+      "$type": "dimension",
+      "$value": "2.75rem"
+    },
+    "text-title-md-mobile-line-height": {
+      "$type": "dimension",
+      "$value": "2.25rem"
+    },
+    "text-title-md-mobile-size": {
+      "$type": "dimension",
+      "$value": "1.5rem"
+    },
+    "text-title-md-mobile-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-md-size": {
+      "$type": "dimension",
+      "$value": "2rem"
+    },
+    "text-title-md-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-sm-line-height": {
+      "$type": "dimension",
+      "$value": "2.5rem"
+    },
+    "text-title-sm-mobile-line-height": {
+      "$type": "dimension",
+      "$value": "2rem"
+    },
+    "text-title-sm-mobile-size": {
+      "$type": "dimension",
+      "$value": "1.25rem"
+    },
+    "text-title-sm-mobile-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-sm-size": {
+      "$type": "dimension",
+      "$value": "1.75rem"
+    },
+    "text-title-sm-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-xl-line-height": {
+      "$type": "dimension",
+      "$value": "3.75rem"
+    },
+    "text-title-xl-mobile-line-height": {
+      "$type": "dimension",
+      "$value": "3rem"
+    },
+    "text-title-xl-mobile-size": {
+      "$type": "dimension",
+      "$value": "2rem"
+    },
+    "text-title-xl-mobile-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-xl-size": {
+      "$type": "dimension",
+      "$value": "2.75rem"
+    },
+    "text-title-xl-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-xs-line-height": {
+      "$type": "dimension",
+      "$value": "2rem"
+    },
+    "text-title-xs-mobile-line-height": {
+      "$type": "dimension",
+      "$value": "1.75rem"
+    },
+    "text-title-xs-mobile-size": {
+      "$type": "dimension",
+      "$value": "1.125rem"
+    },
+    "text-title-xs-mobile-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-xs-size": {
+      "$type": "dimension",
+      "$value": "1.5rem"
+    },
+    "text-title-xs-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-xxl-line-height": {
+      "$type": "dimension",
+      "$value": "4.125rem"
+    },
+    "text-title-xxl-mobile-line-height": {
+      "$type": "dimension",
+      "$value": "3.125rem"
+    },
+    "text-title-xxl-mobile-size": {
+      "$type": "dimension",
+      "$value": "2.25rem"
+    },
+    "text-title-xxl-mobile-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
+    "text-title-xxl-size": {
+      "$type": "dimension",
+      "$value": "3rem"
+    },
+    "text-title-xxl-weight": {
+      "$type": "fontWeight",
+      "$value": 700
+    },
     "background": {
       "$type": "color",
       "$value": "#ffffff"
@@ -288,10 +792,6 @@
     "radius": {
       "$type": "dimension",
       "$value": "8px"
-    },
-    "artboard-height": {
-      "$type": "dimension",
-      "$value": "650px"
     },
     "dialog-width": {
       "$type": "dimension",

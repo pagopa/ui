@@ -43,6 +43,13 @@
       "match": "shadow-[0_0_0_6px_rgb(14_15_19/0.35)]",
       "nodeId": "12812:16248",
       "reason": "The source draws the pending dot's halo as a 6 px ring of the ink colour at 35%, an effect no elevation token carries: the three published shadows are drop shadows, not rings. Which step owns a ring, and whether the halo is a colour token or a mix of `--pui-foreground`, is asked in https://github.com/pagopa/ui/issues/193 (issue #193)."
+    },
+    {
+      "rule": "arbitrary-sizing",
+      "file": "src/components/content/page-surface.tsx",
+      "match": "min-h-[650px]",
+      "nodeId": "50:1700",
+      "reason": "White Template hugs its content with `minHeight: 650` on every breakpoint, so the page surface grows past the drawn height and never shrinks under it. One template's floor is not a scale step a host reuses: it stays a literal at the component, with the node named beside it, so the token contract carries the scale and the roles alone."
     }
   ]
 }
