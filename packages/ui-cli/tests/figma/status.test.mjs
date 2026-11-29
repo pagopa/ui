@@ -237,7 +237,11 @@ test("a design request a pending node points at outranks its pending identity", 
     }),
   )
   assert.match(next, /answer the 1 open design request/)
-  assert.ok(next.includes("https://github.com/acme/ui/issues/42"), next)
+  // The router names the request by the issue the owner linked, not by a count.
+  // Compare the whole parenthetical: a substring check would also pass for a
+  // URL that merely contains this one.
+  const named = next.match(/points at \(([^)]+)\)/)
+  assert.equal(named?.[1], "https://github.com/acme/ui/issues/42", next)
 })
 
 // The deadlock this router had: 23 open records held the request rung while six
