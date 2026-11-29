@@ -178,6 +178,7 @@ function Autocomplete(props: AutocompleteProps) {
   const initialInputValue = textOf(initialSelection)
   const [internalSelection, setInternalSelection] = React.useState(() => toSelection(defaultValue))
   const [inputValue, setInputValue] = React.useState(initialInputValue)
+  const [settledText, setSettledText] = React.useState(initialInputValue)
   const [open, setOpen] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState("")
@@ -200,9 +201,10 @@ function Autocomplete(props: AutocompleteProps) {
   // label of the new option and a reset sees the default one. The reader's own
   // query leaves the selection alone, so it is never overwritten as it is typed.
   const selectionText = textOf(selection)
-  React.useEffect(() => {
+  if (selectionText !== settledText) {
+    setSettledText(selectionText)
     setInputValue(selectionText)
-  }, [selectionText])
+  }
   const filled = Boolean(selection.length || inputValue)
   const labelText = typeof label === "string" ? label : ""
   const listName = listLabel(labelText)

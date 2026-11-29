@@ -48,6 +48,34 @@ type DatePickerProps = Omit<ComponentProps<"fieldset">, "children"> & {
     | { mode: "range"; value?: DatePickerRange; onConfirm: (value: DatePickerRange) => void }
   )
 
+function formatSelectedRange(
+  dateFormat: Intl.DateTimeFormat,
+  range: DateRange | undefined,
+  rangeMode: boolean,
+) {
+  const from = range?.from
+  const to = range?.to
+  if (!from) return undefined
+  return rangeMode && to
+    ? `${dateFormat.format(from)} - ${dateFormat.format(to)}`
+    : dateFormat.format(from)
+}
+
+// The caption of the month holding the selected day repeats the selection, the
+// way the source does; every other month names itself.
+function formatCaption(
+  month: Date,
+  locale: string,
+  from: Date | undefined,
+  formattedDate: string | undefined,
+) {
+  const sameMonth =
+    from && from.getMonth() === month.getMonth() && from.getFullYear() === month.getFullYear()
+  return sameMonth && formattedDate
+    ? formattedDate
+    : month.toLocaleDateString(locale, { month: "long", year: "numeric" })
+}
+
 function DatePicker(props: DatePickerProps) {
   const {
     label: labelProp,
@@ -126,11 +154,7 @@ function DatePicker(props: DatePickerProps) {
   })
   const from = current.range?.from
   const to = current.range?.to
-  const formattedDate = from
-    ? mode === "range" && to
-      ? `${dateFormat.format(from)} - ${dateFormat.format(to)}`
-      : dateFormat.format(from)
-    : undefined
+  const formattedDate = formatSelectedRange(dateFormat, current.range, mode === "range")
 
   function selectRange(range: DateRange | undefined) {
     setSelection({ ...current, range, error: "" })
@@ -142,12 +166,7 @@ function DatePicker(props: DatePickerProps) {
     locale: calendarLocale,
     onMonthChange: (month: Date) => setSelection({ ...current, month }),
     formatters: {
-      formatCaption: (month: Date) =>
-        formattedDate &&
-        from?.getMonth() === month.getMonth() &&
-        from.getFullYear() === month.getFullYear()
-          ? formattedDate
-          : month.toLocaleDateString(locale, { month: "long", year: "numeric" }),
+      formatCaption: (month: Date) => formatCaption(month, locale, from, formattedDate),
     },
     footer: formattedDate ? selectionText(formattedDate) : emptySelectionText,
   }
