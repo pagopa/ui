@@ -39,24 +39,27 @@ function RadioGroup({
     <fieldset
       data-slot="radio-group"
       className={cn("pui:grid pui:gap-3", className)}
-      aria-describedby={describedBy(ids, { description, error })}
       aria-invalid={Boolean(error) || undefined}
     >
       <legend className="pui:text-label-sb">
-        <span id={`${ids.controlId}-legend`}>{legend}</span>
-        {required ? (
-          <>
-            <span aria-hidden="true" className="pui:ml-0.5 pui:text-destructive">
-              *
-            </span>
-            <span className="pui:sr-only"> {requiredLabel}</span>
-          </>
-        ) : null}
+        {/* The suffix lives inside the labelled span: `aria-labelledby` names the group from it alone. */}
+        <span id={`${ids.controlId}-legend`}>
+          {legend}
+          {required ? (
+            <>
+              <span aria-hidden="true" className="pui:ml-0.5 pui:text-destructive">
+                *
+              </span>
+              <span className="pui:sr-only"> {requiredLabel}</span>
+            </>
+          ) : null}
+        </span>
       </legend>
       <FieldMessages ids={ids} description={description} error={error} />
       <RadioGroupPrimitive
         required={required}
         aria-labelledby={`${ids.controlId}-legend`}
+        aria-describedby={describedBy(ids, { description, error })}
         aria-invalid={Boolean(error) || undefined}
         {...props}
       >

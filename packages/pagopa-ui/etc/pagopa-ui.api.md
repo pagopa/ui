@@ -705,7 +705,6 @@ export interface DragAndDropProps extends Omit<FieldStateProps, "label">, Omit<R
     // (undocumented)
     accept?: string;
     cancelLabel?: string;
-    // (undocumented)
     className?: string;
     disabledText?: string;
     draggingText?: string;

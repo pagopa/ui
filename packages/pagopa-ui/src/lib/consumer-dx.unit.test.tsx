@@ -11,6 +11,11 @@ import { SuccessState } from "@/components/feedback/success-state"
 import { WaitingState } from "@/components/feedback/waiting-state"
 import { ProductModule } from "@/components/composites/product-module"
 import { SideNav } from "@/components/navigation/side-nav"
+import { CheckboxField } from "@/components/inputs/checkbox-field"
+import { CheckboxGroup } from "@/components/inputs/checkbox-group"
+import { RadioField } from "@/components/inputs/radio-field"
+import { RadioGroup } from "@/components/inputs/radio-group"
+import { SwitchField } from "@/components/inputs/switch-field"
 import { DatePicker } from "@/components/inputs/date-picker"
 import { Separator } from "@/components/primitives/separator"
 
@@ -153,3 +158,33 @@ test("keeps the mobile disclosure readable when the rail is condensed", () => {
   // The desktop rail still hides its labels until it expands.
   expect(html.slice(html.indexOf('data-slot="side-nav-panel"'))).toContain("pui:sr-only")
 })
+
+const callerSuffix = "(campo obbligatorio qui)"
+
+const requiredSuffixCases: [string, React.ReactElement][] = [
+  ["checkbox field", <CheckboxField label="Novità" required requiredLabel={callerSuffix} />],
+  [
+    "checkbox group",
+    <CheckboxGroup legend="Canali" required requiredLabel={callerSuffix}>
+      <CheckboxField label="Email" />
+    </CheckboxGroup>,
+  ],
+  ["radio field", <RadioField label="Sì" value="yes" required requiredLabel={callerSuffix} />],
+  [
+    "radio group",
+    <RadioGroup legend="Recapito" required requiredLabel={callerSuffix}>
+      <RadioField label="Sì" value="yes" />
+    </RadioGroup>,
+  ],
+  ["switch field", <SwitchField label="Notifiche" required requiredLabel={callerSuffix} />],
+]
+
+test.each(requiredSuffixCases)(
+  "renders the caller's required suffix on the %s",
+  (_name, element) => {
+    const html = render(element)
+
+    expect(html).toContain(callerSuffix)
+    expect(html).not.toContain("(obbligatorio)")
+  },
+)
