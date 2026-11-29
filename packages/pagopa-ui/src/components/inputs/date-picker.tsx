@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type ComponentProps } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react"
 import { cn } from "@/lib/cn"
 import { useLocale, useMessages } from "@/lib/ui-provider"
 import type { CalendarLocale, DateRange } from "@/components/primitives/calendar"
@@ -10,6 +10,8 @@ import { Calendar } from "@/components/primitives/calendar"
 import { Separator } from "@/components/primitives/separator"
 import { FieldMessages } from "./field"
 import { useFieldIds } from "./field-utils"
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 interface DatePickerRange {
   from: Date
@@ -90,23 +92,32 @@ function DatePicker(props: DatePickerProps) {
   const value: DatePickerRange | undefined =
     valueProp instanceof Date ? { from: valueProp, to: valueProp } : valueProp
   const valueKey = `${mode ?? "single"}:${value?.from.getTime()}:${value?.to.getTime()}`
-  const [defaultMonth] = useState(() => new Date())
+  // The clock is not available on the server: the month starts from what the
+  // caller pinned (`value`, `today`) and settles to the current one after
+  // mount, so the server and the first client render agree.
+  const [mountedMonth, setMountedMonth] = useState<Date>()
+  useIsomorphicLayoutEffect(() => {
+    setMountedMonth(new Date())
+  }, [])
   const [selection, setSelection] = useState<{
     key: string
     range: DateRange | undefined
-    month: Date
+    month: Date | undefined
     error: string
   }>(() => ({
     key: valueKey,
     range: value,
-    month: value?.from ?? today ?? defaultMonth,
+    month: value?.from ?? today,
     error: "",
   }))
   const current =
     selection.key === valueKey
       ? selection
-      : { key: valueKey, range: value, month: value?.from ?? today ?? defaultMonth, error: "" }
+      : { key: valueKey, range: value, month: value?.from ?? today, error: "" }
   if (selection.key !== valueKey) setSelection(current)
+  // A month the caller or the reader chose wins; otherwise the current one,
+  // which only exists once mounted.
+  const month = current.month ?? mountedMonth
   const { error } = current
   const dateFormat = new Intl.DateTimeFormat(locale, {
     day: "numeric",
@@ -126,7 +137,7 @@ function DatePicker(props: DatePickerProps) {
   }
 
   const calendarProps = {
-    month: current.month,
+    month,
     today,
     locale: calendarLocale,
     onMonthChange: (month: Date) => setSelection({ ...current, month }),
@@ -171,24 +182,26 @@ function DatePicker(props: DatePickerProps) {
         {label}
       </div>
       <div className="pui:flex pui:flex-col pui:gap-2">
-        {mode === "range" ? (
-          <Calendar
-            {...calendarProps}
-            mode="range"
-            required
-            resetOnSelect
-            selected={current.range}
-            onSelect={selectRange}
-          />
-        ) : (
-          <Calendar
-            {...calendarProps}
-            mode="single"
-            required
-            selected={from}
-            onSelect={(date) => selectRange({ from: date, to: date })}
-          />
-        )}
+        {month ? (
+          mode === "range" ? (
+            <Calendar
+              {...calendarProps}
+              mode="range"
+              required
+              resetOnSelect
+              selected={current.range}
+              onSelect={selectRange}
+            />
+          ) : (
+            <Calendar
+              {...calendarProps}
+              mode="single"
+              required
+              selected={from}
+              onSelect={(date) => selectRange({ from: date, to: date })}
+            />
+          )
+        ) : null}
         {error ? (
           <div className="pui:px-4">
             <FieldMessages ids={ids} error={error} />

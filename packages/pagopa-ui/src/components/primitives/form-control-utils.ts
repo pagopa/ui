@@ -3,7 +3,7 @@
 import {
   useCallback,
   useEffect,
-  useEffectEvent,
+  useLayoutEffect,
   useReducer,
   useRef,
   type Ref,
@@ -37,22 +37,33 @@ function useFormReset(
   controlRef: RefObject<{ form: HTMLFormElement | null } | null>,
   reset?: () => void,
 ) {
-  const onReset = useEffectEvent(() => reset?.())
+  // The callback changes identity on every render, so a ref carries the latest
+  // one and the reset listener attaches once for the life of the control. This
+  // also works on React 19.0 and 19.1, where `useEffectEvent` does not exist.
+  const resetRef = useRef(reset)
+  useLayoutEffect(() => {
+    resetRef.current = reset
+  })
   const [, render] = useReducer((revision: number) => revision + 1, 0)
   useEffect(() => {
-    const form = controlRef.current?.form
+    // `reset` bubbles, so a listener on the document catches it even when the
+    // field mounts before its form is in place. The control's own `form`
+    // resolves a descendant and a control the caller attached with the `form`
+    // attribute, and names the one form whose reset concerns it.
     function handleReset(event: Event) {
+      const control = controlRef.current
+      if (!control || control.form !== event.target) return
       queueMicrotask(() => {
         if (!event.defaultPrevented) {
-          onReset()
+          resetRef.current?.()
           // Native reset mutates inputs even when React's controlled value is unchanged.
           render()
         }
       })
     }
-    form?.addEventListener("reset", handleReset)
-    return () => form?.removeEventListener("reset", handleReset)
-  })
+    document.addEventListener("reset", handleReset, true)
+    return () => document.removeEventListener("reset", handleReset, true)
+  }, [controlRef])
 }
 
 export { useFormReset, useInputRef }
