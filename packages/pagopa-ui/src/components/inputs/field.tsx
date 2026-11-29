@@ -154,7 +154,11 @@ function FieldMessages({
   return (
     <>
       {description ? (
-        <p id={ids.descriptionId} className="pui:text-caption pui:text-muted-foreground">
+        <p
+          id={ids.descriptionId}
+          data-slot="field-description"
+          className="pui:text-caption pui:text-muted-foreground"
+        >
           {description}
         </p>
       ) : null}
@@ -174,6 +178,7 @@ function FieldMessages({
       {success && !error ? (
         <p
           id={ids.successId}
+          data-slot="field-success"
           className="pui:flex pui:items-start pui:gap-1.5 pui:text-caption pui:text-success"
         >
           <CheckCircleIcon className="pui:mt-0.5 pui:size-4 pui:shrink-0" />

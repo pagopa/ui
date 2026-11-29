@@ -40,9 +40,9 @@ function Tag({ status = "default", icon, iconLabel, children, className, ...prop
   const ArtworkIcon = artwork?.glyph
   return (
     <span
-      {...props}
       data-slot="tag"
       data-status={status}
+      {...props}
       className={cn(
         "pui:inline-flex pui:min-h-8 pui:w-fit pui:items-center pui:gap-1.5 pui:rounded-md pui:border pui:border-border pui:bg-background pui:px-2 pui:text-caption-sb pui:text-muted-foreground pui:uppercase",
         className,

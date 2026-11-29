@@ -182,14 +182,20 @@ function parseColour(value: string): Rgba | null {
       willReadFrequently: true,
     })
   if (!colourContext) return null
-  // The 1x1 canvas keeps the last fill, so an unparsable colour would be read
-  // back as the previous one: seed a known value and require the read to match.
-  colourContext.clearRect(0, 0, 1, 1)
-  colourContext.fillStyle = "#010203"
-  colourContext.fillStyle = value
-  colourContext.fillRect(0, 0, 1, 1)
-  const [r, g, b, a] = colourContext.getImageData(0, 0, 1, 1).data
-  return [r, g, b, a / 255]
+  // An unparsable colour leaves the previous `fillStyle` in place, so an
+  // unchanged read would hand back whatever was measured last — and a seeded
+  // near-black would fake a ~20:1 contrast on white. Two different seeds rule
+  // out the colour that happens to equal the first one.
+  for (const seed of ["#010203", "#040506"]) {
+    colourContext.fillStyle = seed
+    colourContext.fillStyle = value
+    if (colourContext.fillStyle === seed) continue
+    colourContext.clearRect(0, 0, 1, 1)
+    colourContext.fillRect(0, 0, 1, 1)
+    const [r, g, b, a] = colourContext.getImageData(0, 0, 1, 1).data
+    return [r, g, b, a / 255]
+  }
+  return null
 }
 
 interface Backdrop {
@@ -356,9 +362,9 @@ async function measureFocusPaint(element: HTMLElement): Promise<FocusMeasurement
 // `expectFocusContrast`, which each component asserts on the surfaces it is
 // documented for; making every story carry the measurement is the harness
 // upgrade tracked separately.
-// Exported for its own negative test: `A11yContract.stories.tsx` runs it
-// against a control with no cue and asserts the failure, so the check cannot
-// quietly stop checking.
+// Exported for its own negative test: `AccessibilityConditions.stories.tsx`
+// runs it against a control with no cue and asserts the failure, so the check
+// cannot quietly stop checking.
 export async function expectFocusPaint(element: HTMLElement) {
   const measured = await measureFocusPaint(element)
   expect(
@@ -410,7 +416,10 @@ async function expectSettledFocusContrast(element: HTMLElement) {
   ).not.toBe(null)
   if (!measured?.paint) return
   const { painter, paint } = measured
-  const backdrop = paint.inset ? backdropOf(painter.parentElement ?? painter) : backdropOf(painter)
+  // `backdropOf` already starts at the painter's parent, so the element's own
+  // background is composited separately below: passing `parentElement` here
+  // would skip that background for an inset ring.
+  const backdrop = backdropOf(painter)
   const own = parseColour(getComputedStyle(painter).backgroundColor)
   const adjacent =
     paint.inset && own && own[3] > 0 ? composite(own, backdrop.colour) : backdrop.colour
@@ -486,20 +495,45 @@ function expectNoTextClipping(storyId: string, width: number) {
     // A clipped or clipped-to-1px box is the visually-hidden idiom, not a
     // layout that lost text: the reader gets the string through the a11y tree.
     if (style.clipPath !== "none" || style.clip !== "auto") continue
-    if (element.childElementCount !== 0) continue
     if (!element.textContent?.trim()) continue
-    const hidesVertically =
-      style.overflowY !== "visible" && element.scrollHeight > element.clientHeight + 1
-    if (!hidesVertically) continue
-    clipped.push(
-      `${describe(element)} "${element.textContent.trim().slice(0, 24)}" ${element.clientHeight}px of ${element.scrollHeight}px`,
-    )
+    // A scroll container keeps the rest reachable: the reader scrolls to it, so
+    // nothing is lost. It is also the escape the packed-artifact probe allows.
+    const scrolls = (axis: "overflowX" | "overflowY") =>
+      style[axis] === "auto" || style[axis] === "scroll"
+    // Both axes, on leaves and on wrappers: a fixed-height card clips the text of
+    // its children just as a fixed-height paragraph clips its own.
+    const clippedVertically =
+      style.overflowY !== "visible" &&
+      !scrolls("overflowY") &&
+      element.scrollHeight > element.clientHeight + 1
+    const clippedHorizontally =
+      style.overflowX !== "visible" &&
+      !scrolls("overflowX") &&
+      element.scrollWidth > element.clientWidth + 1
+    if (!clippedVertically && !clippedHorizontally) continue
+    const measured = clippedVertically
+      ? `${element.clientHeight}px of ${element.scrollHeight}px tall`
+      : `${element.clientWidth}px of ${element.scrollWidth}px wide`
+    clipped.push(`${describe(element)} "${element.textContent.trim().slice(0, 24)}" ${measured}`)
     if (clipped.length === 4) break
   }
   expect(
     clipped,
     `[${storyId}] clips its own text at 200% (${width}px viewport, 32px root font): ${clipped.join("; ")}`,
   ).toHaveLength(0)
+}
+
+/**
+ * A Storybook context option only means something if it reached the engine:
+ * a project that asked for forced colours while the browser reports none would
+ * audit the default palette and pass for the wrong reason.
+ */
+export function expectEngineConditions(storyId = globalThis.__pagopaA11yContractSurface?.id ?? "") {
+  if (!globalThis.__pagopaCondition?.forcedColors) return
+  expect(
+    window.matchMedia("(forced-colors: active)").matches,
+    `[${storyId}] the forced-colours project runs without the engine reporting the preference`,
+  ).toBe(true)
 }
 
 /**
@@ -1042,6 +1076,7 @@ export async function runA11yContract() {
   // state the story runner uses during the story's own assertions.
   // Motion is audited before the freeze: the freeze exists to make the colour
   // reads settle, and it would mask the very durations this checks.
+  expectEngineConditions(id)
   expectReducedMotionConditions(id)
   const restore = freezeMotion()
   try {

@@ -70,10 +70,13 @@ function ListItem({
   chevron,
   loading = false,
   className,
+  onClick,
   ...props
 }: ListItemProps) {
   const Link = useLinkComponent()
-  const interactive = Boolean(href || onPress)
+  // A caller's own `onClick` makes the row interactive too: the row keeps one
+  // keyboard path (the button) instead of a clickable element without a role.
+  const interactive = Boolean(href || onPress || onClick)
   const showChevron = chevron ?? (interactive && variant !== "link")
   const valueClassName = cn(
     variant === "amount" ? "pui:text-title-md-mobile" : "pui:text-body-sb",
@@ -192,15 +195,26 @@ function ListItem({
 
   if (href) {
     return (
-      <Link data-slot="list-item" href={href} className={classes} {...props}>
+      <Link data-slot="list-item" href={href} className={classes} onClick={onClick} {...props}>
         {row}
       </Link>
     )
   }
 
-  if (onPress) {
+  if (onPress || onClick) {
     return (
-      <button data-slot="list-item" type="button" className={classes} onClick={onPress} {...props}>
+      <button
+        data-slot="list-item"
+        type="button"
+        className={classes}
+        // `onPress` is the row's own contract: the caller's handler runs with it
+        // rather than in place of it.
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) onPress?.()
+        }}
+        {...props}
+      >
         {row}
       </button>
     )

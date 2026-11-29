@@ -340,8 +340,19 @@ export function artworkUpdateCommands(ctx: CliContext): SubCommandsDef {
           description: "Compare the live variables with the committed token manifest",
         },
         tokenDrift: { ...inputArg, description: "Write the token drift record" },
+        triage: {
+          type: "boolean",
+          default: false,
+          description: "Retired: use pnpm ui-cli figma triage",
+        },
       },
       run: action(ctx, async (args) => {
+        // Citty drops a flag it does not declare, so the old spelling has to be
+        // declared to fail: silence would look like a run that triaged nothing.
+        if (args.triage) {
+          ctx.io.err("update inventory --triage is retired: run pnpm ui-cli figma triage")
+          return EXIT.usage
+        }
         requireToken(ctx, args["require-token"])
         assertSingleSource(args.input, args.rest)
         return printCatalogue(

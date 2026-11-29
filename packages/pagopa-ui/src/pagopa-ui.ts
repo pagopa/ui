@@ -11,6 +11,7 @@ export * from "./components/overlays"
 
 export { UIProvider } from "./lib/ui-provider"
 export { enMessages, itMessages } from "./lib/ui-provider"
+export { enUSCalendarLocale, itCalendarLocale } from "./lib/ui-provider"
 export type {
   DeepPartial,
   LinkComponentProps,

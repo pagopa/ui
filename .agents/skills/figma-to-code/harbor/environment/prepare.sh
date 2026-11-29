@@ -55,7 +55,32 @@ deps="$(mktemp -d)"
 (
   cd "$deps"
   npm init -y >/dev/null
-  npm install --silent --no-audit --no-fund citty@0.2.2 zod@4.6.7 oxc-parser@0.127.0 sharp@0.35.5 js-yaml@4.1.1
+  # The versions come from the checkout, never from this file: a hardcoded range
+  # grades the skill against a CLI whose dependencies the image happened to
+  # install, and a pin drifts the moment the manifest moves. The `dependencies`
+  # block is the runtime set, and the three devDependencies the CLI imports from
+  # source (`js-yaml`, `oxc-parser`, `sharp`) join it because a published build
+  # would ship them as dependencies.
+  runtime_deps="$(
+    node - "$WORKSPACE/packages/ui-cli/package.json" js-yaml oxc-parser sharp <<'JS'
+const fs = require("node:fs")
+const [manifestPath, ...importedFromSource] = process.argv.slice(2)
+const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
+const declared = { ...manifest.devDependencies, ...manifest.dependencies }
+const names = [...new Set([...Object.keys(manifest.dependencies ?? {}), ...importedFromSource])]
+const specs = names.map((name) => {
+  const range = declared[name]
+  if (range === undefined) {
+    console.error(`figma-to-code eval: ${name} is not declared in ${manifestPath}`)
+    process.exit(1)
+  }
+  return `${name}@${range}`
+})
+process.stdout.write(specs.join(" "))
+JS
+  )"
+  echo "figma-to-code eval: installing $runtime_deps"
+  npm install --silent --no-audit --no-fund $runtime_deps
 )
 cp -a "$deps/node_modules" "$WORKSPACE/packages/ui-cli/node_modules"
 rm -rf "$deps"

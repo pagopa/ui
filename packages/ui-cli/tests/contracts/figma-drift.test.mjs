@@ -43,6 +43,24 @@ test("one step reports component drift and token drift together", () => {
   assert.deepEqual(Object.keys(workflow.jobs), ["drift"])
 })
 
+// Criterion: the review body names the rules and comment drift. Its section is
+// rendered from the local snapshots with `refresh` off, so a clean runner — an
+// empty `.figma/` — renders nothing unless both snapshots are read *before* the
+// run that writes the body. Order is the contract, not just presence.
+test("the snapshots the review body names are read before the body is written", () => {
+  const all = steps()
+  const rules = all.findIndex((step) => step.run?.includes("figma rules refresh"))
+  const comments = all.findIndex((step) => step.run?.includes("figma comments --refresh"))
+  const detect = all.findIndex((step) => step.run?.includes("update inventory"))
+  assert.ok(rules >= 0, "the run refreshes the rules snapshot")
+  assert.ok(comments >= 0, "the run refreshes the comment snapshot")
+  assert.ok(rules < detect, "the rules snapshot must exist before the body is written")
+  assert.ok(comments < detect, "the comment snapshot must exist before the body is written")
+  // The refresh is not repeated after the body: a second network read would
+  // leave the body naming the previous run's snapshot.
+  assert.doesNotMatch(all[detect].run, /refresh/)
+})
+
 // Criterion: a run that finds only token drift still opens the review change.
 // The body is the gate every later step shares, and the token record is what
 // the branch commits when the components did not move.

@@ -13,7 +13,7 @@ import fs from "node:fs"
 import { z } from "zod"
 
 import type { Workspace } from "../adapters/workspace.ts"
-import { asNode, nodes, walk, type Ast } from "../lib/ast.ts"
+import { asNode, keyName, nodes, walk, type Ast } from "../lib/ast.ts"
 import { readJson } from "../lib/json.ts"
 import { createSourceModules } from "../lib/source-modules.ts"
 import { parseSchema } from "../lib/validate.ts"
@@ -22,14 +22,12 @@ import {
   ConsumerDxExceptionsSchema,
   type ConsumerDxRule,
 } from "../schemas/checks.ts"
+import { applyExceptions } from "./exceptions.ts"
 import { report, type CheckReport } from "./report.ts"
 
 const ENTRY = "src/pagopa-ui.ts"
 const EXCEPTIONS = "src/consumer-dx-exceptions.json"
 const MAX_DEPTH = 12
-
-const knownRule = (rule: string): rule is ConsumerDxRule =>
-  CONSUMER_DX_RULES.some((known) => known === rule)
 
 // A state pair is a prop, its change callback and the default that makes the
 // component uncontrolled. A component that declares the first two owns state;
@@ -62,15 +60,6 @@ const asText = (value: unknown): string | null => (typeof value === "string" ? v
 
 // The last segment of a spelled name: `React.ComponentProps` reads `ComponentProps`.
 const leafOf = (name: string): string => name.split(".").at(-1) ?? name
-
-// The key a member or a pattern property is named with.
-function keyName(key: unknown): string | null {
-  const candidate = asNode(key)
-  if (!candidate) return null
-  if (typeof candidate.name === "string") return candidate.name
-  if (typeof candidate.value === "string") return candidate.value
-  return null
-}
 
 // A type reference spelled as a name, a namespace path or a member access:
 // `Omit`, `React.ComponentProps`, `AccordionPrimitive.Root.Props`.
@@ -623,49 +612,22 @@ export function componentFindings(
 export function checkConsumerDx(workspace: Workspace): CheckReport {
   const reader = createReader(workspace)
   const findings: Finding[] = []
-  let stateful = 0
+  let components = 0
   for (const [name, component] of reader.surface()) {
+    components += 1
     const result = componentFindings({ name, ...component }, reader)
-    if (result.stateful) stateful += 1
     findings.push(...result.findings)
   }
 
-  const errors: string[] = []
-  const registered = new Map<string, string>()
-  for (const exception of readExceptions(workspace).exceptions) {
-    if (!knownRule(exception.rule)) {
-      errors.push(
-        `${EXCEPTIONS}: exception ${exception.component}|${exception.rule} names no rule (${CONSUMER_DX_RULES.join(", ")})`,
-      )
-      continue
-    }
-    const key = `${exception.component}|${exception.rule}`
-    if (registered.has(key)) errors.push(`${EXCEPTIONS}: duplicate exception ${key}`)
-    registered.set(key, exception.reason)
-  }
-
-  const problems: string[] = []
-  const warnings: string[] = []
-  const waived = new Set<string>()
-  for (const finding of findings) {
-    const key = `${finding.component}|${finding.rule}`
-    const reason = registered.get(key)
-    if (reason === undefined) {
-      problems.push(finding.problem)
-      continue
-    }
-    if (waived.has(key)) continue
-    waived.add(key)
-    warnings.push(`${finding.component}: ${finding.rule}: ${reason}`)
-  }
-  for (const key of registered.keys()) {
-    if (!waived.has(key)) errors.push(`${EXCEPTIONS}: stale exception ${key}, the contract holds`)
-  }
+  const waived = applyExceptions(findings, readExceptions(workspace).exceptions, {
+    file: EXCEPTIONS,
+    knownRules: CONSUMER_DX_RULES,
+  })
 
   return report(
     "consumer DX",
-    `${stateful} stateful component(s), ${waived.size} exempt`,
-    [...problems, ...errors],
-    { warnings },
+    `${components} public component(s), ${waived.waived.size} exempt`,
+    waived.problems,
+    { warnings: waived.warnings },
   )
 }

@@ -127,8 +127,13 @@ token catalogue and the Figma inventory — declare
 existed for one runner; a parameter names the concern where the concern lives,
 and it leaves the Storybook tags to mean what the Storybook test runner reads.
 
-The widths stay where ADR-0004 put them: `parameters.chromatic.viewports` in the
-preview declares 320, 600 and 1200, the same three the Playwright suite captured.
+The widths stay where ADR-0004 put them, but they are opt-in: the preview
+declares 1200 px as the reference capture and `.storybook/viewports.ts` exports
+the 320/600/1200 set that a component spreads into its own meta parameters when
+it switches its layout (pagopa/ui#210). A component with no device or container
+switch renders the same pixels at every width, so three captures of it are cost
+with no finding behind them; the same three widths the Playwright suite captures
+stay in place wherever they can differ.
 
 ### RD5 — the run reports, it does not gate
 
@@ -224,7 +229,9 @@ one that turns the dashboard into a gate.
   step that makes it opt-in.
 - `apps/storybook/chromatic.config.json` — the flags the target always uses.
 - `apps/storybook/.storybook/preview.tsx` — the viewports the capture takes.
-- `packages/ui-cli/tests/workflows/chromatic.test.mjs` — the wiring: the probe
+- `apps/storybook/.storybook/viewports.ts` — the reference capture and the
+  responsive set a switching component opts into.
+- `packages/ui-cli/tests/contracts/chromatic.test.mjs` — the wiring: the probe
   step precedes every step that spends the token, every pass compares the whole
   catalogue, and the fork never receives the secret.
 - `CONTRIBUTING.md` §CI and §Visual regression — the same contract in prose.

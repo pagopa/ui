@@ -2,10 +2,9 @@
 // the JSX body of an inline component, so the published icon paints with
 // `currentColor` and ships no asset request at all.
 
+import { ATTRIBUTE, ELEMENT } from "./svg-markup.ts"
 import { stripRedundantArtwork } from "./svg-strip.ts"
 
-const ELEMENT = /<(\/?)([A-Za-z][\w:-]*)((?:\s+[A-Za-z_][\w.:-]*="[^"]*")*)\s*(\/?)>/g
-const ATTRIBUTE = /([A-Za-z_][\w.:-]*)="([^"]*)"/g
 const REFERENCE = /url\(#([^)]+)\)/g
 const DECLARATION = /\bid="[^"]*"/
 // Source paints outside `<defs>`: the definitions keep their alpha colours.

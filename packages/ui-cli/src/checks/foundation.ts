@@ -86,6 +86,11 @@ export const RULES = {
     /\b(?:bg|text|border|ring|outline|fill|stroke|from|to|via|divide|decoration|accent|caret)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/g,
   "off-scale-spacing":
     /\b-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(?:\d+(?:\.\d+)?|px)\b/g,
+  // Widths and heights read the same scale as spacing: `w-89` and `h-8.5` are
+  // multipliers of the four-pixel step, and the named container widths
+  // (`max-w-7xl`) are compared as the length they stand for.
+  "off-scale-sizing":
+    /\b(?:min-w|min-h|max-w|max-h|w|h|size)-(?:\d+(?:\.\d+)?|px|3xs|2xs|xs|sm|md|lg|xl|[2-7]xl)\b/g,
   // Elevation comes only from the Figma shadow tokens, never from Tailwind.
   "shadow-scale": /\bshadow-(?:2xs|xs|sm|md|lg|xl|2xl)\b/g,
   // A centred scrollable list loses its start beyond the scroll origin. Both
@@ -99,6 +104,23 @@ export const RULES = {
   // `text-sm:` or `max-w-screen-sm:`.
   "default-breakpoint": /(?<![@\w-])(?:max-)?(?:sm|md|lg|xl|2xl):/g,
 } as const
+
+// The named container widths of the scale, in the length each one stands for.
+const CONTAINER_WIDTHS: Record<string, number> = {
+  "3xs": 16,
+  "2xs": 18,
+  xs: 20,
+  sm: 24,
+  md: 28,
+  lg: 32,
+  xl: 36,
+  "2xl": 42,
+  "3xl": 48,
+  "4xl": 56,
+  "5xl": 64,
+  "6xl": 72,
+  "7xl": 80,
+}
 
 export type RuleName = keyof typeof RULES
 const ALL_RULES = [...Object.keys(RULES), ...STYLE_RULES]
@@ -186,14 +208,30 @@ function allowedSpacing(manifest: FoundationManifest): Set<number> {
   return values
 }
 
+// A utility reads the scale in four-pixel steps, so a multiplier is compared as
+// the length it declares.
+function stepOf(multiplier: string | undefined): number | null {
+  if (multiplier === undefined) return null
+  if (multiplier === "px") return 1
+  const named = CONTAINER_WIDTHS[multiplier]
+  if (named !== undefined) return (named * 16) / 4
+  return Math.round(Number(multiplier) * 4 * 100) / 100
+}
+
 function spacingValue(token: string): number | null {
   const match =
     /\b-?(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|gap-x|gap-y|space-x|space-y)-(\d+(?:\.\d+)?|px)\b/.exec(
       token,
     )
-  if (!match) return null
-  if (match[1] === "px") return 1
-  return Math.round(Number(match[1]) * 4 * 100) / 100
+  return match ? stepOf(match[1]) : null
+}
+
+function sizingValue(token: string): number | null {
+  const match =
+    /\b(?:min-w|min-h|max-w|max-h|w|h|size)-(\d+(?:\.\d+)?|px|3xs|2xs|xs|sm|md|lg|xl|[2-7]xl)\b/.exec(
+      token,
+    )
+  return match ? stepOf(match[1]) : null
 }
 
 // The semantic names are generated from the stylesheet, so the gate reads them
@@ -254,6 +292,10 @@ export function measure(workspace: Workspace, manifest: FoundationManifest): Occ
             if (claimed.some(([from, to]) => start < to && from < end)) continue
             if (rule === "off-scale-spacing") {
               const value = spacingValue(token)
+              if (value === null || spacing.has(value)) continue
+            }
+            if (rule === "off-scale-sizing") {
+              const value = sizingValue(token)
               if (value === null || spacing.has(value)) continue
             }
             claimed.push([start, end])

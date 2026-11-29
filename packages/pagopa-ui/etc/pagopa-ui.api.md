@@ -6,6 +6,7 @@
 
 import { ClassProp } from 'class-variance-authority/types';
 import { ComponentProps } from 'react';
+import { DayPickerLocale } from 'react-day-picker';
 import { JSX } from 'react';
 import { JSXElementConstructor } from 'react';
 import * as React_2 from 'react';
@@ -856,6 +857,9 @@ export type EmptyStateProps = Omit<StateProps, "extra"> & {
 export const enMessages: Messages;
 
 // @public
+export const enUSCalendarLocale: DayPickerLocale;
+
+// @public
 export function ErrorState(input: ErrorStateProps): React_2.JSX.Element;
 
 // @public
@@ -1258,6 +1262,9 @@ export type InputChipProps = React_2.ComponentProps<"span"> & {
 
 // @public (undocumented)
 export type InputProps = React_2.ComponentProps<"input">;
+
+// @public
+export const itCalendarLocale: DayPickerLocale;
 
 // @public (undocumented)
 export interface ItemRowContent {
@@ -2727,7 +2734,7 @@ export interface UIProviderProps {
     linkComponent?: React_2.ElementType<LinkComponentProps>;
     locale?: string;
     messages?: DeepPartial<Messages>;
-    style?: React_2.CSSProperties & Record<`--${string}`, string | number>;
+    style?: React_2.CSSProperties & Partial<Record<`--${string}`, string | number>>;
 }
 
 // @public (undocumented)

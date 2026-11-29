@@ -10,6 +10,7 @@ import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import { SourceFrame } from "./support/source-frame"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const callerAction = fn()
 
@@ -18,8 +19,8 @@ const meta = {
   component: ProductModule,
   args: {
     name: "Product title",
-    description: "Description",
-    status: "Default",
+    description: "Descrizione",
+    status: "Predefinito",
     value: "product",
     variant: "radio",
   },
@@ -35,6 +36,9 @@ const meta = {
     variant: { control: "radio", options: ["radio", "action"] },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("403:4116") },
     layout: "fullscreen",
     a11y: { test: "error" },
@@ -216,7 +220,7 @@ export const ReadOnly: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await expect(canvas.getByText("Pagamenti spontanei")).toBeVisible()
-    await expect(canvas.queryByText("Default")).not.toBeInTheDocument()
+    await expect(canvas.queryByText("Predefinito")).not.toBeInTheDocument()
     await expect(canvas.queryAllByRole("radio")).toHaveLength(0)
     await expect(canvas.queryAllByRole("button")).toHaveLength(0)
   },

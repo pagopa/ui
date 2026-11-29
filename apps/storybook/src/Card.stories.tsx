@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/primitives/card"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 interface ServiceCardProps {
   size?: "default" | "sm"
@@ -54,6 +55,9 @@ const meta = {
     variant: { control: "select", options: ["default", "product", "product-image"] },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     docs: {
       description: {
         component:

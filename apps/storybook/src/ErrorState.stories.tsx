@@ -4,6 +4,7 @@ import { expect, within } from "storybook/test"
 import { ErrorState } from "@/components/feedback/error-state"
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Feedback/ErrorState",
@@ -18,6 +19,9 @@ const meta = {
     code: { control: "text" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("749:5695") },
     layout: "fullscreen",
     docs: {

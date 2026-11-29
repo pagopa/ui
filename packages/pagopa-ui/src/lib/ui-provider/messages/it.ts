@@ -23,8 +23,8 @@ export const itMessages: Messages = {
     downloadLabel: "Scarica",
   },
   checkoutModule: {
-    legacyTitle: "Payment data",
-    legacyDescription: "Description",
+    legacyTitle: "Dati di pagamento",
+    legacyDescription: "Descrizione",
     legacySuggestion: "Suggerito perché sei già cliente",
     noticeCodeLabel: "Codice avviso",
     amountLabel: "Importo",
@@ -36,7 +36,7 @@ export const itMessages: Messages = {
   },
   productModule: {
     actionLabel: "Aggiorna documenti",
-    legacyStatusLabel: "Default",
+    legacyStatusLabel: "Predefinito",
   },
   avatar: {
     statusLabel: (status) => `Stato: ${avatarStatusLabels[status]}`,

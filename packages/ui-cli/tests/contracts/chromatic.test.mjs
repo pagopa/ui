@@ -143,8 +143,29 @@ test("no fork, no draft and no review branch reaches the token", () => {
 })
 
 test("the Storybook declares the widths Chromatic renders", () => {
-  // ADR-0004's breakpoints, not Chromatic's default set.
-  assert.match(read("apps/storybook/.storybook/preview.tsx"), /viewports:\s*\[320, 600, 1200\]/)
+  // One capture per story by default, and the widths are ADR-0004's
+  // breakpoints rather than Chromatic's default set: a component that never
+  // switches its own layout is the same pixels at every width (pagopa/ui#210).
+  const widths = read("apps/storybook/.storybook/viewports.ts")
+  assert.match(widths, /export const REFERENCE_VIEWPORTS = \[1200\]/)
+  assert.match(widths, /export const RESPONSIVE_VIEWPORTS = \[320, 600, 1200\]/)
+  assert.match(
+    read("apps/storybook/.storybook/preview.tsx"),
+    /viewports: REFERENCE_VIEWPORTS/,
+    "the default is the single reference width",
+  )
+
+  // The components that do switch their own layout ask for every width back.
+  const responsive = fs
+    .readdirSync(path.join(repository, "apps/storybook/src"))
+    .filter((file) => file.endsWith(".stories.tsx"))
+    .filter((file) =>
+      /chromatic: \{ viewports: RESPONSIVE_VIEWPORTS \}/.test(read(`apps/storybook/src/${file}`)),
+    )
+  assert.ok(
+    responsive.length >= 20,
+    `only ${responsive.length} story files keep the responsive widths`,
+  )
 
   // A fixture that pins its own width captures only that width: the other two
   // are the same composition cropped, and a capture is what the plan bills.

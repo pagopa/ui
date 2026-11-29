@@ -237,7 +237,7 @@ test("a design request a pending node points at outranks its pending identity", 
     }),
   )
   assert.match(next, /answer the 1 open design request/)
-  assert.match(next, /https:\/\/github\.com\/acme\/ui\/issues\/42/)
+  assert.ok(next.includes("https://github.com/acme/ui/issues/42"), next)
 })
 
 // The deadlock this router had: 23 open records held the request rung while six

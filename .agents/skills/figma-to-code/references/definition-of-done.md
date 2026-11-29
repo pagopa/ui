@@ -10,6 +10,10 @@ predicates; this list owns the order.
       showing the node, not the variant.
 - [ ] The guide records which source property drives which prop, attribute or
       content; layer names are quoted verbatim.
+- [ ] A component set's variant properties are mapped with
+      `record … --props`, so `figma-map.json` carries a `propsMap` the consumer
+      renders from ([commands.md](commands.md#--props--the-variant-mapping-a-consumer-reads));
+      `pnpm nx run pagopa-ui:check:catalogue` passes with it.
 - [ ] Every targeting rule has a disposition and the guide opens with the
       consumer-facing block; open comments are answered by the source or promoted
       to a design request.

@@ -57,7 +57,7 @@ function Cookies({
   // with the action block.
   const closeButton = onDismiss ? (
     <button
-      data-slot="cookies"
+      data-slot="cookies-close"
       type="button"
       aria-label={closeLabel}
       onClick={onDismiss}

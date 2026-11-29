@@ -9,6 +9,7 @@ import { SectionHeader } from "@/components/navigation/section-header"
 import { Button } from "@/components/primitives/button"
 
 import sectionHeaderGuide from "./guides/section-header.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Navigation/SectionHeader",
@@ -35,6 +36,9 @@ const meta = {
     actions: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("1566:29849") },
     docs: {
       description: {

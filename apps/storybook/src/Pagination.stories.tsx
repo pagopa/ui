@@ -7,6 +7,7 @@ import { figmaEmbedUrl } from "@/catalog/figma/file"
 import { Pagination } from "@/components/navigation/pagination"
 
 import paginationGuide from "./guides/pagination.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const selectEmptyPage = fn()
 
@@ -37,6 +38,9 @@ const meta = {
     onPageChange: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     docs: {
       description: {
         component: `Application-controlled pagination: the current page is normalised, the controls stay native buttons, the ellipses are decorative and not announced.

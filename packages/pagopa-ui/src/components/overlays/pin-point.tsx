@@ -36,6 +36,8 @@ function PinPoint({
   children,
   onPressedChange,
   className,
+  onClick,
+  style,
   ref,
   ...props
 }: PinPointProps) {
@@ -47,8 +49,13 @@ function PinPoint({
       data-slot="pin-point"
       aria-label={label}
       aria-pressed={active}
-      onClick={() => onPressedChange?.(!active)}
-      style={{ left: `${x}%`, top: `${y}%` }}
+      // The marker's position and its pressed state are the component's, so the
+      // caller's handlers compose with them instead of replacing them.
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) onPressedChange?.(!active)
+      }}
+      style={{ left: `${x}%`, top: `${y}%`, ...style }}
       {...props}
       className={cn(
         "pui:absolute pui:grid pui:size-11 pui:-translate-x-1/2 pui:-translate-y-1/2 pui:place-items-center pui:rounded-full pui:outline-none pui:focus-visible:outline-2 pui:focus-visible:outline-solid pui:focus-visible:outline-offset-2 pui:focus-visible:outline-ring",

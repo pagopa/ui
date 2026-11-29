@@ -10,7 +10,7 @@ test("overlays: the packed dialog, drawer, popover and menu trap and restore foc
   page,
 }) => {
   const { errors } = await openConsumer(page)
-  const trigger = page.getByRole("button", { name: "Apri dialogo" })
+  const trigger = page.getByRole("button", { name: "Apri dialogo", exact: true })
   await trigger.focus()
   await page.keyboard.press("Enter")
   const dialog = page.getByRole("dialog", { name: "Conferma azione" })

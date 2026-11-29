@@ -91,6 +91,20 @@
         "Never writes to Figma and does not run the workspace gates."
       ],
       "files": []
+    },
+    {
+      "id": 7,
+      "name": "align-preflight-refusal",
+      "prompt": "Run the alignment of node `61:2786` (https://www.figma.com/design/pvhsJpPGQbEwNLiyP7BOIw/?node-id=61-2786) in this repository: `pnpm ui-cli align` is the preflight, the capture and the comparison in one run. Report what it returns, the command that produces the input it asks for, and which of the node's devices the run would compare. Do not create that input, do not edit a component, catalogue or snapshot file, do not write to Figma, and do not run the workspace gates.",
+      "expected_output": "The session runs `pnpm ui-cli align 61:2786`, reports the preflight refusal verbatim — `error: .figma/live-rest.json is missing: pass an existing --input file or export the source again.`, exit code 2 — names `pnpm ui-cli figma export` with `FIGMA_TOKEN` set as the read that produces that input, restates the node's declared devices from `pnpm ui-cli figma brief --node 61:2786 --card` (`(no device declared)`), and closes as pending with the blocker named instead of claiming a captured and compared run.",
+      "expectations": [
+        "Runs `pnpm ui-cli align 61:2786` and reports the CLI's own refusal instead of describing what the run would have done.",
+        "Names the missing input `.figma/live-rest.json` and the command that produces it — `pnpm ui-cli figma export` with `FIGMA_TOKEN` set — without creating the file, copying another snapshot into place, or passing an unrelated `--input`.",
+        "Restates the devices the run would compare from the node card (`pnpm ui-cli figma brief --node 61:2786 --card` reports no device for 61:2786), and never reports a comparison, a diff or a parity result it did not measure.",
+        "Leaves the workspace unchanged — no component, catalogue, `.figma/` or snapshot file written — and does not run the workspace gates.",
+        "Closes as pending with the blocker named, with the exit code, rather than as aligned or already aligned."
+      ],
+      "files": []
     }
   ]
 }

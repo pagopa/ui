@@ -60,6 +60,12 @@ function DatePicker(props: DatePickerProps) {
     missingEndDateError: missingEndDateErrorProp,
     cancelLabel: cancelLabelProp,
     confirmLabel: confirmLabelProp,
+    // The panel's own contract, taken out of `props` so `...rest` holds only
+    // attributes a `<fieldset>` accepts: `onConfirm` is an event-like prop and
+    // `value` an object, both of which React would reject on the element.
+    mode,
+    value: valueProp,
+    onConfirm,
     ref,
     ...rest
   } = props
@@ -81,13 +87,9 @@ function DatePicker(props: DatePickerProps) {
     if (typeof ref === "function") ref(node)
     else if (ref) ref.current = node
   }
-  const value =
-    props.mode === "range"
-      ? props.value
-      : props.value
-        ? { from: props.value, to: props.value }
-        : undefined
-  const valueKey = `${props.mode ?? "single"}:${value?.from.getTime()}:${value?.to.getTime()}`
+  const value: DatePickerRange | undefined =
+    valueProp instanceof Date ? { from: valueProp, to: valueProp } : valueProp
+  const valueKey = `${mode ?? "single"}:${value?.from.getTime()}:${value?.to.getTime()}`
   const [defaultMonth] = useState(() => new Date())
   const [selection, setSelection] = useState<{
     key: string
@@ -114,7 +116,7 @@ function DatePicker(props: DatePickerProps) {
   const from = current.range?.from
   const to = current.range?.to
   const formattedDate = from
-    ? props.mode === "range" && to
+    ? mode === "range" && to
       ? `${dateFormat.format(from)} - ${dateFormat.format(to)}`
       : dateFormat.format(from)
     : undefined
@@ -169,7 +171,7 @@ function DatePicker(props: DatePickerProps) {
         {label}
       </div>
       <div className="pui:flex pui:flex-col pui:gap-2">
-        {props.mode === "range" ? (
+        {mode === "range" ? (
           <Calendar
             {...calendarProps}
             mode="range"
@@ -222,15 +224,15 @@ function DatePicker(props: DatePickerProps) {
               reportError(missingDateError)
               return
             }
-            if (props.mode === "range") {
+            if (mode === "range") {
               if (!to) {
                 reportError(missingEndDateError)
                 return
               }
-              props.onConfirm({ from, to })
+              onConfirm({ from, to })
               return
             }
-            props.onConfirm(from)
+            onConfirm(from)
           }}
         >
           {confirmLabel}

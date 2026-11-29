@@ -54,3 +54,15 @@ export const walkOwn = (node: Ast, visit: (node: Ast) => void): void => descend(
 /** A 1-based line for a byte offset in the source. */
 export const lineOf = (source: string, offset: number): number =>
   source.slice(0, offset).split("\n").length
+
+/** The node under one key, when that key holds one. */
+export const childOf = (node: Ast, key: string): Ast | undefined => asNode(node[key]) ?? undefined
+
+/** The name a member or a pattern property is keyed by, quoted or bare. */
+export function keyName(key: unknown): string | null {
+  const candidate = asNode(key)
+  if (!candidate) return null
+  if (typeof candidate.name === "string") return candidate.name
+  if (typeof candidate.value === "string") return candidate.value
+  return null
+}

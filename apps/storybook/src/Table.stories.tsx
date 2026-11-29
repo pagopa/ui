@@ -26,11 +26,15 @@ import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import tablesGuide from "./guides/tables.md?raw"
 import { SourceFrame } from "./support/source-frame"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Data display/Table",
   component: Table,
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     layout: "padded",
     design: { type: "figma", url: figmaEmbedUrl("1349:22020") },
     docs: {

@@ -45,6 +45,7 @@ function resolved(project) {
 }
 
 const library = resolved("pagopa-ui")
+const tokens = resolved("pagopa-ui-tokens")
 const tooling = resolved("pagopa-ui-cli")
 const namedInputs = JSON.parse(fs.readFileSync(path.join(workspace, "nx.json"), "utf8")).namedInputs
 
@@ -280,6 +281,31 @@ test("cache-contract: a ui-cli test edit stops invalidating the tooling consumer
     assert.equal(tree.executions(), 1, "a ui-cli test edit must reuse the cached success")
     tree.write("packages/ui-cli/src/checks/foundation.ts", "invalid")
     assert.equal(tree.run().status, 1, "a ui-cli source still invalidates the consumer")
+    assert.equal(tree.executions(), 2)
+  } finally {
+    tree.close()
+  }
+})
+
+test("cache-contract: a ui-cli test edit stops invalidating the tokens consumer", () => {
+  // #211 reads the same way for the token gate: the tooling named input names
+  // what the check reads, not the whole tooling package, so a suite edit no
+  // longer re-runs a token check that cannot have changed.
+  assert.ok(
+    tokens.targets["check:tokens"].inputs.includes("tooling"),
+    `check:tokens must reuse the tooling input: ${tokens.targets["check:tokens"].inputs.join(", ")}`,
+  )
+  const tree = fixture(tokens, "check:tokens", {
+    "packages/ui-cli/tests/checks/probe.test.mjs": "valid",
+    "packages/ui-cli/src/checks/probe.ts": "valid",
+  })
+  try {
+    assert.equal(tree.run().status, 0)
+    tree.write("packages/ui-cli/tests/checks/probe.test.mjs", "invalid")
+    assert.equal(tree.run().status, 0, "a ui-cli test is not an input of the token check")
+    assert.equal(tree.executions(), 1, "a ui-cli test edit must reuse the cached success")
+    tree.write("packages/ui-cli/src/checks/probe.ts", "invalid")
+    assert.equal(tree.run().status, 1, "a ui-cli source still invalidates the token check")
     assert.equal(tree.executions(), 2)
   } finally {
     tree.close()

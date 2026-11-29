@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import type { CalendarLocale } from "@/components/primitives/calendar"
-import { enUS, it } from "react-day-picker/locale"
 import { cn } from "@/lib/cn"
 
+import { enUSCalendarLocale, itCalendarLocale } from "./calendar-locales"
 import { itMessages } from "./messages/it"
 import { mergeMessages } from "./messages/merge"
 import type { DeepPartial, Messages } from "./messages/types"
@@ -37,9 +37,10 @@ interface UIProviderProps {
   /**
    * Declared on the provider root. Custom properties (`--*`) are repeated on
    * the portal root, where they theme overlays; other declarations stay on the
-   * provider element. @default undefined
+   * provider element. A nested provider inherits what it does not override.
+   * @default undefined
    */
-  style?: React.CSSProperties & Record<`--${string}`, string | number>
+  style?: React.CSSProperties & Partial<Record<`--${string}`, string | number>>
   children: React.ReactNode
 }
 
@@ -56,7 +57,7 @@ const UIContext = React.createContext<UIContextValue>({
   linkComponent: "a",
   locale: "it-IT",
   messages: itMessages,
-  calendarLocale: it,
+  calendarLocale: itCalendarLocale,
   depth: 0,
 })
 
@@ -64,7 +65,7 @@ const UIContext = React.createContext<UIContextValue>({
 // per locale, so the two languages of the dictionary get one each and every
 // other code reads the English one rather than Italian words it cannot render.
 function calendarLocaleFor(locale: string): CalendarLocale {
-  return locale.toLowerCase().startsWith("it") ? it : enUS
+  return locale.toLowerCase().startsWith("it") ? itCalendarLocale : enUSCalendarLocale
 }
 
 const HOST_CLASS = "pagopa-ui-root"
@@ -83,25 +84,29 @@ const themeScopes: ThemeScope[] = []
 const hostProperties = new Set<string>()
 
 /**
- * Repeats the nearest provider's theme scope on the shared portal root. The
- * overlays leave the provider's DOM branch, so without this a `--pui-*` value
- * or a theme class declared on the provider stops at the portal boundary.
+ * Repeats every mounted provider's theme scope on the shared portal root,
+ * outermost first. The overlays leave the provider's DOM branch, so without
+ * this a `--pui-*` value or a theme class declared on the provider stops at the
+ * portal boundary. Applying the scopes in nesting order is what makes the
+ * portal root inherit the way the DOM does: a nested provider adds its class
+ * and overrides only the variables it names, instead of replacing its
+ * ancestors' scope with its own.
  */
 function syncPortalTheme(host: HTMLElement | undefined) {
   if (!host) return
-  const scope = themeScopes.reduce<ThemeScope | undefined>(
-    (innermost, scope) => (innermost && innermost.depth >= scope.depth ? innermost : scope),
-    undefined,
-  )
-  host.className = scope?.className ? cn(HOST_CLASS, scope.className) : HOST_CLASS
+  const scopes = [...themeScopes].sort((a, b) => a.depth - b.depth)
+  host.className = HOST_CLASS
   for (const property of hostProperties) host.style.removeProperty(property)
   hostProperties.clear()
-  for (const [name, value] of Object.entries(scope?.style ?? {})) {
-    // A custom property needs no unit and inherits into every portalled
-    // subtree; any other declaration describes the provider element itself.
-    if (!name.startsWith("--") || value == null) continue
-    host.style.setProperty(name, String(value))
-    hostProperties.add(name)
+  for (const scope of scopes) {
+    if (scope.className) host.className = cn(host.className, scope.className)
+    for (const [name, value] of Object.entries(scope.style ?? {})) {
+      // A custom property needs no unit and inherits into every portalled
+      // subtree; any other declaration describes the provider element itself.
+      if (!name.startsWith("--") || value == null) continue
+      host.style.setProperty(name, String(value))
+      hostProperties.add(name)
+    }
   }
 }
 
@@ -139,6 +144,9 @@ function usePortalHost(): HTMLElement | undefined {
   return host
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
+
 /**
  * Provides component contexts and the root the library stylesheet is scoped
  * to. Without it, contexts use their defaults and inline components are
@@ -154,8 +162,11 @@ function UIProvider({
   children,
 }: UIProviderProps) {
   const parent = React.useContext(UIContext)
-  React.useEffect(() => {
-    const scope: ThemeScope = { className, style, depth: parent.depth }
+  // A layout effect, so the scope is on the portal host in the same commit as
+  // the overlays that append it: an overlay opened on its first render would
+  // otherwise paint one unthemed frame before the provider's effect ran.
+  useIsomorphicLayoutEffect(() => {
+    const scope: ThemeScope = { className, style, depth: parent.depth + 1 }
     themeScopes.push(scope)
     syncPortalTheme(portalHost)
     return () => {

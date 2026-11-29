@@ -409,7 +409,7 @@ test("a retired command in a hint a script prints fails like a guide does", () =
         "scripts/tool.mjs": 'export const hint = "run pnpm ui-cli update inventory --triage"\n',
       }),
     ),
-    /unknown ui-cli flag --triage/,
+    /retired ui-cli flag --triage — use pnpm ui-cli figma triage/,
   )
 })
 

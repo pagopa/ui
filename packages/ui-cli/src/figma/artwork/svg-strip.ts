@@ -5,6 +5,8 @@
 // Shipping them costs bytes and drags a document-wide id into a page that will
 // render the same glyph twice.
 
+import { ATTRIBUTE, ELEMENT as TAG } from "./svg-markup.ts"
+
 type SvgElement = {
   tag: string
   attributes: string
@@ -12,8 +14,6 @@ type SvgElement = {
   selfClosing: boolean
 }
 
-const TAG = /<(\/?)([A-Za-z][\w:-]*)((?:\s+[A-Za-z_][\w.:-]*="[^"]*")*)\s*(\/?)>/g
-const ATTRIBUTE = /([A-Za-z_][\w.:-]*)="([^"]*)"/g
 const REFERENCE = /^url\(#(.+)\)$/
 const IDENTITY = /^matrix\(1 0 0 1 0 0\)$/
 const DROPPABLE = new Set(["defs", "g"])
@@ -95,9 +95,49 @@ function prune(elements: SvgElement[]): SvgElement[] {
   })
 }
 
-// A rectangle is the only shape whose corners this pass can prove without a
-// geometry engine, and it is the shape a clipping frame exports as.
+interface Point {
+  x: number
+  y: number
+}
+
+// The commands this pass can place: a pair is a moveto/lineto, `x` and `y` are
+// the single-coordinate forms. Anything else ends the proof.
+const MOVES: Record<string, "pair" | "x" | "y"> = {
+  M: "pair",
+  L: "pair",
+  m: "pair",
+  l: "pair",
+  H: "x",
+  h: "x",
+  V: "y",
+  v: "y",
+}
+
+interface Step {
+  point: Point
+  consumed: number
+}
+
+// One command's operands, applied to the point it starts from: a relative
+// command moves by its operands, an absolute one to them.
+function step(command: string, tokens: readonly string[], index: number, from: Point): Step | null {
+  const move = MOVES[command]
+  const token = tokens[index]
+  if (!move || token === undefined) return null
+  const relative = command === command.toLowerCase()
+  const value = Number(token)
+  const along = (origin: number) => (relative ? origin + value : value)
+  if (move === "x") return { point: { x: along(from.x), y: from.y }, consumed: 1 }
+  if (move === "y") return { point: { x: from.x, y: along(from.y) }, consumed: 1 }
+  const next = tokens[index + 1]
+  if (next === undefined) return null
+  const other = Number(next)
+  return { point: { x: along(from.x), y: relative ? from.y + other : other }, consumed: 2 }
+}
+
 function isFullBleed(path: string, width: number, height: number): boolean {
+  // A rectangle is the only shape whose corners this pass can prove without a
+  // geometry engine, and it is the shape a clipping frame exports as.
   if (/[CQAST]/i.test(path)) return false
   const tokens = path.match(/[MLHVZ]|-?\d*\.?\d+(?:[eE][-+]?\d+)?/gi)
   if (!tokens) return false
@@ -109,26 +149,25 @@ function isFullBleed(path: string, width: number, height: number): boolean {
   ]
   const seen = new Set<number>()
   let command = ""
-  let x = 0
-  let y = 0
+  let point: Point = { x: 0, y: 0 }
   let index = 0
   while (index < tokens.length) {
     const token = tokens[index++]
     if (token === undefined) return false
     if (/^[A-Za-z]$/.test(token)) {
-      command = token.toLowerCase()
+      command = token
       continue
     }
-    if (command === "m" || command === "l") {
-      x = Number(token)
-      const next = tokens[index++]
-      if (next === undefined) return false
-      y = Number(next)
-    } else if (command === "h") x = Number(token)
-    else if (command === "v") y = Number(token)
-    else return false
+    // The token was consumed by the read above; the step reads from the operand.
+    const moved = step(command, tokens, index - 1, point)
+    if (!moved) return false
+    index += moved.consumed - 1
+    point = moved.point
+    // A moveto continues as a lineto when more pairs follow it.
+    if (command === "M") command = "L"
+    else if (command === "m") command = "l"
     const corner = corners.findIndex(
-      ([cx, cy]) => Math.abs(cx - x) < TOLERANCE && Math.abs(cy - y) < TOLERANCE,
+      ([cx, cy]) => Math.abs(cx - point.x) < TOLERANCE && Math.abs(cy - point.y) < TOLERANCE,
     )
     if (corner < 0) return false
     seen.add(corner)
@@ -208,15 +247,18 @@ function dropDefinitions(elements: SvgElement[], ids: Set<string>): SvgElement[]
 function viewBox(root: SvgElement): { width: number; height: number } | undefined {
   const map = attributes(root.attributes)
   const box = (map.get("viewBox") ?? "").trim().split(/\s+/).map(Number)
-  if (box.length === 4) {
-    const width = box[2]
-    const height = box[3]
+  const [minX, minY, width, height] = box
+  // The pass compares corners against [0, 0]..[width, height], which only holds
+  // when the frame starts at the origin.
+  const origin = minX !== undefined && minY !== undefined
+  if (box.length === 4 && origin && Math.abs(minX) < TOLERANCE && Math.abs(minY) < TOLERANCE) {
     if (width !== undefined && height !== undefined && width > 0 && height > 0)
       return { width, height }
   }
-  const width = Number(map.get("width"))
-  const height = Number(map.get("height"))
-  if (width > 0 && height > 0) return { width, height }
+  const declaredWidth = Number(map.get("width"))
+  const declaredHeight = Number(map.get("height"))
+  if (declaredWidth > 0 && declaredHeight > 0)
+    return { width: declaredWidth, height: declaredHeight }
   return undefined
 }
 

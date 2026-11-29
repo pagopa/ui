@@ -9,6 +9,7 @@ import { Chip } from "@/components/inputs/chips"
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import bannerGuide from "./guides/banners.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 type BannerSourceArgs = Pick<
   React.ComponentProps<typeof Banner>,
@@ -129,6 +130,9 @@ const meta = {
     onDismiss: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("261:6501") },
     docs: {
       description: {

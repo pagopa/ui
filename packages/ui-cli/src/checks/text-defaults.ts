@@ -17,7 +17,7 @@ import path from "node:path"
 import { parseSync } from "oxc-parser"
 
 import type { Workspace } from "../adapters/workspace.ts"
-import { lineOf } from "../lib/ast.ts"
+import { childOf, isNode, lineOf, nodes, type Ast } from "../lib/ast.ts"
 import { walkRelative } from "../lib/fs.ts"
 import { report, type CheckReport } from "./report.ts"
 
@@ -112,29 +112,9 @@ export type TextDefault = {
   value: string
 }
 
-type Node = { type: string; start: number; end: number; [key: string]: unknown }
-
-function isNode(value: unknown): value is Node {
-  if (typeof value !== "object" || value === null) return false
-  return (
-    typeof Reflect.get(value, "type") === "string" &&
-    typeof Reflect.get(value, "start") === "number" &&
-    typeof Reflect.get(value, "end") === "number"
-  )
-}
-
-function child(node: Node, key: string): Node | undefined {
-  const value = node[key]
-  return isNode(value) ? value : undefined
-}
-
-function children(value: unknown): unknown[] {
-  return Array.isArray(value) ? value : []
-}
-
 // The prop of a destructured property: an identifier, or a quoted key such as
 // `"aria-label"`, whose dictionary name is its camelCase form.
-function propertyName(key: Node): string | undefined {
+function propertyName(key: Ast): string | undefined {
   if (key.type === "Identifier" && typeof key.name === "string") return key.name
   if (key.type === "Literal" && typeof key.value === "string") {
     const [first, ...rest] = key.value.split(/[-\s]+/).filter(Boolean)
@@ -153,17 +133,17 @@ function letters(value: string): number {
 // not-valid label forks) is a literal default just the same.
 // oxc keeps the parentheses of a parenthesised expression as a node, so copy
 // behind them (`(m) => (m ? "…" : "…")`) would read as an identifier.
-function unwrap(node: Node): Node {
+function unwrap(node: Ast): Ast {
   let current = node
   while (current.type === "ParenthesizedExpression") {
-    const inner = child(current, "expression")
+    const inner = childOf(current, "expression")
     if (!inner) return current
     current = inner
   }
   return current
 }
 
-function textValue(node: Node, source: string): string | undefined {
+function textValue(node: Ast, source: string): string | undefined {
   node = unwrap(node)
   if (node.type === "Literal" && typeof node.value === "string") {
     return source.slice(node.start, node.end)
@@ -171,7 +151,7 @@ function textValue(node: Node, source: string): string | undefined {
   if (node.type === "TemplateLiteral") return source.slice(node.start, node.end)
   if (node.type === "LogicalExpression") {
     for (const key of ["left", "right"]) {
-      const side = child(node, key)
+      const side = childOf(node, key)
       if (!side) continue
       const text = textValue(side, source)
       if (text !== undefined) return text
@@ -180,7 +160,7 @@ function textValue(node: Node, source: string): string | undefined {
   }
   if (node.type === "ConditionalExpression") {
     for (const key of ["consequent", "alternate"]) {
-      const branch = child(node, key)
+      const branch = childOf(node, key)
       if (branch) {
         const text = textValue(branch, source)
         if (text !== undefined) return text
@@ -189,7 +169,7 @@ function textValue(node: Node, source: string): string | undefined {
     return undefined
   }
   if (node.type === "ArrowFunctionExpression") {
-    const body = child(node, "body")
+    const body = childOf(node, "body")
     return body ? textValue(body, source) : undefined
   }
   return undefined
@@ -197,9 +177,9 @@ function textValue(node: Node, source: string): string | undefined {
 
 // The static text a template renders, its substitutions removed: a `${count}
 // elementi` writes "elementi", a `${percentage}%` writes punctuation only.
-function staticText(node: Node): string {
+function staticText(node: Ast): string {
   const parts: string[] = []
-  for (const quasi of children(node.quasis)) {
+  for (const quasi of nodes(node.quasis)) {
     if (!isNode(quasi)) continue
     const value = Reflect.get(quasi, "value")
     if (typeof value !== "object" || value === null) continue
@@ -212,9 +192,9 @@ function staticText(node: Node): string {
 // The static text an expression writes, its substitutions removed: a date
 // template (`${y}-${m}-${d}`) carries punctuation only, a sentence carries
 // letters. The walk skips keys and computed property reads, which are names.
-function staticProse(node: Node): string {
+function staticProse(node: Ast): string {
   const parts: string[] = []
-  function collect(current: Node): void {
+  function collect(current: Ast): void {
     if (current.type === "Literal" && typeof current.value === "string") {
       parts.push(current.value)
       return
@@ -240,7 +220,7 @@ function staticProse(node: Node): string {
 // Any copy a text expression renders, wherever it hides: a bare literal, a
 // template literal, the `??` fallback, a ternary branch. The walk stops at a
 // comparison, whose strings are types rather than sentences.
-function textLiteral(node: Node, source: string): string | undefined {
+function textLiteral(node: Ast, source: string): string | undefined {
   node = unwrap(node)
   if (node.type === "Literal" && typeof node.value === "string") {
     return letters(node.value) >= 2 ? source.slice(node.start, node.end) : undefined
@@ -271,14 +251,14 @@ const FUNCTION_TYPES = new Set([
 
 // The destructuring patterns of a node: the parameters of a function and the
 // `const { … } = props` form some components use.
-function patterns(node: Node): Node[] {
-  const objectPatterns: Node[] = []
+function patterns(node: Ast): Ast[] {
+  const objectPatterns: Ast[] = []
   if (node.type === "VariableDeclarator") {
-    const id = child(node, "id")
+    const id = childOf(node, "id")
     if (id?.type === "ObjectPattern") objectPatterns.push(id)
   }
   if (FUNCTION_TYPES.has(node.type)) {
-    for (const param of children(node.params)) {
+    for (const param of nodes(node.params)) {
       if (isNode(param) && param.type === "ObjectPattern") objectPatterns.push(param)
     }
   }
@@ -299,13 +279,14 @@ function scan(root: unknown, file: string, source: string): TextDefault[] {
   // A JSX attribute that paints or announces copy: `aria-label={…}`,
   // `placeholder={…}`, `title=[…]`. The literal can sit anywhere inside the
   // expression the braces hold.
-  function attribute(node: Node): void {
-    const name = child(node, "name")
+  function attribute(node: Ast): void {
+    const name = childOf(node, "name")
     if (!name || name.type !== "JSXIdentifier" || typeof name.name !== "string") return
     if (!TEXT_POSITIONS.has(name.name)) return
-    const value = child(node, "value")
+    const value = childOf(node, "value")
     if (!value) return
-    const expression = value.type === "JSXExpressionContainer" ? child(value, "expression") : value
+    const expression =
+      value.type === "JSXExpressionContainer" ? childOf(value, "expression") : value
     if (!expression) return
     const text = textLiteral(expression, source)
     if (text === undefined) return
@@ -315,13 +296,13 @@ function scan(root: unknown, file: string, source: string): TextDefault[] {
   // The object literal a prop default carries: `emptyState = { title: "…" }`
   // reads as copy through the keys of TEXT_POSITIONS, which is why the hit
   // names both halves (`emptyState.title`).
-  function objectDefault(node: Node, prop: string): boolean {
-    for (const property of children(node.properties)) {
+  function objectDefault(node: Ast, prop: string): boolean {
+    for (const property of nodes(node.properties)) {
       if (!isNode(property) || property.type !== "Property" || property.computed === true) continue
-      const key = child(property, "key")
+      const key = childOf(property, "key")
       const keyName = key ? propertyName(key) : undefined
       if (!keyName || !TEXT_POSITIONS.has(keyName)) continue
-      const value = child(property, "value")
+      const value = childOf(property, "value")
       if (!value) continue
       const text = textLiteral(value, source)
       if (text === undefined) continue
@@ -333,7 +314,7 @@ function scan(root: unknown, file: string, source: string): TextDefault[] {
 
   // The prose a JSX element paints between its tags. The text is stored as a
   // JS string literal so the inventory shows its edges.
-  function textChild(node: Node): void {
+  function textChild(node: Ast): void {
     if (node.type !== "JSXText") return
     const value = typeof node.value === "string" ? node.value.trim() : ""
     if (letters(value) < 2) return
@@ -342,9 +323,9 @@ function scan(root: unknown, file: string, source: string): TextDefault[] {
 
   // The prose a function hands back. A conditional counts through both
   // branches, which is how a row label hides its two sentences.
-  function returned(node: Node): void {
+  function returned(node: Ast): void {
     if (node.type !== "ReturnStatement") return
-    const argument = child(node, "argument")
+    const argument = childOf(node, "argument")
     if (!argument) return
     if (letters(staticProse(argument)) < 2) return
     const text = textValue(argument, source)
@@ -352,20 +333,20 @@ function scan(root: unknown, file: string, source: string): TextDefault[] {
     record(lineOf(source, node.start), "return", text)
   }
 
-  function visit(node: Node): void {
+  function visit(node: Ast): void {
     if (node.type === "JSXAttribute") attribute(node)
     if (node.type === "JSXText") textChild(node)
     if (node.type === "ReturnStatement") returned(node)
     for (const pattern of patterns(node)) {
-      for (const item of children(pattern.properties)) {
+      for (const item of nodes(pattern.properties)) {
         if (!isNode(item) || item.type !== "Property" || item.computed === true) continue
-        const key = child(item, "key")
+        const key = childOf(item, "key")
         if (!key) continue
         const name = propertyName(key)
         if (!name) continue
-        const value = child(item, "value")
+        const value = childOf(item, "value")
         if (!value || value.type !== "AssignmentPattern") continue
-        const right = child(value, "right")
+        const right = childOf(value, "right")
         if (!right) continue
         if (right.type === "ObjectExpression") {
           objectDefault(right, name)
@@ -389,12 +370,12 @@ function scan(root: unknown, file: string, source: string): TextDefault[] {
   // A module-level constant a default falls back to is copy the dictionary
   // never sees: the default is an identifier, so the literal itself hides one
   // line above the component.
-  function constants(node: Node, source: string): void {
-    const body = children(node.body)
+  function constants(node: Ast, source: string): void {
+    const body = nodes(node.body)
     const fallbacks = new Set<string>()
-    function collect(current: Node): void {
+    function collect(current: Ast): void {
       if (current.type === "AssignmentPattern") {
-        const right = child(current, "right")
+        const right = childOf(current, "right")
         if (right?.type === "Identifier" && typeof right.name === "string") {
           fallbacks.add(right.name)
         }
@@ -410,10 +391,10 @@ function scan(root: unknown, file: string, source: string): TextDefault[] {
     for (const statement of body) if (isNode(statement)) collect(statement)
     for (const statement of body) {
       if (!isNode(statement) || statement.type !== "VariableDeclaration") continue
-      for (const declaration of children(statement.declarations)) {
+      for (const declaration of nodes(statement.declarations)) {
         if (!isNode(declaration) || declaration.type !== "VariableDeclarator") continue
-        const id = child(declaration, "id")
-        const init = child(declaration, "init")
+        const id = childOf(declaration, "id")
+        const init = childOf(declaration, "init")
         if (!id || id.type !== "Identifier" || !init) continue
         const name = typeof id.name === "string" ? id.name : ""
         if (!fallbacks.has(name)) continue

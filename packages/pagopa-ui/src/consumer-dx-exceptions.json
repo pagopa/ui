@@ -5,7 +5,7 @@
     {
       "component": "ListItem",
       "rule": "ref",
-      "reason": "A row renders an anchor the provider supplies, a button or a div depending on `href`, `onPress` and `loading`, so no single element type describes its ref; the provider's link contract carries no ref either. `className` and the standard attributes are forwarded."
+      "reason": "A row renders an anchor the provider supplies, a button or a div depending on `href`, `onPress` and `loading`, so no single element type describes its ref; the provider's link contract does carry a ref (`ref?: React.Ref<HTMLAnchorElement>` in LinkComponentProps, ui-provider.tsx), but the button and div rows would need a different element type, so the type consumers see cannot promise one. `className` and the standard attributes are forwarded."
     }
   ]
 }

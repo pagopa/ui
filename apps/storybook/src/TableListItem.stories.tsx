@@ -8,6 +8,7 @@ import { Chip } from "@/components/inputs/chips"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import tablesGuide from "./guides/tables.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const campaignFields: TableListItemField[] = [
   { label: "22/11/2025", value: "[Titolo campagna]" },
@@ -30,6 +31,9 @@ const meta = {
     fields: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("9520:2537") },
     docs: {
       description: {

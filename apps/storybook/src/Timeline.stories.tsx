@@ -11,6 +11,7 @@ import { Default as TroubleshootIcon } from "@/components/icons/generated/troubl
 
 import timelineGuide from "./guides/timeline.md?raw"
 import { SourceFrame } from "./support/source-frame"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 // The source sample of set `12812:16248` (`Device=Desktop|Mobile`): one Default
 // item with its correction tag. The element publishes a single item, so the
@@ -61,6 +62,9 @@ const meta = {
   },
   argTypes: { items: { control: false }, label: { control: "text" } },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("12812:16248") },
     docs: {
       description: {

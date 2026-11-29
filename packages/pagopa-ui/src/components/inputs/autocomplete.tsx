@@ -231,8 +231,15 @@ function Autocomplete(props: AutocompleteProps) {
       onInputValueChange={(next) => setInputValue(next)}
       onValueChange={(next) => commit(toSelection(next))}
     >
-      <div className={cn("pui:grid pui:min-w-0 pui:gap-2", className)} {...rootProps}>
-        <Combobox.InputGroup data-slot="autocomplete" className="pui:relative pui:min-w-0">
+      <div
+        data-slot="autocomplete"
+        className={cn("pui:grid pui:min-w-0 pui:gap-2", className)}
+        {...rootProps}
+      >
+        <Combobox.InputGroup
+          data-slot="autocomplete-input-group"
+          className="pui:relative pui:min-w-0"
+        >
           {leadingIcon ? (
             <span
               aria-hidden="true"

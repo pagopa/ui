@@ -10,6 +10,7 @@ import { Chip } from "@/components/inputs/chips"
 import { Button } from "@/components/primitives/button"
 
 import { SourceFrame } from "./support/source-frame"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Composites/PaymentModule",
@@ -39,6 +40,9 @@ const meta = {
     selected: { control: "boolean" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("11133:16142") },
     docs: {
       description: {

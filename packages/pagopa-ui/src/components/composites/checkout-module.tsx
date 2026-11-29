@@ -121,12 +121,12 @@ function CheckoutModule({
       : (suggestion ?? (legacy ? { label: legacySuggestion } : undefined))
 
   return (
-    <div className="pui:@container pui:w-full pui:min-w-0">
+    <div data-slot="checkout-module" className="pui:@container pui:w-full pui:min-w-0">
       <section
         aria-label={busy ? heading : undefined}
         aria-labelledby={busy ? undefined : headingId}
         aria-busy={busy || undefined}
-        data-slot="checkout-module"
+        data-slot="checkout-module-card"
         className={cn(
           "pui:flex pui:w-full pui:flex-col pui:gap-3 pui:rounded-lg pui:border pui:border-border pui:bg-card pui:p-4 pui:@min-panel:flex-row pui:@min-panel:items-center pui:@min-panel:gap-4",
           className,

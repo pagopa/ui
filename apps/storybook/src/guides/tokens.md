@@ -46,7 +46,7 @@ import "@pagopa/ui/tokens.css"
 ```
 
 The two are not exclusive: importing both loads the block once, because the
-component stylesheet starts with the same `:root` declarations.
+component stylesheet declares the same properties on the provider root.
 
 ## Isolated component styles
 
@@ -197,8 +197,7 @@ Where the value is declared decides where a replacement lands. `styles.css`
 declares the properties on the provider root, the element that carries
 `.pagopa-ui-root`, and a declaration on an element wins over an inherited one —
 so a property set on `html`, `body` or any ancestor **above** `UIProvider` never
-reaches the components. Override on the provider root itself, or on any element
-inside it:
+reaches the components. There are two supported places left, and they differ:
 
 ```css
 .theme-brand {
@@ -208,9 +207,22 @@ inside it:
 ```
 
 ```tsx
+<UIProvider className="theme-brand">
+  <Button>Continua</Button>
+</UIProvider>
+```
+
+The provider's own `className` and `style` are the wide surface: the provider
+copies them onto the portal container, so a `Dialog`, a `Drawer` or a `Snackbar`
+— rendered outside the provider's subtree — carries the same theme. An element
+**inside** the provider themes its subtree and stops at the boundary, so the
+same class there leaves a portalled overlay unthemed:
+
+```tsx
 <UIProvider>
   <div className="theme-brand">
     <Button>Continua</Button>
+    <Dialog /> {/* portalled: the class never reaches it */}
   </div>
 </UIProvider>
 ```

@@ -56,13 +56,29 @@ test("a root that carries no slot fails", () => {
   )
 })
 
-// A part never stands in for its root: it spells its own name, and the name is
-// judged, even when the root itself carries nothing.
-test("a part inside the root cannot satisfy the root", () => {
+// A part never stands in for its root, and the root is the element the
+// component renders: an intrinsic tag owns the DOM node, so a stamped child is
+// a part of a root that carries nothing.
+test("a part inside an intrinsic root cannot stand in for the root", () => {
   hasProblem(
     check(tree(dialog({ slot: "", child: `<span data-slot="dialog-title" />` }))),
-    /dialog\.tsx: Dialog: the root slot is "dialog-title", not "dialog"/,
+    /dialog\.tsx: Dialog: the root carries no data-slot/,
   )
+})
+
+// `Menu.Root` is a context provider that renders no element, so a stamp on it
+// never reaches the DOM: it is a missing root, not a root to follow.
+test("a stamp on a headless root is not credited", () => {
+  const source = `"use client"
+
+import * as React from "react"
+import * as MenuPrimitive from "@base-ui/react/menu"
+
+export function Dialog({ ...props }: React.ComponentProps<"div">) {
+  return <MenuPrimitive.Root data-slot="dialog" {...props} />
+}
+`
+  hasProblem(check(tree(source)), /dialog\.tsx: Dialog: the root carries no data-slot/)
 })
 
 test("a root whose slot is a part name fails on the name, not on presence", () => {

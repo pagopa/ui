@@ -267,10 +267,14 @@ function DropDownEmpty({
       className="pui:grid pui:justify-items-center pui:gap-2 pui:rounded-lg pui:bg-muted pui:p-6 pui:text-center"
     >
       <ErrorOutlinedIcon size={24} className="pui:text-choice-icon" />
-      <div className="pui:grid pui:gap-0.5">
-        <p className="pui:text-label-sb pui:text-muted-soft">{title}</p>
+      <div className="pui:grid pui:min-w-0 pui:gap-0.5">
+        <p className="pui:min-w-0 pui:wrap-anywhere pui:text-label-sb pui:text-muted-soft">
+          {title}
+        </p>
         {description ? (
-          <p className="pui:text-label-mini pui:text-muted-soft">{description}</p>
+          <p className="pui:min-w-0 pui:wrap-anywhere pui:text-label-mini pui:text-muted-soft">
+            {description}
+          </p>
         ) : null}
       </div>
     </div>
@@ -340,10 +344,11 @@ function Dropdown({
 
   assertMenuActions(items)
   return (
-    <DropdownMenu data-slot="dropdown">
+    <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button
+            data-slot="dropdown"
             type="button"
             variant="outline"
             disabled={disabled}
@@ -438,10 +443,11 @@ function MenuDropdown({
 
   assertMenuActions(items)
   return (
-    <DropdownMenu data-slot="menu-dropdown">
+    <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button
+            data-slot="menu-dropdown"
             type="button"
             variant="ghost"
             size="icon"

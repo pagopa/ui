@@ -4,6 +4,7 @@ import { SuccessState } from "@/components/feedback/success-state"
 import { Button, buttonVariants } from "@/components/primitives/button"
 import { cn } from "@/lib/cn"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Feedback/SuccessState",
@@ -17,6 +18,9 @@ const meta = {
     actions: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("733:22841") },
     layout: "fullscreen",
     docs: {

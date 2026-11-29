@@ -4,6 +4,7 @@ import { enUS } from "react-day-picker/locale"
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
 
 import { DatePicker } from "@/components/inputs/date-picker"
+import { Dropdown } from "@/components/inputs/menus"
 import { Breadcrumb } from "@/components/navigation/breadcrumb"
 import { Footer } from "@/components/navigation/footer"
 import { Pagination } from "@/components/navigation/pagination"
@@ -162,22 +163,42 @@ export const PartialOverride: Story = {
 const OUTER_THEME = { "--pui-primary": "rgb(0, 0, 1)" }
 const INNER_THEME = { "--pui-primary": "rgb(0, 0, 2)" }
 
+// Three portals with three different mechanisms — dialog, popover and menu —
+// because the scope has to reach every overlay, not just the one that was
+// tested when the propagation was added.
+function ThemedOverlays() {
+  return (
+    <div className="pui:grid pui:gap-8">
+      <Dialog trigger={<Button>Apri</Button>} title="Dettagli">
+        <Pagination currentPage={1} totalPages={3} onPageChange={fn()} />
+      </Dialog>
+      <Popover
+        label="Informazione contestuale"
+        trigger={<Button variant="outline">Apri popover</Button>}
+      >
+        <p>Contenuto collegato al trigger.</p>
+      </Popover>
+      <Dropdown
+        triggerLabel="Apri menu"
+        items={[
+          {
+            id: "favorite",
+            label: "Preferito",
+            description: "Mostra solo i preferiti.",
+            onSelect: fn(),
+          },
+        ]}
+      />
+    </div>
+  )
+}
+
 export const ThemeScope: Story = {
   name: "ThemeScope",
   render: () => (
     <UIProvider className="demo-outer" style={OUTER_THEME}>
       <UIProvider className="demo-inner" style={INNER_THEME}>
-        <div className="pui:grid pui:gap-8">
-          <Dialog trigger={<Button>Apri</Button>} title="Dettagli">
-            <Pagination currentPage={1} totalPages={3} onPageChange={fn()} />
-          </Dialog>
-          <Popover
-            label="Informazione contestuale"
-            trigger={<Button variant="outline">Apri popover</Button>}
-          >
-            <p>Contenuto collegato al trigger.</p>
-          </Popover>
-        </div>
+        <ThemedOverlays />
       </UIProvider>
     </UIProvider>
   ),
@@ -185,27 +206,80 @@ export const ThemeScope: Story = {
     const canvas = within(canvasElement)
     const inner = canvasElement.querySelector<HTMLElement>(".demo-inner")
 
-    // The scope is declared on the root the tokens publish on, alongside the
-    // classes the stylesheet needs.
+    // Each provider carries its own scope on the element it renders: the inner
+    // one declares its class and its variable, and inherits the outer class from
+    // the ancestor it is nested in, exactly as any themed div would.
     await expect(inner).not.toBeNull()
-    await expect(inner).toHaveClass("pagopa-ui-root")
+    await expect(inner).toHaveClass("pagopa-ui-root", "demo-inner")
     await expect(inner?.style.getPropertyValue("--pui-primary")).toBe("rgb(0, 0, 2)")
 
     await userEvent.click(canvas.getByRole("button", { name: "Apri" }))
     const dialog = await screen.findByRole("dialog", { name: "Dettagli" })
     await waitFor(() => expect(dialog).toBeVisible())
 
-    // The dialog leaves the provider's branch, so the scope must be repeated on
-    // the portal root: the innermost provider wins, as it does in the tree.
+    // The overlays leave the provider's branch, so the scope is repeated on the
+    // portal root. Both nesting levels reach it, as they do in the tree: the
+    // outer class stays and only the variable the inner provider names is
+    // overridden.
     const scope = document.querySelector<HTMLElement>("[data-pagopa-ui-portal-root]")
     await expect(scope).not.toBeNull()
-    await expect(scope).toHaveClass("pagopa-ui-root", "demo-inner")
-    await expect(scope).not.toHaveClass("demo-outer")
+    await expect(scope).toHaveClass("pagopa-ui-root", "demo-outer", "demo-inner")
     await expect(scope?.style.getPropertyValue("--pui-primary")).toBe("rgb(0, 0, 2)")
 
     // And the declaration cascades into the portalled subtree.
+    const themed = (element: Element | null) =>
+      element ? window.getComputedStyle(element).getPropertyValue("--pui-primary").trim() : ""
+    await expect(themed(dialog)).toBe("rgb(0, 0, 2)")
+
+    // A modal dialog makes the rest of the page inert, so the next trigger is
+    // reachable only once this one is closed.
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Dettagli" })).toBeNull())
+
+    await userEvent.click(canvas.getByRole("button", { name: "Apri popover" }))
+    const popover = await screen.findByText("Contenuto collegato al trigger.")
+    await waitFor(() => expect(popover).toBeVisible())
+    await expect(themed(popover)).toBe("rgb(0, 0, 2)")
+
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByText("Contenuto collegato al trigger.")).toBeNull())
+
+    await userEvent.click(canvas.getByRole("button", { name: "Apri menu" }))
+    const menuItem = await screen.findByRole("menuitem", { name: /Preferito/ })
+    await waitFor(() => expect(menuItem).toBeVisible())
+    await expect(themed(menuItem)).toBe("rgb(0, 0, 2)")
+  },
+}
+
+/**
+ * A provider that changes only the language is not a theme boundary: the
+ * application themes at the root and translates lower down, so the nested
+ * provider must keep the outer scope on the portal root instead of replacing
+ * it with an empty one.
+ */
+export const NestedLocaleProviderKeepsTheTheme: Story = {
+  name: "NestedLocaleProviderKeepsTheTheme",
+  render: () => (
+    <UIProvider className="demo-outer" style={OUTER_THEME}>
+      <UIProvider locale="en-US">
+        <Dialog trigger={<Button>Apri</Button>} title="Details">
+          <Pagination currentPage={1} totalPages={3} onPageChange={fn()} />
+        </Dialog>
+      </UIProvider>
+    </UIProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole("button", { name: "Apri" }))
+    const dialog = await screen.findByRole("dialog", { name: "Details" })
+    await waitFor(() => expect(dialog).toBeVisible())
+
+    const scope = document.querySelector<HTMLElement>("[data-pagopa-ui-portal-root]")
+    await expect(scope).not.toBeNull()
+    await expect(scope).toHaveClass("pagopa-ui-root", "demo-outer")
+    await expect(scope?.style.getPropertyValue("--pui-primary")).toBe("rgb(0, 0, 1)")
     await expect(window.getComputedStyle(dialog).getPropertyValue("--pui-primary").trim()).toBe(
-      "rgb(0, 0, 2)",
+      "rgb(0, 0, 1)",
     )
   },
 }

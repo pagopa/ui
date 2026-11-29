@@ -306,8 +306,7 @@ export const MultiselectCounter: Story = {
     ]
     // Component-only props leave the host spread: only DOM attributes reach the
     // root, so neither the callback nor the display mode lands on it.
-    const inputGroup = canvasElement.querySelector('[data-slot="autocomplete"]')
-    const root = inputGroup?.parentElement
+    const root = canvasElement.querySelector('[data-slot="autocomplete"]')
     if (!(root instanceof HTMLElement)) throw new Error("Expected the field root")
     await expect(root).not.toHaveAttribute("multipledisplay")
     await expect(root).not.toHaveAttribute("onvaluechange")

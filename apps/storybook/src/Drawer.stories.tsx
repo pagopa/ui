@@ -8,6 +8,7 @@ import { Default as FlagIcon } from "@/components/icons/generated/flag"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import drawerGuide from "./guides/drawer.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Overlays/Drawer",
@@ -37,6 +38,9 @@ const meta = {
     closeLabel: { control: "text" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     docs: {
       description: {
         component: `Side panel with a focus trap, Escape to close and focus restore to the trigger.\n\n${drawerGuide}`,

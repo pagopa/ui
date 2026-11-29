@@ -9,6 +9,7 @@ import { Button } from "@/components/primitives/button"
 import { Input } from "@/components/primitives/input"
 
 import dialogGuide from "./guides/dialog.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 // The source sample of set `1042:18133` (`Device=Desktop|Mobile, Type=Default`):
 // the title, the copy, the option row and the two actions. The copy is
@@ -44,6 +45,9 @@ const meta = {
     closeLabel: { control: "text" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("1042:18133") },
     docs: {
       description: {

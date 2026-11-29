@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest"
 
 import type { FigmaIconName } from "pagopa-ui-artwork"
 
+import mailErrorSource from "./generated/mail-error.tsx?raw"
+
 import * as add from "./generated/add"
 import * as mailError from "./generated/mail-error"
 import { Icon } from "./icon"
@@ -136,6 +138,14 @@ describe("Generated artwork", () => {
     const references = [...html.matchAll(/clip-path="url\(#([^)]+)\)"/g)].map(([, id]) => id)
     // Each instance points at its own definition, in order.
     expect(references).toEqual(ids)
+    for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9_-]+$/)
+  })
+
+  it("sanitises the id React hands a client render", () => {
+    // A server render already yields `_R_0_`; a browser render yields «r0», and
+    // `url(#…)` cannot resolve an id carrying the guillemets. The generated
+    // binding, not the renderer, has to strip them.
+    expect(mailErrorSource).toContain('const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "")')
   })
 
   it("ships no mask, and no identity wrapper around the paint", () => {

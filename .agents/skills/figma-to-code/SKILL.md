@@ -27,7 +27,10 @@ Figma is read-only: read it over REST or MCP where
    composite input-plus-icon spacing, a layout switch, a reflow condition —
    before a request is opened.
 5. **Close.** `pnpm ui-cli record <nodeId> --status …` writes the decision and its
-   documents in one atomic run; then
+   documents in one atomic run; a component set also carries `--props`, the
+   Figma-variant → React-prop mapping the consumer map ships as `propsMap`
+   ([commands](references/commands.md#--props--the-variant-mapping-a-consumer-reads));
+   then
    [definition-of-done.md](references/definition-of-done.md): every decision,
    every read's scope, every gate's exit code.
 

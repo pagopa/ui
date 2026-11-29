@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react"
 import "../src/preview.css"
 import { UIProvider } from "@/lib/ui-provider"
 import { a11yContractAfterEach } from "../src/support/a11y-contract"
+import { REFERENCE_VIEWPORTS } from "./viewports"
 
 // The design system content is Italian: keep the document language correct for
 // assistive technologies and axe (WCAG 3.1.1) inside the preview iframe.
@@ -56,9 +57,11 @@ const preview: Preview = {
     },
     layout: "centered",
     chromatic: {
-      // The two breakpoints the responsive contract states, plus the desktop
-      // reference (ADR-0004). Chromatic's default set would add none of them.
-      viewports: [320, 600, 1200],
+      // One viewport per story by default: a component that never switches its
+      // layout renders the same pixels at every width (pagopa/ui#210). The
+      // components that do switch spread `RESPONSIVE_VIEWPORTS` into their own
+      // meta parameters, which keeps 320/600 px where they mean something.
+      viewports: REFERENCE_VIEWPORTS,
     },
     controls: {
       // Controls panel: every control open with its description and default

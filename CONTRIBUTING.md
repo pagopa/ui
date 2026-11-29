@@ -304,7 +304,7 @@ Both Figma skills carry graded sessions in the `evals.json` format
 [`.agents/skills/figma-to-code/evals`](./.agents/skills/figma-to-code/evals/evals.json),
 `figma-to-ui` in
 [`packages/pagopa-ui/skills/figma-to-ui/evals`](./packages/pagopa-ui/skills/figma-to-ui/evals/evals.json).
-Seven evals for `figma-to-code` — an end-to-end pass over a single node, a
+Eight evals for `figma-to-code` — an end-to-end pass over a single node, a
 guardrail that must stop and report instead of inventing a design, a delta
 triage over two or three nodes that must read the batched context once instead
 of a brief per node, a drift census reconciliation guardrail over an offline
@@ -312,7 +312,10 @@ export, a scoped rules-refresh guardrail that keeps untouched pages intact on a
 partial snapshot, a batched page-surface sync guardrail covering composition
 candidates and unverified missing compositions, and a property map round trip
 that records a declared mapping through `record --props`, reads it back the way
-a consumer does, and reports the preflight refusal of an undeclared property.
+a consumer does, and reports the preflight refusal of an undeclared property,
+and an alignment preflight guardrail that reports the capture refusal of
+`ui-cli align` with the read that produces the input it asks for instead of
+fabricating a comparison.
 `figma-to-ui` has three: the end-to-end pass over a frame, the guardrail, and
 the declared property map a consumer sets for a component set. They grade
 the session — what the agent read, resolved and decided — not the diff, so a

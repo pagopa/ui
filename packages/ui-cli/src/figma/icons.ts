@@ -620,7 +620,11 @@ const GENERATED_MARKER =
 
 // The identifier `svgToJsx` compiles surviving artwork ids against. It is bound
 // per render, not per module, so two instances of one glyph never collide.
+// React 19 hands `useId()` «r0»-shaped values: the guillemets are legal in the
+// attribute React writes and not in a DOM id an artwork reference can point at,
+// so the binding strips them before the artwork concatenates anything onto it.
 const ID_NAMESPACE = "uid"
+const ID_SCOPE = `const ${ID_NAMESPACE} = useId().replace(/[^a-zA-Z0-9_-]/g, "")`
 
 function camelName(value: string): string {
   const [first, ...rest] = value.split("-")
@@ -711,7 +715,7 @@ function iconComponentModule(
     if (element.declaresIds) declaresIds = true
     // The namespace is derived per render, so two instances of one glyph, or two
     // glyphs on one page, never resolve each other's definitions.
-    const scope = element.declaresIds ? `  const ${ID_NAMESPACE} = useId()\n` : ""
+    const scope = element.declaresIds ? `  ${ID_SCOPE}\n` : ""
     const description = alias ? `the \`${alias}\` variant` : "the default variant"
     // Two exports per variant: the drawing the registry hands to `Icon`, and the
     // component a consumer imports from the subpath. The second is the first

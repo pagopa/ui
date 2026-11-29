@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, userEvent, within } from "storybook/test"
+import { expect, fn, userEvent, within } from "storybook/test"
 
 import { Avatar } from "@/components/content/avatar"
 import { ListItem } from "@/components/content/list-item"
@@ -115,6 +115,26 @@ export const Actionable: Story = {
     variant: "actionable",
     trailingIcon: <ContentCopyIcon />,
     chip: <Chip size="compact">Default</Chip>,
+  },
+}
+
+const callerClick = fn()
+const callerPress = fn()
+
+export const CallerHandlerComposes: Story = {
+  parameters: { a11yContract: { reflow: false } },
+  args: {
+    variant: "actionable",
+    trailingIcon: <ContentCopyIcon />,
+    onClick: callerClick,
+    onPress: callerPress,
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getByRole("button")
+    await userEvent.click(row)
+    // The caller's handler runs with the row's own contract, not in place of it.
+    await expect(callerClick).toHaveBeenCalledTimes(1)
+    await expect(callerPress).toHaveBeenCalledTimes(1)
   },
 }
 

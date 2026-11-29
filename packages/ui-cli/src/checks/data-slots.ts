@@ -13,7 +13,8 @@ import fs from "node:fs"
 import { z } from "zod"
 
 import type { Workspace } from "../adapters/workspace.ts"
-import { asNode, isFunctionNode, nodes, walkOwn, type Ast } from "../lib/ast.ts"
+import { asNode, isFunctionNode, keyName, nodes, walkOwn, type Ast } from "../lib/ast.ts"
+import { applyExceptions } from "./exceptions.ts"
 import { readJson } from "../lib/json.ts"
 import { createSourceModules } from "../lib/source-modules.ts"
 import { parseSchema } from "../lib/validate.ts"
@@ -68,15 +69,36 @@ function literalStrings(value: Ast): string[] | null {
   return visit(value) ? [...names] : null
 }
 
-const keyName = (key: unknown): string | null => {
-  const candidate = asNode(key)
-  if (!candidate) return null
-  if (typeof candidate.name === "string") return candidate.name
-  if (typeof candidate.value === "string") return candidate.value
-  return null
+const SLOT_ATTRIBUTE = "data-slot"
+
+// A stamp on one of Base UI's menu roots never reaches the DOM, so the primitive
+// has to stamp the element it renders instead.
+function isHeadlessRoot(tag: string): boolean {
+  const [owner, member] = tag.split(".")
+  return member !== undefined && /menu/i.test(owner) && /^Root$|^SubmenuRoot$/.test(member)
 }
 
-const SLOT_ATTRIBUTE = "data-slot"
+// Whether the opening name is a component rather than a host element. A member
+// expression is always a component — `Menu.Root`, `React.Fragment` and
+// `alertDirectionContext.Provider` all name one — and an identifier is one when
+// it is capitalised, which is how JSX tells the two apart.
+function isWrapperElement(node: Ast | null): boolean {
+  if (node?.type === "JSXMemberExpression") return true
+  if (node?.type !== "JSXIdentifier") return false
+  const tag = typeof node.name === "string" ? node.name : null
+  return tag !== null && /^[A-Z]/.test(tag)
+}
+
+// The tag an opening element renders, as JSX spells it: `Button`, `Menu.Root`,
+// `div`.
+function tagName(node: Ast): string | null {
+  if (node.type === "JSXIdentifier") return typeof node.name === "string" ? node.name : null
+  if (node.type !== "JSXMemberExpression") return null
+  const object = asNode(node.object)
+  const property = asNode(node.property)
+  const owner = object ? tagName(object) : null
+  return owner && property && typeof property.name === "string" ? `${owner}.${property.name}` : null
+}
 
 interface Slots {
   readonly names: string[]
@@ -393,7 +415,9 @@ function createComponentReader(workspace: Workspace) {
 function element(rendering: Ast, reader: { resolve: (name: string) => Ast | null }): Rendering {
   const slots = noSlots()
   const opening = rendering.type === "JSXElement" ? asNode(rendering.openingElement) : null
-  for (const attribute of opening ? nodes(opening.attributes) : []) {
+  const tag = opening ? tagName(asNode(opening.name) ?? opening) : null
+  const headless = tag !== null && isHeadlessRoot(tag)
+  for (const attribute of opening && !headless ? nodes(opening.attributes) : []) {
     if (attribute.type === "JSXSpreadAttribute") {
       const argument = asNode(attribute.argument)
       if (argument) absorb(slots, propsStamp(argument, reader, 0))
@@ -405,8 +429,12 @@ function element(rendering: Ast, reader: { resolve: (name: string) => Ast | null
   // host element of its own - a Base UI root, a portal, a context provider -
   // pushes the anatomy down a level, and then the first stamped element inside
   // it is the root. A part is still never the root: it spells a different name
-  // and the name is judged.
-  if (slots.names.length === 0 && !slots.computed) {
+  // and the name is judged. An intrinsic tag renders the DOM element itself, so
+  // its own attributes are the root's and a missing stamp is a failure rather
+  // than an anatomy to follow.
+  const wrapper = opening !== null && isWrapperElement(asNode(opening.name) ?? opening)
+  const mayPushDown = opening === null || wrapper
+  if (!headless && mayPushDown && slots.names.length === 0 && !slots.computed) {
     if (opening) for (const child of nodes(rendering.children)) collectSlots(child, reader, slots)
     // `useRender({ props: … })` and friends: the stamp lives in the props object
     // the call receives, so the call node carries the whole rendering.
@@ -500,36 +528,14 @@ export function checkDataSlots(workspace: Workspace): CheckReport {
     findings.push(...judge(component, reader.renderings(component)))
   }
 
-  const errors: string[] = []
-  const registered = new Map<string, string>()
-  for (const exception of readExceptions(workspace).exceptions) {
-    const key = `${exception.component}|${exception.rule}`
-    if (registered.has(key)) errors.push(`${EXCEPTIONS}: duplicate exception ${key}`)
-    registered.set(key, exception.reason)
-  }
-
-  const problems: string[] = []
-  const warnings: string[] = []
-  const waived = new Set<string>()
-  for (const finding of findings) {
-    const key = `${finding.component}|${finding.rule}`
-    const reason = registered.get(key)
-    if (reason === undefined) {
-      problems.push(finding.problem)
-      continue
-    }
-    if (waived.has(key)) continue
-    waived.add(key)
-    warnings.push(`${finding.component}: ${finding.rule}: ${reason}`)
-  }
-  for (const key of registered.keys()) {
-    if (!waived.has(key)) errors.push(`${EXCEPTIONS}: stale exception ${key}, the contract holds`)
-  }
+  const waived = applyExceptions(findings, readExceptions(workspace).exceptions, {
+    file: EXCEPTIONS,
+  })
 
   return report(
     "data slots",
-    `${components} public component(s), ${waived.size} exempt`,
-    [...problems, ...errors],
-    { warnings },
+    `${components} public component(s), ${waived.waived.size} exempt`,
+    waived.problems,
+    { warnings: waived.warnings },
   )
 }

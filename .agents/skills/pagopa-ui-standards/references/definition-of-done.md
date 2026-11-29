@@ -47,10 +47,10 @@ runtime cycle or computed path fails, a type-only cycle passes.
 
 ## Consumer DX
 
-`pnpm nx run pagopa-ui:consumer-dx:check` judges every public component that
-owns state. Its rules are the ones a DOM element gives a page for free, and a
-defect fails the check by name: parity, `className`, `ref`, attributes, props
-type. An exemption is a reasoned entry in
+`pnpm nx run pagopa-ui:consumer-dx:check` judges every public component. Its
+rules are the ones a DOM element gives a page for free, and a defect fails the
+check by name: parity, `className`, `ref`, attributes, props type. An exemption
+is a reasoned entry in
 `packages/pagopa-ui/src/consumer-dx-exceptions.json`; once the component is
 fixed the entry no longer matches and the check reports it as stale, so the
 list only shrinks.

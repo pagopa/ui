@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import alertGuide from "./guides/alerts.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 type AlertVariant = NonNullable<React.ComponentProps<typeof Alert>["variant"]>
 type AlertDirection = NonNullable<React.ComponentProps<typeof Alert>["direction"]>
@@ -131,6 +132,9 @@ const meta = {
     },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("212:1899") },
     docs: {
       description: {

@@ -31,6 +31,21 @@ test("a clip path that hides part of the node survives untouched", () => {
   assert.equal(stripRedundantArtwork(source), source)
 })
 
+test("a relative path is measured from the point before it", () => {
+  const bleed = `<svg ${FRAME}><defs><clipPath id="clip_1"><path d="m0 0h24v24h-24z" /></clipPath></defs><g clip-path="url(#clip_1)"><path d="M2 2h20v20H2z" /></g></svg>`
+  assert.doesNotMatch(stripRedundantArtwork(bleed), /clip/)
+  const lineto = `<svg ${FRAME}><defs><clipPath id="clip_1"><path d="m0 0l24 0l0 24l-24 0z" /></clipPath></defs><g clip-path="url(#clip_1)"><path d="M2 2h20v20H2z" /></g></svg>`
+  assert.doesNotMatch(stripRedundantArtwork(lineto), /clip/)
+  const partial = `<svg ${FRAME}><defs><clipPath id="clip_1"><path d="m0 0l9 0l0 9l-9 0z" /></clipPath></defs><g clip-path="url(#clip_1)"><path d="M2 2h20v20H2z" /></g></svg>`
+  assert.equal(stripRedundantArtwork(partial), partial)
+})
+
+test("a frame that does not start at the origin is left alone", () => {
+  const shifted =
+    '<svg viewBox="4 4 24 24"><defs><mask id="mask_0" x="4" y="4" width="24" height="24"><path d="M4 4L28 4L28 28L4 28Z" fill="#ffffff" /></mask></defs><g mask="url(#mask_0)"><path d="M6 6h20v20H6z" /></g></svg>'
+  assert.equal(stripRedundantArtwork(shifted), shifted)
+})
+
 test("a document the pass cannot prove is returned as it arrived", () => {
   const stray = `<svg ${FRAME}><path d="M2 2h20v20H2z" />trailing</svg>`
   assert.equal(stripRedundantArtwork(stray), stray)

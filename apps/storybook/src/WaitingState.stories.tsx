@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import { WaitingState } from "@/components/feedback/waiting-state"
 import { Button } from "@/components/primitives/button"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 // Source frame (`749:5867`, variants `749:5865`/`749:5866`): the contained
 // "Esci" action plus a 154×22 semibold text link. The ≥44px pointer target
@@ -32,6 +33,9 @@ const meta = {
     actions: { control: false },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("749:5867") },
     docs: {
       description: {

@@ -76,7 +76,13 @@ function SideNav({
           <span className="pui:min-w-0 pui:flex-1 pui:truncate">{title}</span>
           <ChevronDownIcon className="pui:shrink-0 pui:transition-transform pui:group-open:rotate-180 pui:motion-reduce:transition-none" />
         </summary>
-        <NavLinks items={items} profile={profile} />
+        <NavLinks
+          items={items}
+          profile={profile}
+          condensed={condensed}
+          expandLabel={expandLabel}
+          collapseLabel={collapseLabel}
+        />
       </details>
       <div className="pui:relative pui:hidden pui:tablet:block pui:tablet:py-4">
         <div

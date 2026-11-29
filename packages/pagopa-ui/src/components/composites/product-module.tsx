@@ -101,8 +101,15 @@ function ProductModule({
   const visibleChips =
     chips ??
     (statusText ? (
-      <Chip size="compact" variant="default" appearance="solid" className="pui:shrink-0">
-        <span data-slot="product-module-status-label">{statusText}</span>
+      <Chip
+        size="compact"
+        variant="default"
+        appearance="solid"
+        className="pui:max-w-full pui:min-w-0"
+      >
+        <span data-slot="product-module-status-label" className="pui:min-w-0 pui:break-words">
+          {statusText}
+        </span>
       </Chip>
     ) : null)
   const labelledBy = visibleChips ? `${titleId} ${statusId}` : titleId
@@ -126,13 +133,13 @@ function ProductModule({
       ) : null}
       <div
         data-slot="product-module-copy"
-        className="pui:grid pui:min-w-0 pui:flex-1 pui:gap-1 pui:@min-compact/product-module:gap-0.5"
+        className="pui:flex pui:min-w-0 pui:flex-1 pui:flex-col pui:gap-1 pui:@min-compact/product-module:gap-0.5"
       >
         <div className="pui:flex pui:flex-col pui:items-start pui:gap-1 pui:@min-compact/product-module:flex-row pui:@min-compact/product-module:items-center pui:@min-compact/product-module:gap-2">
           <span
             id={titleId}
             data-slot="product-module-title"
-            className="pui:min-w-0 pui:break-words pui:text-body-sb pui:text-foreground"
+            className="pui:min-w-0 pui:max-w-full pui:break-words pui:text-body-sb pui:text-foreground"
           >
             {title ?? name}
           </span>
@@ -140,7 +147,7 @@ function ProductModule({
             <span
               id={statusId}
               data-slot="product-module-status"
-              className="pui:inline-flex pui:shrink-0"
+              className="pui:inline-flex pui:max-w-full pui:min-w-0"
             >
               {visibleChips}
             </span>
@@ -161,15 +168,15 @@ function ProductModule({
 
   if (variant !== "radio") {
     return (
-      <div className="pui:@container/product-module pui:w-full pui:min-w-0">
+      <div
+        data-slot="product-module"
+        className={cn("pui:@container/product-module pui:w-full pui:min-w-0", className)}
+        {...props}
+      >
         <div
-          data-slot="product-module"
+          data-slot="product-module-card"
           data-variant={variant}
-          className={cn(
-            "pui:flex pui:w-full pui:min-w-0 pui:flex-col pui:items-start pui:gap-4 pui:rounded-lg pui:border pui:border-border pui:bg-card pui:p-4 pui:@min-compact/product-module:flex-row pui:@min-compact/product-module:items-center",
-            className,
-          )}
-          {...props}
+          className="pui:flex pui:w-full pui:min-w-0 pui:flex-col pui:items-start pui:gap-4 pui:rounded-lg pui:border pui:border-border pui:bg-card pui:p-4 pui:@min-compact/product-module:flex-row pui:@min-compact/product-module:items-center"
         >
           {content}
           {variant === "action" ? (
@@ -200,7 +207,7 @@ function ProductModule({
 
   const row = (
     <label
-      data-slot="product-module"
+      data-slot="product-module-row"
       data-variant="radio"
       className={cn(
         "pui:flex pui:w-full pui:min-w-0 pui:items-center pui:gap-4 pui:rounded-lg pui:border pui:border-border pui:bg-card pui:p-4",

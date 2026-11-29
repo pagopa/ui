@@ -7,7 +7,9 @@ import { Default as CheckIcon } from "@/components/icons/generated/check"
 import { Default as ChevronIcon } from "@/components/icons/generated/chevron"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
-  return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  // Menu.Root is a headless provider: it renders no element, so a `data-slot`
+  // here would never reach the DOM. The parts that paint carry their own stamp.
+  return <MenuPrimitive.Root {...props} />
 }
 
 function DropdownMenuPortal({ container, ...props }: MenuPrimitive.Portal.Props) {

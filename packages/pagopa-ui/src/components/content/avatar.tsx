@@ -69,6 +69,17 @@ function Avatar({
   selectedLabel: selectedLabelProp,
   secondary,
   className,
+  // The identity props belong to the painted face, not to the host span: taking
+  // them here is what leaves `...props` holding only the attributes the caller
+  // expects to reach the root.
+  alt,
+  src,
+  initials,
+  imageFit,
+  icon,
+  tone,
+  selected,
+  loading,
   ref,
   ...props
 }: AvatarProps) {
@@ -81,9 +92,17 @@ function Avatar({
       data-slot={secondary ? "avatar-pair" : "avatar-identity"}
       ref={ref}
       className={cn("pui:relative pui:inline-flex pui:shrink-0", avatarSizes[size], className)}
+      {...props}
     >
       <AvatarFace
-        {...props}
+        alt={alt}
+        src={src}
+        initials={initials}
+        imageFit={imageFit}
+        icon={icon}
+        tone={tone}
+        selected={selected}
+        loading={loading}
         selectedLabel={selectedLabel}
         size={size}
         compact={Boolean(secondary)}

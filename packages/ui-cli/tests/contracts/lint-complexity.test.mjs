@@ -21,12 +21,13 @@ function readConfig(file) {
 
 const config = readConfig(path.join(root, ".oxlintrc.json"))
 const size = config.overrides.find((override) => override.files.includes("src/**/*.ts"))
-// A rule set to "off" grandfathers the functions its files already had.
-const grandfathers = config.overrides
-  .flatMap((override) =>
-    Object.values(override.rules).every((rule) => rule === "off") ? override.files : [],
-  )
-  .map((file) => path.join(root, file))
+// A rule set to "off" grandfathers the functions its files already had. Each
+// rule keeps its own list: a file excused from both would pass on either one.
+function grandfathers(rule) {
+  return config.overrides
+    .filter((override) => override.rules[rule] === "off")
+    .flatMap((override) => override.files.map((file) => path.join(root, file)))
+}
 
 function lint(files, { denyWarnings, directory, rules }) {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), "oxlint-contract-"))
@@ -51,6 +52,29 @@ function lint(files, { denyWarnings, directory, rules }) {
   fs.rmSync(base, { recursive: true, force: true })
   assert.ifError(result.error)
   return result
+}
+
+// Warnings stay warnings here: the test reads which rule fired, not the status.
+function lintJson(files, { directory, rules }) {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "oxlint-contract-"))
+  const file = path.join(base, "oxlintrc.json")
+  fs.writeFileSync(
+    file,
+    JSON.stringify({
+      plugins: config.plugins,
+      ignorePatterns: [],
+      rules: { ...config.rules, ...rules },
+      overrides: [{ files: [`${directory}/**/*.ts`], rules }],
+    }),
+  )
+  const result = spawnSync(oxlint, ["--format=json", "-c", file, ...files], {
+    cwd: base,
+    encoding: "utf8",
+  })
+  fs.rmSync(base, { recursive: true, force: true })
+  assert.ifError(result.error)
+  assert.equal(result.status, 0, result.stdout || result.stderr)
+  return JSON.parse(result.stdout).diagnostics
 }
 
 function probe(source) {
@@ -123,22 +147,25 @@ test("lint-complexity: a function past the line ceiling fails the lint gate", ()
 test("lint-complexity: every grandfathered file still breaks the rule it is excused from", () => {
   // The list only shrinks: an entry that no longer violates stops holding
   // functions out of the gate, so it has to go with the function that shrank.
-  assert.ok(grandfathers.length > 0, "the grandfather list must not be empty")
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "oxlint-fresh-"))
-  try {
-    const result = lint(grandfathers, {
-      denyWarnings: true,
-      directory: root,
-      rules: size.rules,
-    })
-    assert.equal(result.status, 1, "a grandfathered file reported nothing at all")
-    for (const file of grandfathers) {
+  // Every rule runs on its own, so a file excused from both cannot hide behind
+  // the one it still breaks.
+  let excused = 0
+  for (const rule of ["complexity", "max-lines-per-function"]) {
+    const files = grandfathers(rule)
+    excused += files.length
+    if (files.length === 0) continue
+    const diagnostics = lintJson(files, { directory: root, rules: { [rule]: size.rules[rule] } })
+    const broken = new Set(
+      diagnostics
+        .filter((entry) => entry.code === `eslint(${rule})`)
+        .map((entry) => entry.filename),
+    )
+    for (const file of files) {
       assert.ok(
-        result.stdout.includes(file),
-        `${path.relative(root, file)} no longer violates its rule — drop the entry`,
+        broken.has(file),
+        `${path.relative(root, file)} no longer violates ${rule} — drop the entry`,
       )
     }
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true })
   }
+  assert.ok(excused > 0, "the grandfather list must not be empty")
 })

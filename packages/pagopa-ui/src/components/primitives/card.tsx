@@ -53,7 +53,7 @@ function CardHeader({ className, ...props }: CardHeaderProps) {
     <div
       data-slot="card-header"
       className={cn(
-        "group/card-header pui:@container/card-header pui:grid pui:auto-rows-min pui:items-start pui:gap-1 pui:rounded-t-xl pui:px-(--card-spacing) pui:has-data-[slot=card-action]:grid-cols-[1fr_auto] pui:has-data-[slot=card-description]:grid-rows-[auto_auto] pui:[.border-b]:pb-(--card-spacing) pui:group-data-[variant^=product]/card:min-w-0 pui:group-data-[variant=product]/card:gap-3 pui:group-data-[variant=product-image]/card:gap-2",
+        "group/card-header pui:@container/card-header pui:grid pui:auto-rows-min pui:items-start pui:gap-1 pui:rounded-t-xl pui:px-(--card-spacing) pui:has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto] pui:has-data-[slot=card-description]:grid-rows-[auto_auto] pui:[.border-b]:pb-(--card-spacing) pui:group-data-[variant^=product]/card:min-w-0 pui:group-data-[variant=product]/card:gap-3 pui:group-data-[variant=product-image]/card:gap-2",
         className,
       )}
       {...props}
@@ -72,7 +72,7 @@ function CardTitle({ className, render, ...props }: CardTitleProps) {
           // mobile, 24/32 desktop, Bold). The line height stays explicit: the
           // variant selector cannot beat the base `leading-snug` in the
           // cascade, and `leading-7`/`leading-8` carry the same source values.
-          "pui:font-heading pui:text-label-sb pui:group-data-[size=sm]/card:text-caption-sb pui:group-data-[variant^=product]/card:min-w-0 pui:group-data-[variant^=product]/card:max-w-full pui:group-data-[variant^=product]/card:text-title-xs-mobile pui:group-data-[variant^=product]/card:leading-7 pui:group-data-[variant^=product]/card:wrap-anywhere pui:tablet:group-data-[variant^=product]/card:text-title-xs pui:tablet:group-data-[variant^=product]/card:leading-8",
+          "pui:min-w-0 pui:max-w-full pui:font-heading pui:text-label-sb pui:wrap-anywhere pui:group-data-[size=sm]/card:text-caption-sb pui:group-data-[variant^=product]/card:min-w-0 pui:group-data-[variant^=product]/card:max-w-full pui:group-data-[variant^=product]/card:text-title-xs-mobile pui:group-data-[variant^=product]/card:leading-7 pui:group-data-[variant^=product]/card:wrap-anywhere pui:tablet:group-data-[variant^=product]/card:text-title-xs pui:tablet:group-data-[variant^=product]/card:leading-8",
           className,
         ),
       },

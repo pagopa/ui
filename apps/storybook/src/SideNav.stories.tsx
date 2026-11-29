@@ -13,6 +13,7 @@ import { SideNav } from "@/components/navigation/side-nav"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import sideNavGuide from "./guides/side-nav.md?raw"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const meta = {
   title: "Components/Navigation/SideNav",
@@ -32,6 +33,9 @@ const meta = {
     condensed: { control: "boolean" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     design: { type: "figma", url: figmaEmbedUrl("1120:7458") },
     docs: {
       description: {
@@ -105,6 +109,37 @@ export const NestedAndProfile: Story = {
     await expect(toggle).toHaveAccessibleName("Comprimi Pagamenti")
     await expect(canvas.getByRole("link", { name: "F24" })).toBeVisible()
     await expect(canvas.getByRole("link", { name: "Cambia profilo" })).toBeVisible()
+  },
+}
+
+export const CustomToggleLabels: Story = {
+  // Both trees render the parent toggle — the narrow disclosure and the wide
+  // panel — so a caller's label reaches two buttons, not one.
+  args: {
+    items: [
+      { label: "Panoramica", href: "#", current: true },
+      {
+        label: "Pagamenti",
+        href: "#pagamenti",
+        children: [{ label: "F24", href: "#f24" }],
+      },
+    ],
+    expandLabel: (label: string) => `Apri ${label}`,
+    collapseLabel: (label: string) => `Chiudi ${label}`,
+  },
+  argTypes: {
+    expandLabel: { control: false },
+    collapseLabel: { control: false },
+  },
+  play: async ({ canvasElement }) => {
+    // Both trees are in the DOM and only one is laid out at a time, so the role
+    // query — which skips hidden elements — would see a single button. The
+    // labels are read off the buttons themselves instead.
+    const labels = [...canvasElement.querySelectorAll("button")].map((button) =>
+      button.getAttribute("aria-label"),
+    )
+    await expect(labels.filter((label) => label === "Apri Pagamenti")).toHaveLength(2)
+    await expect(labels).not.toContain("Espandi Pagamenti")
   },
 }
 

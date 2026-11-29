@@ -257,6 +257,35 @@ test("spacing steps backed by a foundation token are allowed", () => {
   )
 })
 
+test("sizing utilities backed by a foundation token are allowed", () => {
+  fixture(
+    ({ run }) => {
+      const result = run()
+      assert.deepEqual(result.problems, [])
+    },
+    {
+      files: {
+        "src/components/sized.tsx":
+          'export const sized = <div className="w-1 size-3 h-4 min-h-2" />\n',
+      },
+    },
+  )
+  fixture(
+    ({ run }) => {
+      const result = run()
+      assert.match(result.problems.join("\n"), /off-scale-sizing: 3 occurrences/)
+      for (const token of ["w-89", "max-w-7xl", "h-8.5"]) {
+        assert.match(result.problems.join("\n"), new RegExp(token.replace(".", "\\.")))
+      }
+    },
+    {
+      files: {
+        "src/components/off.tsx": 'export const off = <div className="w-89 max-w-7xl h-8.5" />\n',
+      },
+    },
+  )
+})
+
 test("template literal class strings count", () => {
   fixture(
     ({ run }) => {
@@ -659,6 +688,7 @@ test("a rule that owns a slice of the scale names its replacement", () => {
         "hex-color": 0,
         "palette-color": 0,
         "off-scale-spacing": 0,
+        "off-scale-sizing": 0,
         "shadow-scale": 0,
         "center-overflow": 0,
         "default-breakpoint": 0,
@@ -685,7 +715,7 @@ test("the token-first forms of the new rules pass", () => {
     {
       files: {
         "src/components/good.tsx":
-          'export const good = <div className="max-w-4xl z-50 shadow-32 text-body leading-snug bg-primary p-4" />\n',
+          'export const good = <div className="size-3 z-50 shadow-32 text-body leading-snug bg-primary p-4" />\n',
       },
     },
   )

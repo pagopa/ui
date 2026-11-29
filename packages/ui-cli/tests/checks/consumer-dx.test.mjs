@@ -89,7 +89,7 @@ const hasProblem = (result, pattern) => assert.match(result.problems.join("\n"),
 test("a public stateful component with the whole contract passes", () => {
   const result = check(tree(dialog()))
   assert.deepEqual(result.problems, [])
-  assert.equal(result.summary, "1 stateful component(s), 0 exempt")
+  assert.equal(result.summary, "1 public component(s), 0 exempt")
 })
 
 test("a controlled prop without its uncontrolled pair fails", () => {
@@ -164,7 +164,7 @@ export { Dialog, type DialogProps }
 `
   const result = check(tree(source))
   hasProblem(result, /dialog\.tsx: Dialog: open pairs with onOpenChange but no defaultOpen/)
-  assert.equal(result.summary, "1 stateful component(s), 0 exempt")
+  assert.equal(result.summary, "1 public component(s), 0 exempt")
 })
 
 test("an array or object spread does not stand in for a JSX prop spread", () => {
@@ -254,7 +254,7 @@ test("a component outside the public surface is not checked", () => {
     "src/components/dialog.tsx": dialog({ parity: false, forwardedRef: false }),
   })
   assert.deepEqual(result.problems, [])
-  assert.equal(result.summary, "0 stateful component(s), 0 exempt")
+  assert.equal(result.summary, "1 public component(s), 0 exempt")
 })
 
 test("a component typed inline is judged on the state it destructures alone", () => {
@@ -279,7 +279,7 @@ test("a registered exception warns and a stale one fails", () => {
   )
   assert.deepEqual(registered.problems, [])
   assert.deepEqual(registered.warnings, ["Dialog: parity: the next wave pairs it"])
-  assert.equal(registered.summary, "1 stateful component(s), 1 exempt")
+  assert.equal(registered.summary, "1 public component(s), 1 exempt")
 
   hasProblem(
     check(
@@ -307,13 +307,13 @@ test("the check is a gate the command layer fails", async () => {
   try {
     const ok = await runCli(["check", "consumer-dx"], { root: conforming.root })
     assert.equal(ok.status, 0)
-    assert.match(ok.stdout, /^consumer DX: OK — 1 stateful component\(s\), 0 exempt$/m)
+    assert.match(ok.stdout, /^consumer DX: OK — 1 public component\(s\), 0 exempt$/m)
 
     const failed = await runCli(["check", "consumer-dx"], { root: violating.root })
     assert.equal(failed.status, 1)
     assert.match(
       failed.stderr,
-      /^consumer DX: 1 problem\(s\) — 1 stateful component\(s\), 0 exempt$/m,
+      /^consumer DX: 1 problem\(s\) — 1 public component\(s\), 0 exempt$/m,
     )
     assert.match(failed.stderr, /Dialog: open pairs with onOpenChange but no defaultOpen/)
   } finally {
@@ -346,7 +346,7 @@ test("a stateless public component is judged on the same contract", () => {
     "src/components/badge.tsx": badge(),
   })
   assert.deepEqual(result.problems, [])
-  assert.equal(result.summary, "0 stateful component(s), 0 exempt")
+  assert.equal(result.summary, "1 public component(s), 0 exempt")
 })
 
 test("a stateless component that stops forwarding its ref fails", () => {

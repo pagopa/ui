@@ -47,9 +47,9 @@ function StatePanel({
 }: StateProps & { icon: React.ReactNode } & StatePanelLayoutProps) {
   return (
     <section
+      data-slot="state-panel"
       {...props}
       ref={ref}
-      data-slot="state-panel"
       className={cn(
         "pui:mx-auto pui:flex pui:max-w-xl pui:flex-col pui:items-center pui:gap-6 pui:bg-muted pui:px-6 pui:py-16 pui:text-center",
         className,

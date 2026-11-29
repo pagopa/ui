@@ -13,6 +13,7 @@ import {
 } from "@/components/icons/generated/media-logos"
 import { Footer, type FooterColumn, type FooterLink } from "@/components/navigation/footer"
 import { Button } from "@/components/primitives/button"
+import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const links: FooterLink[] = [
   { label: "Informativa Privacy", href: "#" },
@@ -94,6 +95,9 @@ const meta = {
     company: { control: "text" },
   },
   parameters: {
+    // This component switches its own layout, so both device widths and the
+    // desktop reference stay captured (see .storybook/viewports.ts).
+    chromatic: { viewports: RESPONSIVE_VIEWPORTS },
     layout: "fullscreen",
     design: { type: "figma", url: figmaEmbedUrl("1360:20138") },
     docs: {

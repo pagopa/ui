@@ -162,9 +162,12 @@ function PaymentModule({
 
   if (onSelect) {
     return (
-      <div className="pui:@container/payment-module pui:w-full pui:min-w-0">
+      <div
+        data-slot="payment-module"
+        className="pui:@container/payment-module pui:w-full pui:min-w-0"
+      >
         <RadioGroup
-          data-slot="payment-module"
+          data-slot="payment-module-card"
           value={selected ? "selected" : null}
           onValueChange={() => onSelect(true)}
           name={selectName}
@@ -181,9 +184,12 @@ function PaymentModule({
   }
 
   return (
-    <div className="pui:@container/payment-module pui:w-full pui:min-w-0">
+    <div
+      data-slot="payment-module"
+      className="pui:@container/payment-module pui:w-full pui:min-w-0"
+    >
       <div
-        data-slot="payment-module"
+        data-slot="payment-module-card"
         className={cn(
           "pui:flex pui:w-full pui:min-w-0 pui:flex-col pui:gap-6 pui:rounded-lg pui:border pui:border-border pui:bg-card pui:p-4",
           className,

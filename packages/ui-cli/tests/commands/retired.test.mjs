@@ -45,14 +45,20 @@ test("the retired nodes stay in the tree so the usage text can explain them", as
 })
 
 // `update inventory` used to accept `--triage`, which forwarded a flag the run
-// already decided: the queueing read has its own command.
-test("update inventory carries no --triage flag", async () => {
+// already decided: the queueing read has its own command. The flag stays
+// declared so the old spelling fails with the pointer: a dropped flag would be
+// ignored and read as a run that triaged nothing.
+test("update inventory --triage fails with the pointer instead of running", async () => {
   const fixture = fixtureTree(files, "retired-triage-")
   try {
-    const result = await runCli(["update", "inventory", "--help"], { root: fixture.root })
-    assert.equal(result.status, 0, result.stderr)
-    assert.doesNotMatch(result.stdout, /--triage/)
-    assert.match(result.stdout, /--prBody/)
+    const result = await runCli(["update", "inventory", "--triage"], { root: fixture.root })
+    assert.equal(result.status, 2, result.stderr)
+    assert.equal(result.stdout, "")
+    assert.match(result.stderr, /is retired: run pnpm ui-cli figma triage/)
+    const help = await runCli(["update", "inventory", "--help"], { root: fixture.root })
+    assert.equal(help.status, 0, help.stderr)
+    assert.match(help.stdout, /--triage/)
+    assert.match(help.stdout, /--prBody/)
   } finally {
     fixture.dispose()
   }
