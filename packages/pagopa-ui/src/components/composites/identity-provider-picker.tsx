@@ -109,10 +109,12 @@ function IdentityProviderPicker({
         ref={ref}
         data-slot="identity-provider-picker-view"
         aria-labelledby={titleId}
-        // The source draws the module 410 wide from the tablet device step up
-        // (731:20387); below 600 it takes the available width.
+        // The source draws the module 410 wide once it has room (731:20387) and
+        // otherwise takes the available width. The room is the module's own box,
+        // not the viewport: a wide page with a narrow column gets the narrow
+        // build.
         className={cn(
-          "pui:w-full pui:max-w-full pui:bg-background pui:text-foreground pui:tablet:w-(--pui-id-module-width)",
+          "pui:w-full pui:max-w-full pui:bg-background pui:text-foreground pui:@min-narrow/id-module:w-(--pui-id-module-width)",
           className,
         )}
         data-id-module="true"

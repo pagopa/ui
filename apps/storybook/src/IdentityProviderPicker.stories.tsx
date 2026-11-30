@@ -136,7 +136,7 @@ export const ContainerResponsive: Story = {
   },
   render: (args) => (
     <div className="pui:flex pui:flex-col pui:gap-6">
-      <div className="pui:w-(--pui-id-module-width)" data-column="narrow">
+      <div className="pui:w-(--container-compact)" data-column="narrow">
         <IdentityProviderPicker {...args} />
       </div>
       <div className="pui:w-(--container-narrow)" data-column="wide">
@@ -159,13 +159,29 @@ export const ContainerResponsive: Story = {
       }
     }
 
+    // The viewport is wide here and the narrow column is not: the build has to
+    // follow the box, so the module fills the 448 column and keeps the narrow
+    // header instead of taking the 410 desktop width off the viewport.
     const narrow = build("narrow")
     const wide = build("wide")
 
-    await expect(narrow.width).toBe(410)
+    await expect(narrow.width).toBe(448)
     await expect(wide.width).toBe(410)
     await expect(wide.header).toBeGreaterThan(narrow.header)
     await expect(wide.titleSize).not.toBe(narrow.titleSize)
+
+    // Narrowing the viewport below both columns must not change either build:
+    // the same two boxes land on the same two widths.
+    const page = await viewportController()
+    if (!page) return
+    const previous = { width: window.innerWidth, height: window.innerHeight }
+    try {
+      await applyViewport(400, 900)
+      await expect(build("narrow").width).toBe(448)
+      await expect(build("wide").width).toBe(410)
+    } finally {
+      await applyViewport(previous.width, previous.height)
+    }
   },
 }
 
@@ -214,8 +230,8 @@ async function applyViewport(width: number, height: number) {
   )
 }
 
-// The source keeps the module 410px wide from 600 to 1440; below the tablet
-// device step it takes the available width.
+// The module fills its box below the narrow container step and keeps the
+// source's 410px above it, whatever the viewport is.
 export const ResponsiveWidth: Story = {
   parameters: {
     layout: "fullscreen",
@@ -231,11 +247,11 @@ export const ResponsiveWidth: Story = {
     const measured = () => Math.round(module.getBoundingClientRect().width)
     const available = () => Math.round(canvasElement.getBoundingClientRect().width)
     try {
-      for (const width of [320, 599]) {
+      for (const width of [320, 500, 600]) {
         await applyViewport(width, 900)
         await expect(measured()).toBe(available())
       }
-      for (const width of [600, 900, 1200, 1440]) {
+      for (const width of [700, 900, 1200, 1440]) {
         await applyViewport(width, 900)
         await expect(measured()).toBe(410)
       }
