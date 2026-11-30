@@ -41,6 +41,13 @@ This file adds what holds only for agents.
    is [ADR-0009](./docs/decisions/0009-ratified-design-defaults.md)); apply them
    before opening a design request, and open one only for what they leave open.
 
+## Language & Tone
+
+This governs the conversation, not the written artifacts rule 5 lists. Always
+respond in natural, colloquial, and approachable Italian, as if explaining
+things to a smart friend over coffee. Avoid jargon, overly dense phrasing, or
+compressed concepts, and explain each point clearly using everyday language.
+
 ## Skills
 
 The standards and source-alignment skills own separate contracts; apply both
