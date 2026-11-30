@@ -1235,6 +1235,7 @@ function Consumer() {
       <ConsumerPreferences />
       <ConsumerCalendars />
       <PagoPAIcon name="info" decorative={false} label="Informazioni" />
+      <PagoPAPictogram name="Hourglass" background="light" />
       <PagoPAPictogram name={illustrations.access.name} background="light" />
       <img src={accessIllustration.dark.url} alt="" />
       <div style={{ background: "var(--pui-navy)", padding: 16 }}>
