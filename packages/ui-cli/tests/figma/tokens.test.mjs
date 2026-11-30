@@ -20,7 +20,7 @@ function tokensArguments(cli, args) {
 }
 
 // The fixture must cover every alias of the policy, like the production
-// manifest does; Hero keeps real values for the emission assertions.
+// manifest does; the SM title keeps real values for the emission assertions.
 const typographyVariables = Object.fromEntries(
   Object.keys(TYPOGRAPHY_ALIASES).map((name) => [
     name,
@@ -80,17 +80,17 @@ const themeBlock = [
 ].join("\n")
 
 const blueId = { kind: "variable", library: "fixture library", key: "key-blue-500" }
-const heroId = { kind: "style", library: "fixture library", key: "key-hero" }
+const titleSmId = { kind: "style", library: "fixture library", key: "key-title-sm" }
 
 const snapshotData = {
   fileKey: "fixture",
   syncedAt: "2026-01-01",
   source: { method: "fixture" },
-  ids: { "Color/Blue/Blue 500": blueId, "Headings/Hero": heroId },
+  ids: { "Color/Blue/Blue 500": blueId, "Heading/SM title": titleSmId },
   variables: {
     ...typographyVariables,
-    "Headings/Hero":
-      'Font(family: "Titillio", style: Semibold, size: 32, weight: 500, lineHeight: 48, letterSpacing: 0)',
+    "Heading/SM title":
+      'Font(family: "Titillio", style: Semibold, size: 24, weight: 500, lineHeight: 32, letterSpacing: 0)',
     "Body/Mono":
       'Font(family: "DM Mono", style: Regular, size: 16, weight: 400, lineHeight: 21, letterSpacing: 0.5)',
     "Label & Caption/Label overline":
@@ -167,7 +167,7 @@ test("write keys the manifest by the published id and emits the foundation theme
     assert.equal(blue.idLibrary, "fixture library")
     assert.equal(blue.value, "#0b3ee3")
     assert.equal(blue.cssName, "figma-color-blue-500")
-    assert.equal(manifest.variables["key-hero"].alias, "hero")
+    assert.equal(manifest.variables["key-title-sm"].alias, "title-sm")
     assert.equal(manifest.variables["local:Foundations/radius-8"].type, "FLOAT")
     assert.equal(manifest.foundations["spacing-12"].value, 12)
     assert.match(manifest.excluded["Text/Primary"], /legacy MUI Italia/)
@@ -180,7 +180,7 @@ test("write keys the manifest by the published id and emits the foundation theme
     const reset = css.indexOf("--breakpoint-*: initial;")
     assert.ok(reset >= 0, "the theme resets the Tailwind breakpoints")
     assert.ok(reset < css.indexOf("--breakpoint-sm:"), "the reset precedes the Figma breakpoints")
-    assert.match(css, /--text-hero--line-height: 3rem;/)
+    assert.match(css, /--text-title-sm--line-height: 2rem;/)
     assert.match(css, /--radius-8: var\(--figma-radius-8\);/)
     assert.match(read("src/figma-text-classes.generated.ts"), /figmaTextClasses/)
     const rootCss = read("src/tokens.generated.css")
@@ -195,7 +195,7 @@ test("write keys the manifest by the published id and emits the foundation theme
     assert.match(inventory, /category: "spacing"/)
     const check = tokens("--check")
     assert.equal(check.status, 0, check.stderr)
-    assert.match(check.stdout, /check tokens: 34 variables/)
+    assert.match(check.stdout, /check tokens: 36 variables/)
     assert.match(check.stdout, /\+ 3 foundations/)
   })
 })
@@ -209,8 +209,8 @@ test("a rename keeps the id, the css name and the alias", () => {
         name === "Color/Blue/Blue 500" ? "#0b3ee3" : value,
       ]),
     )
-    renamed["Headings/Hero · renamed"] = renamed["Headings/Hero"]
-    delete renamed["Headings/Hero"]
+    renamed["Heading/SM title · renamed"] = renamed["Heading/SM title"]
+    delete renamed["Heading/SM title"]
     write(
       "snapshot.json",
       JSON.stringify({
@@ -218,21 +218,21 @@ test("a rename keeps the id, the css name and the alias", () => {
         variables: renamed,
         ids: {
           "Color/Blue/Blue 500 · vivid": blueId,
-          "Headings/Hero · renamed": heroId,
+          "Heading/SM title · renamed": titleSmId,
         },
       }),
     )
     const second = tokens("--write", "--input", "snapshot.json")
     assert.equal(second.status, 0, second.stderr)
     assert.match(second.stdout, /renamed Color\/Blue\/Blue 500 -> Color\/Blue\/Blue 500 · vivid/)
-    assert.match(second.stdout, /renamed Headings\/Hero -> Headings\/Hero · renamed/)
+    assert.match(second.stdout, /renamed Heading\/SM title -> Heading\/SM title · renamed/)
     const manifest = JSON.parse(read("src/manifest.json"))
     assert.equal(manifest.variables["key-blue-500"].name, "Color/Blue/Blue 500 · vivid")
     assert.equal(manifest.variables["key-blue-500"].cssName, "figma-color-blue-500")
-    assert.equal(manifest.variables["key-hero"].alias, "hero")
+    assert.equal(manifest.variables["key-title-sm"].alias, "title-sm")
     const css = read("src/figma.generated.css")
     assert.match(css, /--figma-color-blue-500: #0b3ee3;/)
-    assert.match(css, /--text-hero: 2rem;/)
+    assert.match(css, /--text-title-sm: 1.5rem;/)
     assert.equal(tokens("--check").status, 0)
   })
 })
@@ -280,9 +280,9 @@ test("the public contract publishes the manifest scale, not the colours alone", 
     assert.match(contract, /^ {2}--pui-shadow-16: 0px 4px 16px 0px #0e0f131a;$/m)
     assert.match(contract, /^ {2}--pui-elevation-1: 0px 1px 3px 0px #002b551a;$/m)
     // The text triplets the theme utilities render, under the same alias.
-    assert.match(contract, /^ {2}--pui-text-hero-size: 2rem;$/m)
-    assert.match(contract, /^ {2}--pui-text-hero-line-height: 3rem;$/m)
-    assert.match(contract, /^ {2}--pui-text-hero-weight: 600;$/m)
+    assert.match(contract, /^ {2}--pui-text-title-sm-size: 1.5rem;$/m)
+    assert.match(contract, /^ {2}--pui-text-title-sm-line-height: 2rem;$/m)
+    assert.match(contract, /^ {2}--pui-text-title-sm-weight: 600;$/m)
     assert.match(contract, /^ {2}--pui-text-mono-letter-spacing: 0\.5px;$/m)
     assert.match(contract, /^ {2}--pui-text-label-overline-line-height: 1\.5;$/m)
     assert.doesNotMatch(
@@ -300,7 +300,7 @@ test("the public contract publishes the manifest scale, not the colours alone", 
     )
     assert.match(
       inventory,
-      /cssName: "--pui-text-hero-weight",\n {4}name: "text-hero-weight",\n {4}type: "fontWeight",/,
+      /cssName: "--pui-text-title-sm-weight",\n {4}name: "text-title-sm-weight",\n {4}type: "fontWeight",/,
     )
     const dtcg = JSON.parse(read("src/tokens.dtcg.generated.json"))
     assert.deepEqual(dtcg.pui["font-mono"], {
@@ -308,7 +308,7 @@ test("the public contract publishes the manifest scale, not the colours alone", 
       $value: '"DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     })
     // DTCG types the number, the CSS projection the text.
-    assert.deepEqual(dtcg.pui["text-hero-weight"], { $type: "fontWeight", $value: 600 })
+    assert.deepEqual(dtcg.pui["text-title-sm-weight"], { $type: "fontWeight", $value: 600 })
     assert.deepEqual(dtcg.pui["text-label-overline-line-height"], {
       $type: "number",
       $value: 1.5,
@@ -411,7 +411,7 @@ test("a Figma rename changes no public semantic name or value", () => {
       JSON.stringify({
         ...snapshotData,
         variables: renamed,
-        ids: { "Color/Blue/Blue 500 · vivid": blueId, "Headings/Hero": heroId },
+        ids: { "Color/Blue/Blue 500 · vivid": blueId, "Heading/SM title": titleSmId },
       }),
     )
     const second = tokens("--write", "--input", "snapshot.json")
@@ -649,7 +649,7 @@ test("typography without a text alias and unmapped weights fail loudly", () => {
     write(
       "snapshot.json",
       snapshot({
-        "Headings/Hero":
+        "Heading/SM title":
           'Font(family: "Titillio", style: Light, size: 32, weight: 300, lineHeight: 48, letterSpacing: 0)',
       }),
     )
@@ -743,7 +743,7 @@ test("typography and effect parsers accept decimals, negative letterSpacing and 
       "snapshot.json",
       snapshot({
         ...snapshotData.variables,
-        "Headings/Hero":
+        "Heading/SM title":
           'Font(family: "Titillio", style: Semibold, size: 32.5, weight: 500, lineHeight: 48.5, letterSpacing: -0.25)',
         "Elevation/Inner":
           "Effect(type: INNER_SHADOW, color: #002B551A, offset: (0, -1.5), radius: 2.5, spread: 0.5)",
@@ -752,7 +752,7 @@ test("typography and effect parsers accept decimals, negative letterSpacing and 
     const written = tokens("--write", "--input", "snapshot.json")
     assert.equal(written.status, 0, written.stderr)
     const css = read("src/figma.generated.css")
-    assert.match(css, /--text-hero--letter-spacing: -0.25px;/)
+    assert.match(css, /--text-title-sm--letter-spacing: -0.25px;/)
     assert.match(css, /--figma-elevation-inner: inset 0px -1.5px 2.5px 0.5px #002b551a;/)
     assert.equal(tokens("--check").status, 0)
   })

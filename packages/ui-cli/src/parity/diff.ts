@@ -139,7 +139,7 @@ export function tokenIndex(workspace: Workspace): TokenIndex {
   // `--font-weight` and `--letter-spacing` sub-properties carry other values.
   const declarations = [
     ...css.matchAll(/--(text|radius|figma-radius)-([\w-]+):\s*([\d.]+)(rem|px);/g),
-  ]
+  ].filter(([, , name]) => !name?.includes("--"))
   for (const [, group, name, value, unit] of declarations) {
     const pixels = Number.parseFloat(value ?? "")
     if (Number.isNaN(pixels)) continue

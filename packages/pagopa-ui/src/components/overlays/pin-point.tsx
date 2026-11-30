@@ -78,7 +78,7 @@ function PinPoint({
             aria-hidden="true"
             viewBox="12 11.3333 32 40.6667"
             className={cn(
-              "pui:block pui:h-auto pui:w-full pui:drop-shadow-elevation-6",
+              "pui:block pui:h-auto pui:w-full pui:drop-shadow-pin-point",
               isPlaceholder
                 ? "pui:fill-destructive pui:stroke-error-foreground"
                 : "pui:fill-primary",

@@ -3,10 +3,10 @@
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
   "syncedAt": "2026-11-30",
   "source": {
-    "method": "figma-mcp-get_variable_defs + rest-variables-local",
+    "method": "rest-variables-local + rest-file-styles + rest-file-nodes",
+    "ids": "published keys from REST /files/<key>/styles and /variables/local, 2026-11-30",
     "libraries": ["MUI Italia Next - Design System"],
-    "note": "The 27 colour additions are read from REST /variables/local and keyed by the published id. The 82 already pinned variables, the 30 typography styles, the 3 effects and the excluded legacy namespaces are carried from the 2026-10-12 pin: the REST drift read resolves COLOR and FLOAT variables only and cannot see published text or effect styles.",
-    "ids": "published keys from REST /variables/local 2026-11-30; styles last confirmed by search_design_system 2026-10-16"
+    "note": "The 110 colour and float variables are carried from the 2026-11-30 rest-variables-local pin. The 28 typography styles and the Shadow 32 effect are re-read from REST /files/<key>/styles and their source nodes: Caption Big and Caption Small SB are the 2026-10-16 Caption and Caption SB under their new names and keep their ids, and Body Big, Body Small SB, Handwriting, Link mini and Label overline Small are new styles. The retired Headings/Hero, Headings/H3, Headings/H4 and Elevation/1 and Elevation/6 are dropped: the library no longer carries them."
   },
   "variables": {
     "002fc5cf2f2cdbee6ef3c9ed3f3810537119b1e0": {
@@ -53,6 +53,24 @@
       },
       "cssName": "figma-body-big-sb",
       "alias": "body-big-sb"
+    },
+    "080132f88137fa713b7117f7d269fb6218da187a": {
+      "id": "080132f88137fa713b7117f7d269fb6218da187a",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Body Small SB",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Semibold",
+        "size": 14,
+        "weight": 500,
+        "lineHeight": 20,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-small-sb",
+      "alias": "body-small-sb"
     },
     "088a5eb99887c2c534745da73b4be302ab05cf4c": {
       "id": "088a5eb99887c2c534745da73b4be302ab05cf4c",
@@ -170,6 +188,24 @@
       "type": "COLOR",
       "value": "#ccb9f7",
       "cssName": "figma-color-han-purple-han-purple-250"
+    },
+    "0f7c32fddf2d776d9c30ffd7092bc02e76f03e34": {
+      "id": "0f7c32fddf2d776d9c30ffd7092bc02e76f03e34",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Handwriting",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Caveat",
+        "style": "Regular",
+        "size": 18,
+        "weight": 400,
+        "lineHeight": 24,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-handwriting",
+      "alias": "handwriting"
     },
     "10714ea7b7adb5aad7a0f5079967f42d78fe0d8f": {
       "id": "10714ea7b7adb5aad7a0f5079967f42d78fe0d8f",
@@ -603,24 +639,6 @@
       "value": "#fff5da",
       "cssName": "figma-color-status-warning-100"
     },
-    "51a275aa04447423c8c649a29c7f4eaf592e5a6c": {
-      "id": "51a275aa04447423c8c649a29c7f4eaf592e5a6c",
-      "idKind": "style",
-      "idLibrary": "App IO - Design System",
-      "name": "Headings/H3",
-      "type": "TYPOGRAPHY",
-      "value": {
-        "family": "Titillio",
-        "style": "Semibold",
-        "size": 22,
-        "weight": 500,
-        "lineHeight": 33,
-        "lineHeightUnit": "pixels",
-        "letterSpacing": 0
-      },
-      "cssName": "figma-headings-h3",
-      "alias": "h3"
-    },
     "51ce40bbb0a77e7e224795e1aa946465f1d4ecd4": {
       "id": "51ce40bbb0a77e7e224795e1aa946465f1d4ecd4",
       "idKind": "variable",
@@ -666,24 +684,6 @@
       "value": "#ffffff",
       "cssName": "figma-color-surface-primary"
     },
-    "5844e5f62d9a67db7dc3d5c1e3fa6cc3fb5cab9e": {
-      "id": "5844e5f62d9a67db7dc3d5c1e3fa6cc3fb5cab9e",
-      "idKind": "style",
-      "idLibrary": "App IO - Design System",
-      "name": "Headings/H4",
-      "type": "TYPOGRAPHY",
-      "value": {
-        "family": "Titillio",
-        "style": "Semibold",
-        "size": 20,
-        "weight": 500,
-        "lineHeight": 24,
-        "lineHeightUnit": "pixels",
-        "letterSpacing": 0
-      },
-      "cssName": "figma-headings-h4",
-      "alias": "h4"
-    },
     "5a3ab2e6e0ea3edadd41dd6be521be671e6ca2b6": {
       "id": "5a3ab2e6e0ea3edadd41dd6be521be671e6ca2b6",
       "idKind": "variable",
@@ -701,6 +701,24 @@
       "type": "COLOR",
       "value": "#ffd9d9",
       "cssName": "figma-color-chip-error-filled"
+    },
+    "5df9200cf2257cd09d35e750f581ae15b7a2dff9": {
+      "id": "5df9200cf2257cd09d35e750f581ae15b7a2dff9",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Body Big",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Regular",
+        "size": 18,
+        "weight": 400,
+        "lineHeight": 26,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-big",
+      "alias": "body-big"
     },
     "5e00e06cf85254be3f651fbcd62a65e412a5402d": {
       "id": "5e00e06cf85254be3f651fbcd62a65e412a5402d",
@@ -746,46 +764,6 @@
       "type": "COLOR",
       "value": "#9db2f4",
       "cssName": "figma-color-button-primary-contrast-disabled"
-    },
-    "66b7508a73ec616c936535c74e12cd4f7df51a9c": {
-      "id": "66b7508a73ec616c936535c74e12cd4f7df51a9c",
-      "idKind": "style",
-      "idLibrary": "MUI Italia Next - Design System",
-      "name": "Elevation/6",
-      "type": "EFFECT",
-      "value": [
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 1
-          },
-          "radius": 18,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b550d",
-          "offset": {
-            "x": 0,
-            "y": 6
-          },
-          "radius": 10,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 3
-          },
-          "radius": 5,
-          "spread": -1
-        }
-      ],
-      "cssName": "figma-elevation-6"
     },
     "68d1e07105fb47da394f5d713b92299a444c6fc8": {
       "id": "68d1e07105fb47da394f5d713b92299a444c6fc8",
@@ -850,46 +828,6 @@
       "value": "#0e0f1399",
       "cssName": "figma-color-opacity-black-60"
     },
-    "728687c06c4c33691f6d52d55abd324b1c26346a": {
-      "id": "728687c06c4c33691f6d52d55abd324b1c26346a",
-      "idKind": "style",
-      "idLibrary": "MUI Italia Next - Design System",
-      "name": "Elevation/1",
-      "type": "EFFECT",
-      "value": [
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 1
-          },
-          "radius": 3,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b550d",
-          "offset": {
-            "x": 0,
-            "y": 1
-          },
-          "radius": 1,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 2
-          },
-          "radius": 1,
-          "spread": -1
-        }
-      ],
-      "cssName": "figma-elevation-1"
-    },
     "755838853bc4cbd6339eedb20c59117ad81c0b48": {
       "id": "755838853bc4cbd6339eedb20c59117ad81c0b48",
       "idKind": "variable",
@@ -916,6 +854,24 @@
       "type": "COLOR",
       "value": "#0066cc",
       "cssName": "figma-color-blu-italia-blu-italia-500"
+    },
+    "794507204505e661ba8c2522304debcc3089e14c": {
+      "id": "794507204505e661ba8c2522304debcc3089e14c",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Link mini",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Semibold",
+        "size": 14,
+        "weight": 500,
+        "lineHeight": 20,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-link-mini",
+      "alias": "body-link-mini"
     },
     "7976ab70a190ec8c7c49402b36bfe9a29b9f3fa3": {
       "id": "7976ab70a190ec8c7c49402b36bfe9a29b9f3fa3",
@@ -1038,7 +994,7 @@
       "id": "8a08aa3c105e423c4fee7d74c448a1e3fa5c1009",
       "idKind": "style",
       "idLibrary": "MUI Italia Next - Design System",
-      "name": "Label & Caption/Caption",
+      "name": "Label & Caption/Caption Big",
       "type": "TYPOGRAPHY",
       "value": {
         "family": "Titillio",
@@ -1101,7 +1057,7 @@
       "id": "a04f647e009060b5c38da4364f527799bd0376b1",
       "idKind": "style",
       "idLibrary": "MUI Italia Next - Design System",
-      "name": "Label & Caption/Caption SB",
+      "name": "Label & Caption/Caption Small SB",
       "type": "TYPOGRAPHY",
       "value": {
         "family": "Titillio",
@@ -1405,6 +1361,24 @@
       "value": "#ff4040",
       "cssName": "figma-color-status-error-500"
     },
+    "ca2bb5b9cd29b9877e251bd64522d2b1d173279e": {
+      "id": "ca2bb5b9cd29b9877e251bd64522d2b1d173279e",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Label & Caption/Label overline Small",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Regular",
+        "size": 12,
+        "weight": 400,
+        "lineHeight": 14.4,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-label-caption-label-overline-small",
+      "alias": "label-overline-small"
+    },
     "cad1b6f4df20bb3a69416de15113d019cbfe6226": {
       "id": "cad1b6f4df20bb3a69416de15113d019cbfe6226",
       "idKind": "style",
@@ -1485,24 +1459,6 @@
       "type": "COLOR",
       "value": "#e1f5fe",
       "cssName": "figma-color-status-info-100"
-    },
-    "d41095c92b7ce3e048ddadbb4740900dee7f9615": {
-      "id": "d41095c92b7ce3e048ddadbb4740900dee7f9615",
-      "idKind": "style",
-      "idLibrary": "App IO - Design System",
-      "name": "Headings/Hero",
-      "type": "TYPOGRAPHY",
-      "value": {
-        "family": "Titillio",
-        "style": "Semibold",
-        "size": 32,
-        "weight": 500,
-        "lineHeight": 48,
-        "lineHeightUnit": "pixels",
-        "letterSpacing": 0
-      },
-      "cssName": "figma-headings-hero",
-      "alias": "hero"
     },
     "d56fcc374dc98b1170ca484e7e7021c4241e3350": {
       "id": "d56fcc374dc98b1170ca484e7e7021c4241e3350",

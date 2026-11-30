@@ -211,7 +211,7 @@ function AvatarFace({
               <AvatarFallback
                 className={cn(
                   "pui:text-caption-sb",
-                  compact && "pui:text-h3",
+                  compact && "pui:text-body-big-sb",
                   initials && overlapped && !icon && "pui:items-end pui:leading-none",
                   icon || tone === "inverse"
                     ? cn(

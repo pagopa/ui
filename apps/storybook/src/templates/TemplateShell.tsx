@@ -237,7 +237,7 @@ function FormBody({ config, wizard = false }: { config: TemplateConfig; wizard?:
 
 function AuthBody({ config }: { config: TemplateConfig }) {
   return (
-    <div className="pui:mx-auto pui:grid pui:max-w-5xl pui:overflow-hidden pui:rounded-2xl pui:border pui:bg-card pui:shadow-1 pui:tablet-md:grid-cols-2">
+    <div className="pui:mx-auto pui:grid pui:max-w-5xl pui:overflow-hidden pui:rounded-2xl pui:border pui:bg-card pui:shadow-16 pui:tablet-md:grid-cols-2">
       <div className="pui:bg-primary pui:p-8 pui:text-primary-foreground pui:tablet-md:p-12">
         <Brand />
         <h1 className="pui:mt-16 pui:text-title-lg">{config.title}</h1>
@@ -331,7 +331,7 @@ function DetailBody({ config }: { config: TemplateConfig }) {
         <h1 className="pui:text-title-lg">{config.title}</h1>
         <p className="pui:mt-3 pui:text-body pui:text-muted-foreground">{config.description}</p>
         <div className="pui:mt-8 pui:rounded-xl pui:border pui:p-6">
-          <h2 className="pui:text-h4">Dettagli</h2>
+          <h2 className="pui:text-title-xs">Dettagli</h2>
           <dl className="pui:mt-4 pui:grid pui:gap-4 pui:tablet:grid-cols-2">
             <div>
               <dt className="pui:text-label-mini pui:text-muted-foreground">Identificativo</dt>
@@ -445,7 +445,7 @@ function LegalBody({ config }: { config: TemplateConfig }) {
 
 function EmailBody({ config }: { config: TemplateConfig }) {
   return (
-    <div className="pui:mx-auto pui:max-w-2xl pui:rounded-xl pui:border pui:bg-background pui:shadow-1">
+    <div className="pui:mx-auto pui:max-w-2xl pui:rounded-xl pui:border pui:bg-background pui:shadow-16">
       <div className="pui:border-b pui:p-6">
         <Brand />
       </div>

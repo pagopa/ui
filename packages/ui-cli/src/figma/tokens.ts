@@ -128,6 +128,7 @@ const EXCLUDED_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
 const BUNDLED_FAMILIES: Record<string, string> = {
   Titillio: "Titillio",
   "DM Mono": "DM Mono (not bundled)",
+  Caveat: "Caveat (not bundled)",
 }
 const BUNDLED_WEIGHTS: Record<number, number> = { 400: 400, 500: 600, 600: 700 }
 
@@ -158,12 +159,10 @@ const CSS_NAME_OVERRIDES: Record<string, string> = {
 const FAMILY_ALIASES: Record<string, string> = {
   Titillio: "sans",
   "DM Mono": "mono",
+  Caveat: "handwriting",
 }
 
 export const TYPOGRAPHY_ALIASES: Record<string, string> = {
-  "Headings/Hero": "hero",
-  "Headings/H3": "h3",
-  "Headings/H4": "h4",
   "Heading/XXL title": "title-xxl",
   "Heading/XL title": "title-xl",
   "Heading/LG title": "title-lg",
@@ -178,17 +177,22 @@ export const TYPOGRAPHY_ALIASES: Record<string, string> = {
   "Heading/XS title • Mobile": "title-xs-mobile",
   "Body/Body": "body",
   "Body/Body SB": "body-sb",
+  "Body/Body Big": "body-big",
   "Body/Body Big SB": "body-big-sb",
   "Body/Body Small": "body-small",
+  "Body/Body Small SB": "body-small-sb",
+  "Body/Handwriting": "handwriting",
   "Body/Link": "body-link",
+  "Body/Link mini": "body-link-mini",
   "Body/Mono": "mono",
   "Label & Caption/Label": "label",
   "Label & Caption/Label SB": "label-sb",
   "Label & Caption/Label Mini": "label-mini",
   "Label & Caption/Label Mini SB": "label-mini-sb",
   "Label & Caption/Label overline": "label-overline",
-  "Label & Caption/Caption": "caption",
-  "Label & Caption/Caption SB": "caption-sb",
+  "Label & Caption/Label overline Small": "label-overline-small",
+  "Label & Caption/Caption Big": "caption",
+  "Label & Caption/Caption Small SB": "caption-sb",
   "Label & Caption/Caption uppercase": "caption-uppercase",
   "Label & Caption/Button": "button",
 }
@@ -679,8 +683,8 @@ function familyTokens(manifest: Manifest, stylesheet: string, file: string): Sem
 }
 
 // The text styles, under the alias the theme utilities already carry: a host
-// reading `--pui-text-hero-size` and the author of `text-hero` read the same
-// scale.
+// reading `--pui-text-title-xs-size` and the author of `text-title-xs` read the
+// same scale.
 function textTokens(entries: ManifestEntry[]): SemanticToken[] {
   const tokens: SemanticToken[] = []
   for (const entry of entries.filter(isTypographyEntry)) {

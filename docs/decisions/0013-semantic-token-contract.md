@@ -178,9 +178,10 @@ decided. A surface that matches the library also needs the steps a role is
 derived from: a page band that sits beside a card reads the same radius, the same
 elevation and the same type ramp, and had no name to read. The generator
 publishes the manifest scale beside the roles, one name per Figma entry with only
-the namespace swapped — `--pui-font-mono`, `--pui-text-hero-size`,
-`--pui-radius-8`, `--pui-spacing-3`, `--pui-shadow-16`, `--pui-elevation-1` — so
-a scale step keeps the manifest's own name and no step is invented. The roles
+the namespace swapped — `--pui-font-mono`, `--pui-font-handwriting`,
+`--pui-text-title-xs-size`, `--pui-radius-8`, `--pui-spacing-3`,
+`--pui-shadow-16` — so a scale step keeps the manifest's own name and no step is
+invented. The roles
 stay hand-authored in the semantic block, because a role is the reviewed naming
 of an intent and the scale has no intent to name. A name has one owner: a role
 that shadows a published step, or a typography family with no declared stack,
@@ -207,10 +208,20 @@ stack is declared once, in the `@theme` block of `packages/pagopa-ui/src/index.c
 and the generator reads it from there, so the published value cannot drift from
 the one the components render.
 
+The same rule publishes the source's handwritten face. `Body/Handwriting` is
+Caveat, and no component in the library renders it yet; the style is published
+anyway, because the scale is one name per Figma entry and a style the library
+carries without a stack would fail the refresh. `--pui-font-handwriting` puts
+Caveat first and the platform's script faces behind it (`Segoe Script`,
+`Bradley Hand`, `cursive`), and the `handwriting` type utility sets the size and
+weight without binding the family, so a host pairs it with the family utility the
+way it already pairs `text-mono` with `font-mono`.
+
 The open question belongs to the design owner, and it is a licensing and payload
-one rather than a naming one: whether DM Mono becomes a self-hosted asset the
-package ships, and if it does, which weights. Until that is answered the fallback
-chain is the contract, and a host that needs the source face loads it itself.
+one rather than a naming one: whether DM Mono, or Caveat, becomes a self-hosted
+asset the package ships, and if it does, which weights. Until that is answered
+the fallback chain is the contract, and a host that needs the source face loads
+it itself.
 
 ## 4. Consequences
 

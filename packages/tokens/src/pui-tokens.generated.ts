@@ -17,16 +17,10 @@ export interface SemanticToken {
 
 export const semanticTokens: SemanticToken[] = [
   {
-    cssName: "--pui-elevation-1",
-    name: "elevation-1",
-    type: "shadow",
-    value: "0px 1px 3px 0px #002b551a, 0px 1px 1px 0px #002b550d, 0px 2px 1px -1px #002b551a",
-  },
-  {
-    cssName: "--pui-elevation-6",
-    name: "elevation-6",
-    type: "shadow",
-    value: "0px 1px 18px 0px #002b551a, 0px 6px 10px 0px #002b550d, 0px 3px 5px -1px #002b551a",
+    cssName: "--pui-font-handwriting",
+    name: "font-handwriting",
+    type: "fontFamily",
+    value: '"Caveat", "Segoe Script", "Bradley Hand", cursive',
   },
   {
     cssName: "--pui-font-mono",
@@ -227,6 +221,12 @@ export const semanticTokens: SemanticToken[] = [
     value: "88px",
   },
   {
+    cssName: "--pui-text-body-big-line-height",
+    name: "text-body-big-line-height",
+    type: "dimension",
+    value: "1.625rem",
+  },
+  {
     cssName: "--pui-text-body-big-sb-line-height",
     name: "text-body-big-sb-line-height",
     type: "dimension",
@@ -245,6 +245,18 @@ export const semanticTokens: SemanticToken[] = [
     value: "600",
   },
   {
+    cssName: "--pui-text-body-big-size",
+    name: "text-body-big-size",
+    type: "dimension",
+    value: "1.125rem",
+  },
+  {
+    cssName: "--pui-text-body-big-weight",
+    name: "text-body-big-weight",
+    type: "fontWeight",
+    value: "400",
+  },
+  {
     cssName: "--pui-text-body-line-height",
     name: "text-body-line-height",
     type: "dimension",
@@ -255,6 +267,24 @@ export const semanticTokens: SemanticToken[] = [
     name: "text-body-link-line-height",
     type: "dimension",
     value: "1.3125rem",
+  },
+  {
+    cssName: "--pui-text-body-link-mini-line-height",
+    name: "text-body-link-mini-line-height",
+    type: "dimension",
+    value: "1.25rem",
+  },
+  {
+    cssName: "--pui-text-body-link-mini-size",
+    name: "text-body-link-mini-size",
+    type: "dimension",
+    value: "0.875rem",
+  },
+  {
+    cssName: "--pui-text-body-link-mini-weight",
+    name: "text-body-link-mini-weight",
+    type: "fontWeight",
+    value: "600",
   },
   {
     cssName: "--pui-text-body-link-size",
@@ -297,6 +327,24 @@ export const semanticTokens: SemanticToken[] = [
     name: "text-body-small-line-height",
     type: "dimension",
     value: "1.25rem",
+  },
+  {
+    cssName: "--pui-text-body-small-sb-line-height",
+    name: "text-body-small-sb-line-height",
+    type: "dimension",
+    value: "1.25rem",
+  },
+  {
+    cssName: "--pui-text-body-small-sb-size",
+    name: "text-body-small-sb-size",
+    type: "dimension",
+    value: "0.875rem",
+  },
+  {
+    cssName: "--pui-text-body-small-sb-weight",
+    name: "text-body-small-sb-weight",
+    type: "fontWeight",
+    value: "600",
   },
   {
     cssName: "--pui-text-body-small-size",
@@ -389,58 +437,22 @@ export const semanticTokens: SemanticToken[] = [
     value: "400",
   },
   {
-    cssName: "--pui-text-h3-line-height",
-    name: "text-h3-line-height",
-    type: "dimension",
-    value: "2.0625rem",
-  },
-  {
-    cssName: "--pui-text-h3-size",
-    name: "text-h3-size",
-    type: "dimension",
-    value: "1.375rem",
-  },
-  {
-    cssName: "--pui-text-h3-weight",
-    name: "text-h3-weight",
-    type: "fontWeight",
-    value: "600",
-  },
-  {
-    cssName: "--pui-text-h4-line-height",
-    name: "text-h4-line-height",
+    cssName: "--pui-text-handwriting-line-height",
+    name: "text-handwriting-line-height",
     type: "dimension",
     value: "1.5rem",
   },
   {
-    cssName: "--pui-text-h4-size",
-    name: "text-h4-size",
+    cssName: "--pui-text-handwriting-size",
+    name: "text-handwriting-size",
     type: "dimension",
-    value: "1.25rem",
+    value: "1.125rem",
   },
   {
-    cssName: "--pui-text-h4-weight",
-    name: "text-h4-weight",
+    cssName: "--pui-text-handwriting-weight",
+    name: "text-handwriting-weight",
     type: "fontWeight",
-    value: "600",
-  },
-  {
-    cssName: "--pui-text-hero-line-height",
-    name: "text-hero-line-height",
-    type: "dimension",
-    value: "3rem",
-  },
-  {
-    cssName: "--pui-text-hero-size",
-    name: "text-hero-size",
-    type: "dimension",
-    value: "2rem",
-  },
-  {
-    cssName: "--pui-text-hero-weight",
-    name: "text-hero-weight",
-    type: "fontWeight",
-    value: "600",
+    value: "400",
   },
   {
     cssName: "--pui-text-label-line-height",
@@ -495,6 +507,24 @@ export const semanticTokens: SemanticToken[] = [
     name: "text-label-overline-size",
     type: "dimension",
     value: "0.875rem",
+  },
+  {
+    cssName: "--pui-text-label-overline-small-line-height",
+    name: "text-label-overline-small-line-height",
+    type: "dimension",
+    value: "0.9rem",
+  },
+  {
+    cssName: "--pui-text-label-overline-small-size",
+    name: "text-label-overline-small-size",
+    type: "dimension",
+    value: "0.75rem",
+  },
+  {
+    cssName: "--pui-text-label-overline-small-weight",
+    name: "text-label-overline-small-weight",
+    type: "fontWeight",
+    value: "400",
   },
   {
     cssName: "--pui-text-label-overline-weight",

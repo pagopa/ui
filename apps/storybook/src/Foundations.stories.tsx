@@ -18,6 +18,13 @@ function tokenLabel(token: FigmaToken) {
   return token.name.split("/").pop() ?? token.name
 }
 
+// The styles whose face is not the default sans: the type utility sets the
+// size, and the family utility beside it names the face.
+const FAMILY_UTILITY: Record<string, string> = {
+  "text-mono": "pui:font-mono",
+  "text-handwriting": "pui:font-handwriting",
+}
+
 function Foundations() {
   const colors = figmaTokens.filter((token) => token.type === "COLOR")
   const typography = figmaTokens.filter((token) => token.type === "TYPOGRAPHY")
@@ -40,7 +47,7 @@ function Foundations() {
     <main className="pui:w-[min(64rem,calc(100vw-2rem))] pui:space-y-12 pui:p-6">
       <header className="pui:max-w-3xl">
         <p className="pui:font-semibold pui:text-primary">PagoPA UI</p>
-        <h1 className="pui:mt-2 pui:text-hero">Fondamenti</h1>
+        <h1 className="pui:mt-2 pui:text-title-md">Fondamenti</h1>
         <p className="pui:mt-3 pui:text-body pui:text-muted-foreground">
           Token generati dalle Variables Figma del file {figmaTokenSource.fileKey} (sincronizzati il{" "}
           {figmaTokenSource.syncedAt} via {figmaTokenSource.method}). Gli alias semantici vivono in
@@ -50,7 +57,7 @@ function Foundations() {
       </header>
 
       <section aria-labelledby="colors-title" className="pui:space-y-6">
-        <h2 id="colors-title" className="pui:text-h3">
+        <h2 id="colors-title" className="pui:text-title-xs">
           Colori
         </h2>
         {groupColors(colors).map(([group, tokens]) => (
@@ -84,14 +91,14 @@ function Foundations() {
       </section>
 
       <section aria-labelledby="type-title" className="pui:space-y-5">
-        <h2 id="type-title" className="pui:text-h3">
+        <h2 id="type-title" className="pui:text-title-xs">
           Tipografia
         </h2>
         <div className="pui:space-y-5 pui:rounded-lg pui:border pui:p-6">
           {typography.map((token) => (
             <div key={token.name} className="pui:space-y-1">
               <p
-                className={token.cssName === "text-mono" ? "pui:font-mono" : undefined}
+                className={FAMILY_UTILITY[token.cssName]}
                 style={{
                   fontSize: token.fontSize,
                   lineHeight: token.lineHeight,
@@ -111,7 +118,7 @@ function Foundations() {
       </section>
 
       <section aria-labelledby="radius-title" className="pui:space-y-5">
-        <h2 id="radius-title" className="pui:text-h3">
+        <h2 id="radius-title" className="pui:text-title-xs">
           Raggi
         </h2>
         <div className="pui:flex pui:flex-wrap pui:gap-5">
@@ -131,7 +138,7 @@ function Foundations() {
       </section>
 
       <section aria-labelledby="elevation-title" className="pui:space-y-5">
-        <h2 id="elevation-title" className="pui:text-h3">
+        <h2 id="elevation-title" className="pui:text-title-xs">
           Elevazione
         </h2>
         <div className="pui:flex pui:flex-wrap pui:gap-8 pui:py-4">
@@ -151,7 +158,7 @@ function Foundations() {
       </section>
 
       <section aria-labelledby="contract-title" className="pui:space-y-5">
-        <h2 id="contract-title" className="pui:text-h3">
+        <h2 id="contract-title" className="pui:text-title-xs">
           Contratto pubblico
         </h2>
         <p className="pui:max-w-3xl pui:text-body pui:text-muted-foreground">

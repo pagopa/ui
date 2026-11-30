@@ -749,8 +749,8 @@
       "reason": "The switch knob needs decimal alpha, which is not byte-identical to the published hex alpha; requested as an effect foundation."
     },
     {
-      "declaration": "--drop-shadow-elevation-6: 0 1px 18px #002b551a, 0 6px 10px #002b550d, 0 3px 5px -1px #002b551a",
-      "reason": "SVG filters take the Elevation/6 layers as a drop-shadow, not as the published box-shadow effect."
+      "declaration": "--drop-shadow-pin-point: 0 1px 18px #002b551a, 0 6px 10px #002b550d, 0 3px 5px -1px #002b551a",
+      "reason": "SVG filters take the retired Elevation/6 layers as a drop-shadow, not as a box-shadow effect, and the PinPoint source (node 920:7219) carries the same three layers on its own vectors with no effect style behind them."
     },
     {
       "declaration": "--container-tablet-md: 56.25rem",

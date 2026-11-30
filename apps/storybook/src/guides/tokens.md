@@ -39,8 +39,9 @@ The contract has two halves, and both are published:
   hand in the library's semantic block, and reviewed there.
 - **The scale** is the Figma ramp those roles are drawn from, published one name
   per Figma entry with only the namespace swapped: `--pui-font-sans`,
-  `--pui-font-mono`, `--pui-text-<alias>-{size,line-height,weight,letter-spacing}`,
-  `--pui-radius-<n>`, `--pui-spacing-<n>`, `--pui-shadow-<n>`, `--pui-elevation-<n>`.
+  `--pui-font-mono`, `--pui-font-handwriting`,
+  `--pui-text-<alias>-{size,line-height,weight,letter-spacing}`,
+  `--pui-radius-<n>`, `--pui-spacing-<n>`, `--pui-shadow-<n>`.
   It is generated from the manifest, so a step keeps the name the library uses
   for it and nothing is interpolated.
 
