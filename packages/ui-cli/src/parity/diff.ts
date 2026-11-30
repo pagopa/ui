@@ -137,6 +137,9 @@ export function tokenIndex(workspace: Workspace): TokenIndex {
   const css = fs.readFileSync(cssPath, "utf8")
   // Only the size declaration of a text token counts: its `--line-height`,
   // `--font-weight` and `--letter-spacing` sub-properties carry other values.
+  // A token writes its size as `--text-body: 1rem;` and each sub-property as
+  // `--text-body--line-height: 1.375rem;`, so a name holding a double dash is
+  // one of the sub-properties rather than the token itself.
   const declarations = [
     ...css.matchAll(/--(text|radius|figma-radius)-([\w-]+):\s*([\d.]+)(rem|px);/g),
   ].filter(([, , name]) => !name?.includes("--"))

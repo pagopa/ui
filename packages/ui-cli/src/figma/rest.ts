@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import path from "node:path"
 import { z } from "zod"
 import { readField } from "../lib/object.ts"
+import { round2 } from "../lib/round.ts"
 
 const DocumentSchema = z.looseObject({
   id: z.string(),
@@ -832,11 +833,6 @@ export async function fetchLocalVariables(fileKey: string, token: string): Promi
 
 const PUBLISHED_STYLE_KINDS = new Set(["TEXT", "EFFECT"])
 
-// Figma reports sub-pixel floats (16.800001) where the style means 16.8:
-// rounding to the hundredth keeps a live read equal to the manifest it was
-// pinned from, without carrying the noise into a comparison.
-const round = (value: number): number => Math.round(value * 100) / 100
-
 function fontText(style: z.infer<typeof StyleNodeSchema>["style"]): string | null {
   if (!style) return null
   const family = style.fontFamily?.trim()
@@ -851,11 +847,11 @@ function fontText(style: z.infer<typeof StyleNodeSchema>["style"]): string | nul
   // is what keeps the two apart on the way back in.
   const lineHeight =
     style.lineHeightUnit === "INTRINSIC_%" && size > 0
-      ? `${round((height / size) * 100)}%`
-      : `${round(height)}`
-  return `Font( family: "${family}", style: ${name}, size: ${round(size)}, weight: ${
+      ? `${round2((height / size) * 100)}%`
+      : `${round2(height)}`
+  return `Font( family: "${family}", style: ${name}, size: ${round2(size)}, weight: ${
     style.fontWeight ?? 400
-  }, lineHeight: ${lineHeight}, letterSpacing: ${round(style.letterSpacing ?? 0)} )`
+  }, lineHeight: ${lineHeight}, letterSpacing: ${round2(style.letterSpacing ?? 0)} )`
 }
 
 function effectText(effects: z.infer<typeof StyleNodeSchema>["effects"]): string | null {
@@ -866,9 +862,9 @@ function effectText(effects: z.infer<typeof StyleNodeSchema>["effects"]): string
       if (!color) return null
       return `Effect( type: ${effect.type}, color: ${color}, offset: (${
         effect.offset?.x ?? 0
-      }, ${effect.offset?.y ?? 0}), radius: ${round(effect.radius ?? 0)}, spread: ${
+      }, ${effect.offset?.y ?? 0}), radius: ${round2(effect.radius ?? 0)}, spread: ${
         // Figma omits a zero spread rather than writing it.
-        round(effect.spread ?? 0)
+        round2(effect.spread ?? 0)
       } )`
     })
     .filter((entry): entry is string => entry !== null)
@@ -894,7 +890,9 @@ export async function fetchLocalStyles(fileKey: string, token: string): Promise<
   const byNode = new Map<string, (typeof styles)[number]>()
   for (const style of styles) {
     const nodeId = style.node_id?.trim()
-    if (nodeId) byNode.set(nodeId, style)
+    if (!nodeId)
+      throw new Error(`Figma style ${style.name} carries no node id: its value cannot be read`)
+    byNode.set(nodeId, style)
   }
   const nodes = [...byNode.keys()]
   for (let start = 0; start < nodes.length; start += 50) {
@@ -932,6 +930,7 @@ export async function fetchLocalTokens(fileKey: string, token: string): Promise<
     fileKey,
     variables: { ...styles.variables, ...variables.variables },
     ids: { ...styles.ids, ...variables.ids },
-    libraries: [...new Set([...(variables.libraries ?? []), ...(styles.libraries ?? [])])].sort(),
+    // The styles read names no library: only the variables read does.
+    libraries: variables.libraries,
   }
 }

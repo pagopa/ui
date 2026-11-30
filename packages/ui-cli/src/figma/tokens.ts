@@ -29,6 +29,7 @@ import path from "node:path"
 import { z } from "zod"
 
 import { formatJson, readJson, writeJson } from "../lib/json.ts"
+import { round2 } from "../lib/round.ts"
 import type { Workspace } from "../adapters/workspace.ts"
 import { cssDeclarations, normalizeValue } from "../checks/foundation-styles.ts"
 import { report, type CheckReport } from "../checks/report.ts"
@@ -141,7 +142,7 @@ const EXCLUDED_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^Black\/(?:100|200)$/, "hidden draft overlay alphas, not published"],
   [/^Depth\//, "hidden draft depth scale, not published"],
   [/^Device width$/, "hidden draft of a mobile frame width: a layout size, like Device/*"],
-  [/^Divider\//, "hidden draft alias of Color/Neutri/Grey 100, not published"],
+  [/^Divider\//, "hidden draft alias of Color/Neutrals/Grey 100, not published"],
   [/^Space\//, "hidden draft spacing namespace, not published"],
   [/^Unit\//, "hidden draft spacing unit superseded by the spacing foundations"],
 ]
@@ -397,10 +398,6 @@ function parseFloat(raw: string, name: string): number {
   return value
 }
 
-function round2(value: number): number {
-  return Math.round(value * 100) / 100
-}
-
 function parseTypography(raw: string, name: string): TypographyValue {
   const match =
     /^Font\(\s*family:\s*"([^"]+)",\s*style:\s*([^,]+),\s*size:\s*([\d.]+),\s*weight:\s*(\d+),\s*lineHeight:\s*([\d.]+)(%?),\s*letterSpacing:\s*(-?[\d.]+)\s*\)$/.exec(
@@ -443,6 +440,28 @@ function parseEffect(raw: string, name: string): z.infer<typeof EffectValueSchem
     })
   if (!effects.length) throw new Error(`${name}: empty effect value`)
   return effects
+}
+
+/**
+ * The same effects a foundation records, compared on the parsed value: the
+ * style's text and the foundation's array are two shapes of one value, and a
+ * string comparison would report an equivalent pair as moved.
+ */
+function sameEffects(actual: z.infer<typeof EffectValueSchema>, expected: unknown): boolean {
+  const parsed = EffectValueSchema.safeParse(expected)
+  if (!parsed.success || parsed.data.length !== actual.length) return false
+  return actual.every((effect, index) => {
+    const other = parsed.data[index]
+    return (
+      other !== undefined &&
+      effect.type === other.type &&
+      effect.color === other.color &&
+      effect.radius === other.radius &&
+      effect.spread === other.spread &&
+      effect.offset.x === other.offset.x &&
+      effect.offset.y === other.offset.y
+    )
+  })
 }
 
 function classify(
@@ -1169,15 +1188,28 @@ function readFoundations(paths: TokenPaths): z.infer<typeof FoundationsFileSchem
 /**
  * The Figma ids the foundations already publish. A `figma-asset` foundation is
  * a token with a name but not a manifest variable, so the drift must not read
- * its live style as an arrival the run should pin.
+ * its live variable or style as an arrival the run should pin. Every id this
+ * returns is a citation `foundationEvidence` re-validates, whatever the
+ * foundation's origin: covering an id and never looking at it again would only
+ * move the blind spot.
  */
 export function foundationRefs(workspace: Workspace): string[] {
   // A pinned manifest without a deduced layer is a valid state: nothing is
   // covered, and the drift is reported as usual.
   if (!fs.existsSync(tokenPaths(workspace).foundations)) return []
   return Object.values(readFoundations(tokenPaths(workspace)).entries)
+    .filter(citesPublishedId)
     .map((entry) => entry.source.ref)
     .filter((ref): ref is string => typeof ref === "string")
+}
+
+// The two Figma objects a live read can resolve by key. A foundation citing a
+// node or a code path cites something the variables read never carries, so it
+// is neither covered nor re-validated here.
+const PUBLISHED_KINDS = new Set(["variable", "style"])
+
+function citesPublishedId(entry: FoundationEntry): boolean {
+  return PUBLISHED_KINDS.has(entry.source.kind) && typeof entry.source.ref === "string"
 }
 
 // How a published variable would be named if it carried a foundation's value.
@@ -1187,13 +1219,15 @@ const CATEGORY_HINTS: Record<string, RegExp> = {
   radius: /radius|corner/i,
   breakpoint: /breakpoint|device/i,
   container: /container/i,
-  "z-index": /z[-/]|depth/i,
+  // Depth/0 is a hidden draft the curation drops and no z-index variable is
+  // published, so the scan looks only for a name the file could actually carry.
+  "z-index": /z[-/]/,
 }
 
 /**
  * Whether the deduced layer still holds. A foundation that cites a published
- * variable is re-validated against the live read: a value that moved, or a
- * variable that disappeared, is reported. A foundation the file now publishes
+ * variable or style is re-validated against the live read: a value that moved,
+ * or an id that disappeared, is reported. A foundation the file now publishes
  * is reported as a candidate to promote. Both are report-only — promoting a
  * value is a reviewed act, not something a weekly run decides.
  */
@@ -1203,13 +1237,10 @@ export function foundationEvidence(
 ): string[] {
   const paths = tokenPaths(workspace)
   if (!fs.existsSync(paths.foundations)) return []
-  const entries = Object.values(readFoundations(paths).entries).filter(
-    (entry) => entry.origin === "local-extension",
-  )
+  const entries = Object.values(readFoundations(paths).entries)
   const byKey = new Map<string, string>()
   for (const [name, id] of Object.entries(live.ids)) {
     if (typeof id !== "object" || id === null) continue
-    if (!("kind" in id) || id.kind !== "variable") continue
     if (!("key" in id) || typeof id.key !== "string") continue
     byKey.set(id.key, name)
   }
@@ -1218,22 +1249,29 @@ export function foundationEvidence(
     return live.variables[name] !== undefined && Number.isFinite(value) ? value : null
   }
 
-  const cited = entries.filter((entry) => entry.source.kind === "variable" && entry.source.ref)
+  const cited = entries.filter(citesPublishedId)
   const stale: string[] = []
   for (const entry of cited) {
-    const name = byKey.get(entry.source.ref ?? "")
-    const value = name === undefined ? null : numeric(name)
-    if (value === null || value !== entry.value) {
-      stale.push(
-        `${entry.name} cites ${name ?? entry.source.ref}, which ${
-          name === undefined ? "is no longer published" : `now carries ${live.variables[name]}`
-        }`,
-      )
+    const ref = entry.source.ref ?? ""
+    const name = byKey.get(ref)
+    if (name === undefined) {
+      stale.push(`${entry.name} cites ${ref}, which is no longer published`)
+      continue
     }
+    const text = live.variables[name]
+    // A style's value is typed and the foundations keep it parsed, so the
+    // comparison is on the parsed live text rather than on the two strings.
+    const agrees =
+      entry.source.kind === "style"
+        ? text !== undefined && sameEffects(parseEffect(text, name), entry.value)
+        : numeric(name) === entry.value
+    if (!agrees) stale.push(`${entry.name} cites ${name}, which now carries ${text ?? "nothing"}`)
   }
 
   // A value alone says nothing: 1 is a spacing step and a depth step. A
-  // candidate is the same number under a name that speaks the same category.
+  // candidate is the same number under a name that speaks the same category —
+  // and a name the curation drops is nobody's candidate: a hidden draft Figma
+  // does not publish is not a foundation waiting to be promoted.
   const promoted: string[] = []
   for (const entry of entries) {
     if (typeof entry.value !== "number" || cited.includes(entry)) continue
@@ -1241,7 +1279,7 @@ export function foundationEvidence(
     if (!hint) continue
     const match = Object.keys(live.variables)
       .sort()
-      .find((name) => hint.test(name) && numeric(name) === entry.value)
+      .find((name) => !excludedReason(name) && hint.test(name) && numeric(name) === entry.value)
     if (match) promoted.push(`${entry.name} ${entry.value} = ${match}`)
   }
 
@@ -1249,8 +1287,8 @@ export function foundationEvidence(
     cited.length
       ? `foundations: ${cited.length} derived ${
           cited.length === 1 ? "entry cites" : "entries cite"
-        } a published variable, ${stale.length ? `${stale.length} stale` : "all still agreeing"}`
-      : "foundations: no derived entry cites a published variable yet",
+        } a Figma variable or style, ${stale.length ? `${stale.length} stale` : "all still agreeing"}`
+      : "foundations: no derived entry cites a Figma variable or style yet",
   ]
   for (const line of stale) lines.push(`  stale: ${line}`)
   if (promoted.length)

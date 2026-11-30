@@ -664,61 +664,77 @@ test("a read that matches the manifest leaves no review change behind", async ()
 // The deduced layer: a value the file carries under a name of its own. The
 // drift re-validates the citations and reports the values the file now
 // publishes; it never writes either.
-function foundationsWorkspace() {
-  const entry = (overrides) => ({
+const SHADOW = {
+  type: "EFFECT",
+  value: [
+    { type: "DROP_SHADOW", color: "#0e0f131a", offset: { x: 0, y: 4 }, radius: 16, spread: 0 },
+  ],
+  category: "shadow",
+  origin: "figma-asset",
+  source: { kind: "style", ref: "style-shadow-16-key" },
+}
+const SHADOW_TEXT =
+  "Effect( type: DROP_SHADOW, color: #0e0f131a, offset: (0, 4), radius: 16, spread: 0 )"
+
+const DEDUCED = {
+  "spacing-12": {
+    name: "Foundations/spacing-12",
     type: "FLOAT",
+    value: 12,
+    category: "spacing",
+    origin: "local-extension",
+    source: { kind: "variable", ref: "key-padding" },
+  },
+  "spacing-16": {
+    name: "Foundations/spacing-16",
+    type: "FLOAT",
+    value: 16,
+    category: "spacing",
     origin: "local-extension",
     source: { kind: "node", ref: "123:4852" },
-    reason: "fixture",
-    ...overrides,
-  })
+  },
+  // A style the file publishes under a name of its own: re-validated by value
+  // like a variable, because the file can move the shadow under the foundation.
+  "shadow-16": { name: "Shadow 16", ...SHADOW },
+}
+
+function foundationsWorkspace(entries = DEDUCED) {
   const tree = fixtureTree(
     {
-      "packages/tokens/src/foundations.json": JSON.stringify({
-        schemaVersion: 1,
-        entries: {
-          "spacing-12": entry({
-            name: "Foundations/spacing-12",
-            value: 12,
-            category: "spacing",
-            source: { kind: "variable", ref: "key-padding" },
-          }),
-          "spacing-16": entry({
-            name: "Foundations/spacing-16",
-            value: 16,
-            category: "spacing",
-          }),
-          // A Figma asset is not derived from the file, so the drift says
-          // nothing about it.
-          "shadow-16": entry({
-            name: "Foundations/shadow-16",
-            value: 16,
-            category: "shadow",
-            origin: "figma-asset",
-            source: { kind: "style", ref: "style-shadow-16-key" },
-          }),
-        },
-      }),
+      "packages/tokens/src/foundations.json": JSON.stringify({ schemaVersion: 1, entries }),
     },
     "pagopa-foundations-",
   )
   return { tree, workspace: workspaceAt(tree.root, { PAGOPA_UI_TOKENS_ROOT: "packages/tokens" }) }
 }
 
+function shadowLive(text = SHADOW_TEXT) {
+  return {
+    variables: { "Shadow 16": text },
+    ids: { "Shadow 16": { key: "style-shadow-16-key", kind: "style" } },
+  }
+}
+
 test("the deduced layer reports a citation the file has moved past", () => {
   const { tree, workspace } = foundationsWorkspace()
   try {
     const lines = foundationEvidence(workspace, {
-      variables: { "space/field-padding-x": "16", "space/field-gap": "16" },
+      ...shadowLive(),
+      variables: {
+        ...shadowLive().variables,
+        "space/field-padding-x": "16",
+        "space/container-inset": "16",
+      },
       ids: {
+        ...shadowLive().ids,
         "space/field-padding-x": { key: "key-padding", kind: "variable" },
-        "space/field-gap": { key: "key-gap", kind: "variable" },
+        "space/container-inset": { key: "key-gap", kind: "variable" },
       },
     })
     assert.deepEqual(lines, [
-      "foundations: 1 derived entry cites a published variable, 1 stale",
+      "foundations: 2 derived entries cite a Figma variable or style, 1 stale",
       "  stale: Foundations/spacing-12 cites space/field-padding-x, which now carries 16",
-      "  report only, the file now publishes 1 derived value: Foundations/spacing-16 16 = space/field-gap",
+      "  report only, the file now publishes 1 derived value: Foundations/spacing-16 16 = space/container-inset",
     ])
   } finally {
     tree.dispose()
@@ -733,8 +749,9 @@ test("a citation the file retired, and a value the file now publishes", () => {
       ids: { "space/container-padding": { key: "key-unrelated", kind: "variable" } },
     })
     assert.deepEqual(lines, [
-      "foundations: 1 derived entry cites a published variable, 1 stale",
+      "foundations: 2 derived entries cite a Figma variable or style, 2 stale",
       "  stale: Foundations/spacing-12 cites key-padding, which is no longer published",
+      "  stale: Shadow 16 cites style-shadow-16-key, which is no longer published",
       "  report only, the file now publishes 1 derived value: Foundations/spacing-16 16 = space/container-padding",
     ])
   } finally {
@@ -746,12 +763,87 @@ test("agreement is the report: no stale line and no candidate", () => {
   const { tree, workspace } = foundationsWorkspace()
   try {
     const lines = foundationEvidence(workspace, {
-      variables: { "space/field-padding-x": "12" },
-      ids: { "space/field-padding-x": { key: "key-padding", kind: "variable" } },
+      ...shadowLive(),
+      variables: { ...shadowLive().variables, Shadow: "12", "space/field-padding-x": "12" },
+      ids: {
+        ...shadowLive().ids,
+        "space/field-padding-x": { key: "key-padding", kind: "variable" },
+      },
     })
     assert.deepEqual(lines, [
-      "foundations: 1 derived entry cites a published variable, all still agreeing",
+      "foundations: 2 derived entries cite a Figma variable or style, all still agreeing",
     ])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("a cited style is compared on its value, not on the text it is written in", () => {
+  const { tree, workspace } = foundationsWorkspace({
+    "shadow-16": { name: "Shadow 16", ...SHADOW },
+  })
+  try {
+    const moved = foundationEvidence(
+      workspace,
+      shadowLive(SHADOW_TEXT.replace("radius: 16", "radius: 24")),
+    )
+    assert.deepEqual(moved, [
+      "foundations: 1 derived entry cites a Figma variable or style, 1 stale",
+      `  stale: Shadow 16 cites Shadow 16, which now carries ${SHADOW_TEXT.replace("radius: 16", "radius: 24")}`,
+    ])
+  } finally {
+    tree.dispose()
+  }
+})
+
+// The 2026-11-30 drift left five foundations the file publishes and the pin
+// never carried. Covering them silenced the arrival; re-validating them keeps a
+// breakpoint that moved under the foundation from going unread.
+test("a foundation the file also publishes is re-validated like any other", () => {
+  const { tree, workspace } = foundationsWorkspace({
+    "breakpoint-sm": {
+      name: "Foundations/breakpoint-sm",
+      type: "FLOAT",
+      value: 600,
+      category: "breakpoint",
+      origin: "figma-asset",
+      source: { kind: "variable", ref: "key-device-sm", note: "Device/SM Tablet 600" },
+    },
+  })
+  try {
+    const lines = foundationEvidence(workspace, {
+      variables: { "Device/SM Tablet 600": "640", Depth: "1" },
+      ids: {
+        "Device/SM Tablet 600": { key: "key-device-sm", kind: "variable" },
+        Depth: { key: "key-depth", kind: "variable" },
+      },
+    })
+    assert.deepEqual(lines, [
+      "foundations: 1 derived entry cites a Figma variable or style, 1 stale",
+      "  stale: Foundations/breakpoint-sm cites Device/SM Tablet 600, which now carries 640",
+    ])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("a name the curation drops is not a candidate to promote", () => {
+  const { tree, workspace } = foundationsWorkspace({
+    "depth-1": {
+      name: "Foundations/depth-1",
+      type: "FLOAT",
+      value: 1,
+      category: "z-index",
+      origin: "local-extension",
+      source: { kind: "node", ref: "123:4852" },
+    },
+  })
+  try {
+    const lines = foundationEvidence(workspace, {
+      variables: { "Depth/0": "1" },
+      ids: { "Depth/0": { key: "key-depth-0", kind: "variable" } },
+    })
+    assert.deepEqual(lines, ["foundations: no derived entry cites a Figma variable or style yet"])
   } finally {
     tree.dispose()
   }

@@ -51,16 +51,34 @@ without the person accepting the change.
   freeze or the 100% that renders 14px.
 - **Foundations** — the values no published variable carries, recorded in
   `packages/tokens/src/foundations.json` with where each one came from. The run
-  does not re-pin these. It checks every citation of a published variable against
-  the live value and reports the ones the file has moved past, and it reports a
-  foundation whose value the file now publishes under a name of the same category
-  as a candidate. Acting on either is a reviewed edit of the foundation file: a
-  citation changes where a value comes from, which is a decision, not a refresh.
+  does not re-pin these. It checks every citation of a published variable or
+  style against the live value — whatever the entry's origin, because a
+  foundation the file also publishes is still a value that can move under it —
+  and reports the ones the file has moved past: a variable compared by number, a
+  style compared on the parsed effect list, since the file writes the value as
+  text and the foundation keeps it structured. It also reports a foundation whose
+  value the file now publishes under a name of the same category as a candidate,
+  and never proposes a name the curation drops: a hidden draft is not a home for
+  a value. Acting on either is a reviewed edit of the foundation file: a citation
+  changes where a value comes from, which is a decision, not a refresh.
 
 A name the file publishes and the contract does not carry is pinned as
 `excluded` with its reason, so the run reports `unresolved: 0` instead of failing
 on a name nobody triaged. The manifest's `excluded` map is the list to read when
 a designer asks why a published variable is not a token.
+
+### How a retirement is recorded
+
+A token retires by disappearing: its key leaves the live read, the run reports
+the manifest entry as `removed`, and nothing re-pins it. The manifest only holds
+what is still published, and the `excluded` map is rebuilt from each read, so it
+is not a place to keep a memory: a hand-written line there fails the next
+re-pin. The record of the decision lives beside the change — the commit that
+re-pins names the retired tokens, the version plan carries the consumer-visible
+sentence into the changelog, and the generated contract
+(`packages/pagopa-ui/etc/tokens.txt`) loses the name in the same commit. A
+retirement missing from all three has no record: the review of that commit is
+the only moment the decision exists.
 
 `ui-cli figma tokens export [--out .figma/tokens.json]` writes the live snapshot
 the re-pin reads, provenance included; `update tokens --input <snapshot>`
