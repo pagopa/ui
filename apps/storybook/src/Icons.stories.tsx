@@ -53,7 +53,7 @@ function IconCatalogue() {
   return (
     <main className="pui:w-[min(76rem,calc(100vw-2rem))] pui:space-y-12 pui:p-6">
       <section aria-labelledby="icons-title">
-        <h1 id="icons-title" className="pui:text-hero">
+        <h1 id="icons-title" className="pui:text-title-md">
           Icone pubblicate
         </h1>
         <p className="pui:text-muted-foreground">
@@ -94,12 +94,7 @@ function IconCatalogue() {
       </section>
 
       <section aria-labelledby="pictograms-title">
-        {/* 26/34: the Figma Headings/H2 scale is not captured in the pinned
-            variable snapshot yet; map it to text-h3 only after the refresh. */}
-        <h2
-          id="pictograms-title"
-          className="pui:text-[1.625rem] pui:font-semibold pui:leading-[2.125rem]"
-        >
+        <h2 id="pictograms-title" className="pui:text-title-xs">
           Pittogrammi
         </h2>
         <p className="pui:text-muted-foreground">

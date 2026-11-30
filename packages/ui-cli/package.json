@@ -51,6 +51,7 @@
     "update:icons": "node src/cli.ts update icons",
     "update:pictograms": "node src/cli.ts update pictograms",
     "figma:pictograms:export": "node src/cli.ts figma pictograms export",
+    "figma:tokens:export": "node src/cli.ts figma tokens export",
     "parity:source": "node src/cli.ts parity source",
     "parity:render": "node src/cli.ts parity render"
   },

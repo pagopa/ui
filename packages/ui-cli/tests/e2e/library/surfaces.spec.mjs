@@ -253,7 +253,10 @@ test("surfaces: the packed components paint, select and page as documented", asy
     )
     assert.equal(paint.fits, true, "associated initials overflow their face")
   }
-  await assertPairedInitials(14)
+  // The compact face carries `text-body-big-sb` (1.125rem, 600) and the packed pair paints it
+  // through the 7/11 face scale, so the glyphs land at 11.45px and 22.91px at a 16px/32px root.
+  const pairedInitials = (rootFontSize) => 1.125 * rootFontSize * (7 / 11)
+  await assertPairedInitials(pairedInitials(16))
   const avatarViewport = page.viewportSize()
   assert.ok(avatarViewport)
   const previousFontSize = await page.evaluate(() => {
@@ -267,7 +270,7 @@ test("surfaces: the packed components paint, select and page as documented", asy
   })
   try {
     await page.setViewportSize({ width: 320, height: 900 })
-    await assertPairedInitials(28)
+    await assertPairedInitials(pairedInitials(32))
     const narrowAvatars = await avatars.evaluate((element) => ({
       width: element.getBoundingClientRect().width,
       fits: element.scrollWidth <= element.clientWidth,

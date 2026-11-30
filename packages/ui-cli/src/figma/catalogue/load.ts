@@ -21,7 +21,7 @@ import {
 } from "../snapshot.ts"
 import {
   fetchFigmaSnapshot,
-  fetchLocalVariables,
+  fetchLocalTokens,
   writeFigmaSnapshot,
   type FigmaSnapshot,
 } from "../rest.ts"
@@ -29,6 +29,8 @@ import { prepareCatalogueRefresh } from "../catalogue-refresh.ts"
 import { deltaHasChange } from "../work-set.ts"
 import {
   compareTokenDrift,
+  foundationEvidence,
+  foundationRefs,
   formatTokenDrift,
   messageOf,
   readTokenManifest,
@@ -333,7 +335,9 @@ async function readTokenDrift(
     return null
   }
   try {
-    return compareTokenDrift(manifest, await fetchLocalVariables(manifest.fileKey, token))
+    const live = await fetchLocalTokens(manifest.fileKey, token)
+    out.push(...foundationEvidence(workspace, live))
+    return compareTokenDrift(manifest, live, foundationRefs(workspace))
   } catch (error) {
     out.push(`token drift: unavailable — ${messageOf(error)}`)
     return null

@@ -29,6 +29,7 @@ import path from "node:path"
 import { z } from "zod"
 
 import { formatJson, readJson, writeJson } from "../lib/json.ts"
+import { round2 } from "../lib/round.ts"
 import type { Workspace } from "../adapters/workspace.ts"
 import { cssDeclarations, normalizeValue } from "../checks/foundation-styles.ts"
 import { report, type CheckReport } from "../checks/report.ts"
@@ -99,7 +100,10 @@ const EXCLUDED_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^Grey\//, "legacy Material palette outside the MUI Italia collections"],
   [/^Background\//, "legacy alias superseded by Color/Surface/*"],
   [/^Common\//, "legacy alias superseded by Color/Neutrals/*"],
-  [/^(?:XS Mobile|MD Tablet|LG Desktop)$/, "duplicate shorthand of Device/*"],
+  [
+    /^(?:XS Mobile|SM Tablet|MD Tablet|LG Desktop|XL Desktop)$/,
+    "duplicate shorthand of Device/* and of the breakpoints",
+  ],
   [/^Device\//, "layout sizes, not runtime CSS tokens"],
   [/^radius-\d+$/, "shorthand duplicate of Foundations/radius-*"],
   [/^Shadow\//, "duplicate of Shadow 32"],
@@ -118,6 +122,29 @@ const EXCLUDED_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
     "Blu Italia brand surface, not consumed by the shipped components",
   ],
   [/^spacing\//, "component-specific float pending a consumer"],
+  // The device and geometry floats Figma publishes beside the token layer: a
+  // layout size or a measurement the components already set from a foundation,
+  // so keeping them would publish the same value under a second name.
+  [
+    /^Height\/(?:Big|Small)$/,
+    "minimum viewport height at the small-device breakpoints: a layout size, like Device/*",
+  ],
+  [/^radius\/container$/, "8px, already published as Foundations/radius-8"],
+  [/^Shadow 16$/, "16px drop shadow, carried as the shadow-16 foundation"],
+  [/^space\/field-padding-x$/, "12px, the spacing-12 foundation"],
+  [/^space\/(?:field-gap|field-padding-y)$/, "8px, the spacing-8 foundation"],
+  [/^size\/chip-height$/, "component geometry of the Multiselect Counter library"],
+  [/^size\/field-height$/, "48px, the value the size-control-48 foundation already carries"],
+  // Hidden drafts: a working copy inside the file, never published. Figma can
+  // hold two variables under one name, so the published twin is what the
+  // manifest carries and the draft is left out rather than shadowing it.
+  [/^Avatar\//, "hidden draft, not published"],
+  [/^Black\/(?:100|200)$/, "hidden draft overlay alphas, not published"],
+  [/^Depth\//, "hidden draft depth scale, not published"],
+  [/^Device width$/, "hidden draft of a mobile frame width: a layout size, like Device/*"],
+  [/^Divider\//, "hidden draft alias of Color/Neutrals/Grey 100, not published"],
+  [/^Space\//, "hidden draft spacing namespace, not published"],
+  [/^Unit\//, "hidden draft spacing unit superseded by the spacing foundations"],
 ]
 
 // The source Titillio family is bundled directly from the pagopa/titillio
@@ -128,6 +155,7 @@ const EXCLUDED_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
 const BUNDLED_FAMILIES: Record<string, string> = {
   Titillio: "Titillio",
   "DM Mono": "DM Mono (not bundled)",
+  Caveat: "Caveat (not bundled)",
 }
 const BUNDLED_WEIGHTS: Record<number, number> = { 400: 400, 500: 600, 600: 700 }
 
@@ -158,12 +186,10 @@ const CSS_NAME_OVERRIDES: Record<string, string> = {
 const FAMILY_ALIASES: Record<string, string> = {
   Titillio: "sans",
   "DM Mono": "mono",
+  Caveat: "handwriting",
 }
 
 export const TYPOGRAPHY_ALIASES: Record<string, string> = {
-  "Headings/Hero": "hero",
-  "Headings/H3": "h3",
-  "Headings/H4": "h4",
   "Heading/XXL title": "title-xxl",
   "Heading/XL title": "title-xl",
   "Heading/LG title": "title-lg",
@@ -178,17 +204,22 @@ export const TYPOGRAPHY_ALIASES: Record<string, string> = {
   "Heading/XS title • Mobile": "title-xs-mobile",
   "Body/Body": "body",
   "Body/Body SB": "body-sb",
+  "Body/Body Big": "body-big",
   "Body/Body Big SB": "body-big-sb",
   "Body/Body Small": "body-small",
+  "Body/Body Small SB": "body-small-sb",
+  "Body/Handwriting": "handwriting",
   "Body/Link": "body-link",
+  "Body/Link mini": "body-link-mini",
   "Body/Mono": "mono",
   "Label & Caption/Label": "label",
   "Label & Caption/Label SB": "label-sb",
   "Label & Caption/Label Mini": "label-mini",
   "Label & Caption/Label Mini SB": "label-mini-sb",
   "Label & Caption/Label overline": "label-overline",
-  "Label & Caption/Caption": "caption",
-  "Label & Caption/Caption SB": "caption-sb",
+  "Label & Caption/Label overline Small": "label-overline-small",
+  "Label & Caption/Caption Big": "caption",
+  "Label & Caption/Caption Small SB": "caption-sb",
   "Label & Caption/Caption uppercase": "caption-uppercase",
   "Label & Caption/Button": "button",
 }
@@ -369,22 +400,21 @@ function parseFloat(raw: string, name: string): number {
 
 function parseTypography(raw: string, name: string): TypographyValue {
   const match =
-    /^Font\(\s*family:\s*"([^"]+)",\s*style:\s*([^,]+),\s*size:\s*([\d.]+),\s*weight:\s*(\d+),\s*lineHeight:\s*([\d.]+),\s*letterSpacing:\s*(-?[\d.]+)\s*\)$/.exec(
+    /^Font\(\s*family:\s*"([^"]+)",\s*style:\s*([^,]+),\s*size:\s*([\d.]+),\s*weight:\s*(\d+),\s*lineHeight:\s*([\d.]+)(%?),\s*letterSpacing:\s*(-?[\d.]+)\s*\)$/.exec(
       raw.trim(),
     )
   if (!match) throw new Error(`${name}: unsupported typography value ${raw}`)
-  const [, family, style, size, weight, lineHeight, letterSpacing] = match
+  const [, family, style, size, weight, lineHeight, percent, letterSpacing] = match
   const height = Number(lineHeight ?? 0)
-  const pixels = Number(size ?? 0)
   return {
     family: family ?? "",
     style: (style ?? "").trim(),
-    size: pixels,
+    size: Number(size ?? 0),
     weight: Number(weight),
-    // Figma stores percentage line heights (100) for a few styles; a height
-    // that far exceeds the font size can only be a multiplier.
-    lineHeight: height > pixels * 3 ? height / 100 : height,
-    lineHeightUnit: height > pixels * 3 ? "multiplier" : "pixels",
+    // The unit is carried by the value rather than guessed from its size: on a
+    // short style a ratio and a pixel height are the same number.
+    lineHeight: percent ? round2(height / 100) : height,
+    lineHeightUnit: percent ? "multiplier" : "pixels",
     letterSpacing: Number(letterSpacing ?? 0),
   }
 }
@@ -410,6 +440,28 @@ function parseEffect(raw: string, name: string): z.infer<typeof EffectValueSchem
     })
   if (!effects.length) throw new Error(`${name}: empty effect value`)
   return effects
+}
+
+/**
+ * The same effects a foundation records, compared on the parsed value: the
+ * style's text and the foundation's array are two shapes of one value, and a
+ * string comparison would report an equivalent pair as moved.
+ */
+function sameEffects(actual: z.infer<typeof EffectValueSchema>, expected: unknown): boolean {
+  const parsed = EffectValueSchema.safeParse(expected)
+  if (!parsed.success || parsed.data.length !== actual.length) return false
+  return actual.every((effect, index) => {
+    const other = parsed.data[index]
+    return (
+      other !== undefined &&
+      effect.type === other.type &&
+      effect.color === other.color &&
+      effect.radius === other.radius &&
+      effect.spread === other.spread &&
+      effect.offset.x === other.offset.x &&
+      effect.offset.y === other.offset.y
+    )
+  })
 }
 
 function classify(
@@ -679,8 +731,8 @@ function familyTokens(manifest: Manifest, stylesheet: string, file: string): Sem
 }
 
 // The text styles, under the alias the theme utilities already carry: a host
-// reading `--pui-text-hero-size` and the author of `text-hero` read the same
-// scale.
+// reading `--pui-text-title-xs-size` and the author of `text-title-xs` read the
+// same scale.
 function textTokens(entries: ManifestEntry[]): SemanticToken[] {
   const tokens: SemanticToken[] = []
   for (const entry of entries.filter(isTypographyEntry)) {
@@ -1133,6 +1185,121 @@ function readFoundations(paths: TokenPaths): z.infer<typeof FoundationsFileSchem
   return parseSchema(FoundationsFileSchema, readJson(paths.foundations), paths.foundations)
 }
 
+/**
+ * The Figma ids the foundations already publish. A `figma-asset` foundation is
+ * a token with a name but not a manifest variable, so the drift must not read
+ * its live variable or style as an arrival the run should pin. Every id this
+ * returns is a citation `foundationEvidence` re-validates, whatever the
+ * foundation's origin: covering an id and never looking at it again would only
+ * move the blind spot.
+ */
+export function foundationRefs(workspace: Workspace): string[] {
+  // A pinned manifest without a deduced layer is a valid state: nothing is
+  // covered, and the drift is reported as usual.
+  if (!fs.existsSync(tokenPaths(workspace).foundations)) return []
+  return Object.values(readFoundations(tokenPaths(workspace)).entries)
+    .filter(citesPublishedId)
+    .map((entry) => entry.source.ref)
+    .filter((ref): ref is string => typeof ref === "string")
+}
+
+// The two Figma objects a live read can resolve by key. A foundation citing a
+// node or a code path cites something the variables read never carries, so it
+// is neither covered nor re-validated here.
+const PUBLISHED_KINDS = new Set(["variable", "style"])
+
+function citesPublishedId(entry: FoundationEntry): boolean {
+  return PUBLISHED_KINDS.has(entry.source.kind) && typeof entry.source.ref === "string"
+}
+
+// How a published variable would be named if it carried a foundation's value.
+const CATEGORY_HINTS: Record<string, RegExp> = {
+  spacing: /space|padding|gap|inset/i,
+  size: /size|height|width/i,
+  radius: /radius|corner/i,
+  breakpoint: /breakpoint|device/i,
+  container: /container/i,
+  // Depth/0 is a hidden draft the curation drops and no z-index variable is
+  // published, so the scan looks only for a name the file could actually carry.
+  "z-index": /z[-/]/,
+}
+
+/**
+ * Whether the deduced layer still holds. A foundation that cites a published
+ * variable or style is re-validated against the live read: a value that moved,
+ * or an id that disappeared, is reported. A foundation the file now publishes
+ * is reported as a candidate to promote. Both are report-only — promoting a
+ * value is a reviewed act, not something a weekly run decides.
+ */
+export function foundationEvidence(
+  workspace: Workspace,
+  live: { variables: Record<string, string>; ids: Record<string, unknown> },
+): string[] {
+  const paths = tokenPaths(workspace)
+  if (!fs.existsSync(paths.foundations)) return []
+  const entries = Object.values(readFoundations(paths).entries)
+  const byKey = new Map<string, string>()
+  for (const [name, id] of Object.entries(live.ids)) {
+    if (typeof id !== "object" || id === null) continue
+    if (!("key" in id) || typeof id.key !== "string") continue
+    byKey.set(id.key, name)
+  }
+  const numeric = (name: string): number | null => {
+    const value = Number(live.variables[name])
+    return live.variables[name] !== undefined && Number.isFinite(value) ? value : null
+  }
+
+  const cited = entries.filter(citesPublishedId)
+  const stale: string[] = []
+  for (const entry of cited) {
+    const ref = entry.source.ref ?? ""
+    const name = byKey.get(ref)
+    if (name === undefined) {
+      stale.push(`${entry.name} cites ${ref}, which is no longer published`)
+      continue
+    }
+    const text = live.variables[name]
+    // A style's value is typed and the foundations keep it parsed, so the
+    // comparison is on the parsed live text rather than on the two strings.
+    const agrees =
+      entry.source.kind === "style"
+        ? text !== undefined && sameEffects(parseEffect(text, name), entry.value)
+        : numeric(name) === entry.value
+    if (!agrees) stale.push(`${entry.name} cites ${name}, which now carries ${text ?? "nothing"}`)
+  }
+
+  // A value alone says nothing: 1 is a spacing step and a depth step. A
+  // candidate is the same number under a name that speaks the same category —
+  // and a name the curation drops is nobody's candidate: a hidden draft Figma
+  // does not publish is not a foundation waiting to be promoted.
+  const promoted: string[] = []
+  for (const entry of entries) {
+    if (typeof entry.value !== "number" || cited.includes(entry)) continue
+    const hint = CATEGORY_HINTS[entry.category]
+    if (!hint) continue
+    const match = Object.keys(live.variables)
+      .sort()
+      .find((name) => !excludedReason(name) && hint.test(name) && numeric(name) === entry.value)
+    if (match) promoted.push(`${entry.name} ${entry.value} = ${match}`)
+  }
+
+  const lines = [
+    cited.length
+      ? `foundations: ${cited.length} derived ${
+          cited.length === 1 ? "entry cites" : "entries cite"
+        } a Figma variable or style, ${stale.length ? `${stale.length} stale` : "all still agreeing"}`
+      : "foundations: no derived entry cites a Figma variable or style yet",
+  ]
+  for (const line of stale) lines.push(`  stale: ${line}`)
+  if (promoted.length)
+    lines.push(
+      `  report only, the file now publishes ${promoted.length} derived ${
+        promoted.length === 1 ? "value" : "values"
+      }: ${promoted.join(" · ")}`,
+    )
+  return lines
+}
+
 type PriorToken = {
   id?: string
   name?: string
@@ -1565,8 +1732,15 @@ const sameTokenValue = (a: unknown, b: unknown): boolean =>
  * in one vector: a renamed variable is not also reported as changed, because
  * the next run compares its value under the new name.
  */
-export function compareTokenDrift(manifest: Manifest | null, snapshot: TokenSnapshot): TokenDrift {
+export function compareTokenDrift(
+  manifest: Manifest | null,
+  snapshot: TokenSnapshot,
+  covered: readonly string[] = [],
+): TokenDrift {
   const committed = manifest?.variables ?? {}
+  // A foundation carries no manifest variable, so its live id is neither
+  // added nor removed here: the foundation file owns that name.
+  const coveredIds = new Set(covered)
   const byId = new Map<string, PriorToken>()
   const byName = new Map<string, PriorToken>()
   for (const [id, entry] of Object.entries(committed)) {
@@ -1590,6 +1764,7 @@ export function compareTokenDrift(manifest: Manifest | null, snapshot: TokenSnap
   for (const [id, entry] of Object.entries(live)) {
     // A live read without a published key falls back to `local:<name>`; the
     // committed name is what says the two are the same variable.
+    if (coveredIds.has(id)) continue
     const prior = committed[id] ?? byName.get(entry.name)
     if (!prior) {
       added.push({ id, name: entry.name, type: entry.type, value: entry.value })

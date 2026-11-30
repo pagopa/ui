@@ -1,12 +1,23 @@
 {
   "schemaVersion": 2,
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "syncedAt": "2026-10-12",
+  "syncedAt": "2026-11-30",
   "source": {
-    "method": "figma-mcp-get_variable_defs",
-    "libraries": ["MUI Italia Next - Design System"],
-    "note": "Resolved variable values from the published component roots, the design-token documentation nodes (.Pantone, .Regole spaziatura, .Design-token) and the foundation pages (color pantone columns, typography scale). Legacy namespaces are captured so the curation policy records why they are excluded.",
-    "ids": "figma-mcp-search_design_system (published keys) 2026-10-16"
+    "method": "rest-variables-local + rest-file-styles + rest-file-nodes",
+    "ids": "published keys from REST /variables/local and /files/<key>/styles, 2026-11-30",
+    "libraries": [
+      "Breakpoints",
+      "Collection 1",
+      "Color Primitives",
+      "Design tokens",
+      "Device size",
+      "Foundation",
+      "Multiselect Counter / Geometry",
+      "Size",
+      "Spacing",
+      "Variable collection"
+    ],
+    "note": "Every local colour and float variable and every published TEXT and EFFECT style, read over REST together with the source node each style names. A style is a token like a variable: it publishes a key, carries a value and retires by disappearing. The GRID styles are layout, not tokens; a value that belongs to the foundation layer is recorded in the exclusions with the reason, and a name the designer keeps hidden is left out as an unpublished draft."
   },
   "variables": {
     "002fc5cf2f2cdbee6ef3c9ed3f3810537119b1e0": {
@@ -54,6 +65,24 @@
       "cssName": "figma-body-big-sb",
       "alias": "body-big-sb"
     },
+    "080132f88137fa713b7117f7d269fb6218da187a": {
+      "id": "080132f88137fa713b7117f7d269fb6218da187a",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Body Small SB",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Semibold",
+        "size": 14,
+        "weight": 500,
+        "lineHeight": 20,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-small-sb",
+      "alias": "body-small-sb"
+    },
     "088a5eb99887c2c534745da73b4be302ab05cf4c": {
       "id": "088a5eb99887c2c534745da73b4be302ab05cf4c",
       "idKind": "variable",
@@ -80,6 +109,15 @@
       "type": "COLOR",
       "value": "#614c15",
       "cssName": "figma-color-chip-warning-outline"
+    },
+    "0a6da53f4b9bffb48c01a4070552a2bcf6a4f23c": {
+      "id": "0a6da53f4b9bffb48c01a4070552a2bcf6a4f23c",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Blu Italia/Blu Italia 850",
+      "type": "COLOR",
+      "value": "#001f3d",
+      "cssName": "figma-color-blu-italia-blu-italia-850"
     },
     "0c775ebe8b1bee5b2b2a163e3ebef56dd23c3f22": {
       "id": "0c775ebe8b1bee5b2b2a163e3ebef56dd23c3f22",
@@ -108,6 +146,24 @@
       "cssName": "figma-body-mono",
       "alias": "mono"
     },
+    "0d8edc6abe0bfd1781b475418d06d8b82b2e057c": {
+      "id": "0d8edc6abe0bfd1781b475418d06d8b82b2e057c",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Turquoise/Turquoise 850",
+      "type": "COLOR",
+      "value": "#003b3d",
+      "cssName": "figma-color-turquoise-850"
+    },
+    "0dd34a0f20233a259800b6a54b873144a8a266c3": {
+      "id": "0dd34a0f20233a259800b6a54b873144a8a266c3",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Status Warning/Warning 500",
+      "type": "COLOR",
+      "value": "#ffcb46",
+      "cssName": "figma-color-status-warning-500"
+    },
     "0dffbe7f221f77ceadbecebe8aab0a6b36f03e13": {
       "id": "0dffbe7f221f77ceadbecebe8aab0a6b36f03e13",
       "idKind": "style",
@@ -134,6 +190,42 @@
       "type": "COLOR",
       "value": "#0e0f1359",
       "cssName": "figma-color-surface-overlay"
+    },
+    "0f64d3d465e2f594bbc25dc227b2caa5049c76e4": {
+      "id": "0f64d3d465e2f594bbc25dc227b2caa5049c76e4",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Han Purple/Han Purple 250",
+      "type": "COLOR",
+      "value": "#ccb9f7",
+      "cssName": "figma-color-han-purple-han-purple-250"
+    },
+    "0f7c32fddf2d776d9c30ffd7092bc02e76f03e34": {
+      "id": "0f7c32fddf2d776d9c30ffd7092bc02e76f03e34",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Handwriting",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Caveat",
+        "style": "Regular",
+        "size": 18,
+        "weight": 400,
+        "lineHeight": 24,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-handwriting",
+      "alias": "handwriting"
+    },
+    "10714ea7b7adb5aad7a0f5079967f42d78fe0d8f": {
+      "id": "10714ea7b7adb5aad7a0f5079967f42d78fe0d8f",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Button/Text button disabled",
+      "type": "COLOR",
+      "value": "#555c70",
+      "cssName": "figma-color-button-text-button-disabled"
     },
     "1117d7049575c8b23f6d32323cf951905a163ffe": {
       "id": "1117d7049575c8b23f6d32323cf951905a163ffe",
@@ -234,6 +326,15 @@
       "value": "#ffd9d9",
       "cssName": "figma-color-status-error-100"
     },
+    "2276ff8718bee98e6fdc6a9a90f4e3dbddfdcbb5": {
+      "id": "2276ff8718bee98e6fdc6a9a90f4e3dbddfdcbb5",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Status Success/Success 500",
+      "type": "COLOR",
+      "value": "#6cc66a",
+      "cssName": "figma-color-status-success-500"
+    },
     "22c36d2ede90415da046657d05679516438f6585": {
       "id": "22c36d2ede90415da046657d05679516438f6585",
       "idKind": "style",
@@ -260,6 +361,33 @@
       "type": "COLOR",
       "value": "#d13333",
       "cssName": "figma-color-chip-error-outline"
+    },
+    "2727247ee59008f4eb2d1944e114c9bca1005d7c": {
+      "id": "2727247ee59008f4eb2d1944e114c9bca1005d7c",
+      "idKind": "variable",
+      "idLibrary": null,
+      "name": "Color/Icon/Disabled icon",
+      "type": "COLOR",
+      "value": "#bbc2d6",
+      "cssName": "figma-color-icon-disabled-icon"
+    },
+    "27c4d7ee29016f3e94ef2f5284270065f6d78144": {
+      "id": "27c4d7ee29016f3e94ef2f5284270065f6d78144",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Turquoise/Turquoise 500",
+      "type": "COLOR",
+      "value": "#00c5ca",
+      "cssName": "figma-color-turquoise-500"
+    },
+    "28771ab91adf0f219b6412f9478ecc10213974b5": {
+      "id": "28771ab91adf0f219b6412f9478ecc10213974b5",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Button/Button error pressed",
+      "type": "COLOR",
+      "value": "#a82929",
+      "cssName": "figma-color-button-error-pressed"
     },
     "2948e1a8248a9a6bbacb883b89f6e0800a14ad40": {
       "id": "2948e1a8248a9a6bbacb883b89f6e0800a14ad40",
@@ -305,6 +433,24 @@
       },
       "cssName": "figma-heading-md-title",
       "alias": "title-md"
+    },
+    "2a72207b11717fbb44c91887da0080f245ce202a": {
+      "id": "2a72207b11717fbb44c91887da0080f245ce202a",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Blu Italia/Blu Italia 50",
+      "type": "COLOR",
+      "value": "#dcebfa",
+      "cssName": "figma-color-blu-italia-blu-italia-50"
+    },
+    "2fb9035cb546aeb9a8e555e28b8abb87b5406d9a": {
+      "id": "2fb9035cb546aeb9a8e555e28b8abb87b5406d9a",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Turquoise/Turquoise 100",
+      "type": "COLOR",
+      "value": "#c2f3f4",
+      "cssName": "figma-color-turquoise-100"
     },
     "31e324a95c51d1f88835fd8350e5ae1628dddb22": {
       "id": "31e324a95c51d1f88835fd8350e5ae1628dddb22",
@@ -405,6 +551,15 @@
       "cssName": "figma-body-link",
       "alias": "body-link"
     },
+    "3e712ad1614052f522c9450a4f41fb374d021ae6": {
+      "id": "3e712ad1614052f522c9450a4f41fb374d021ae6",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Blu Italia/Blu Italia 600",
+      "type": "COLOR",
+      "value": "#0052a3",
+      "cssName": "figma-color-blu-italia-blu-italia-600"
+    },
     "40d5891a2f40856f899986857126300ba6689e8b": {
       "id": "40d5891a2f40856f899986857126300ba6689e8b",
       "idKind": "variable",
@@ -504,23 +659,14 @@
       "value": "#fff5da",
       "cssName": "figma-color-status-warning-100"
     },
-    "51a275aa04447423c8c649a29c7f4eaf592e5a6c": {
-      "id": "51a275aa04447423c8c649a29c7f4eaf592e5a6c",
-      "idKind": "style",
-      "idLibrary": "App IO - Design System",
-      "name": "Headings/H3",
-      "type": "TYPOGRAPHY",
-      "value": {
-        "family": "Titillio",
-        "style": "Semibold",
-        "size": 22,
-        "weight": 500,
-        "lineHeight": 33,
-        "lineHeightUnit": "pixels",
-        "letterSpacing": 0
-      },
-      "cssName": "figma-headings-h3",
-      "alias": "h3"
+    "51ce40bbb0a77e7e224795e1aa946465f1d4ecd4": {
+      "id": "51ce40bbb0a77e7e224795e1aa946465f1d4ecd4",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Blu Italia/Blu Italia 100",
+      "type": "COLOR",
+      "value": "#c4dcf5",
+      "cssName": "figma-color-blu-italia-blu-italia-100"
     },
     "5367ab72a350b01c0b4a4866d070298ce386ad0f": {
       "id": "5367ab72a350b01c0b4a4866d070298ce386ad0f",
@@ -531,6 +677,24 @@
       "value": "#427940",
       "cssName": "figma-color-status-success-700"
     },
+    "546b706b6b1284c5239d3bdf3d74454b9a660cbb": {
+      "id": "546b706b6b1284c5239d3bdf3d74454b9a660cbb",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Button/Button primary pressed",
+      "type": "COLOR",
+      "value": "#0932b6",
+      "cssName": "figma-color-button-primary-pressed"
+    },
+    "5599b375014f70269465a39b685acf2ae19c787b": {
+      "id": "5599b375014f70269465a39b685acf2ae19c787b",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Turquoise/Turquoise 150",
+      "type": "COLOR",
+      "value": "#aaeeef",
+      "cssName": "figma-color-turquoise-150"
+    },
     "55bb71885f47de20985018d81c81aa53295e38ce": {
       "id": "55bb71885f47de20985018d81c81aa53295e38ce",
       "idKind": "variable",
@@ -539,24 +703,6 @@
       "type": "COLOR",
       "value": "#ffffff",
       "cssName": "figma-color-surface-primary"
-    },
-    "5844e5f62d9a67db7dc3d5c1e3fa6cc3fb5cab9e": {
-      "id": "5844e5f62d9a67db7dc3d5c1e3fa6cc3fb5cab9e",
-      "idKind": "style",
-      "idLibrary": "App IO - Design System",
-      "name": "Headings/H4",
-      "type": "TYPOGRAPHY",
-      "value": {
-        "family": "Titillio",
-        "style": "Semibold",
-        "size": 20,
-        "weight": 500,
-        "lineHeight": 24,
-        "lineHeightUnit": "pixels",
-        "letterSpacing": 0
-      },
-      "cssName": "figma-headings-h4",
-      "alias": "h4"
     },
     "5a3ab2e6e0ea3edadd41dd6be521be671e6ca2b6": {
       "id": "5a3ab2e6e0ea3edadd41dd6be521be671e6ca2b6",
@@ -575,6 +721,24 @@
       "type": "COLOR",
       "value": "#ffd9d9",
       "cssName": "figma-color-chip-error-filled"
+    },
+    "5df9200cf2257cd09d35e750f581ae15b7a2dff9": {
+      "id": "5df9200cf2257cd09d35e750f581ae15b7a2dff9",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Body Big",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Regular",
+        "size": 18,
+        "weight": 400,
+        "lineHeight": 26,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-big",
+      "alias": "body-big"
     },
     "5e00e06cf85254be3f651fbcd62a65e412a5402d": {
       "id": "5e00e06cf85254be3f651fbcd62a65e412a5402d",
@@ -612,45 +776,14 @@
       "value": "#0b3ee3",
       "cssName": "figma-color-button-primary"
     },
-    "66b7508a73ec616c936535c74e12cd4f7df51a9c": {
-      "id": "66b7508a73ec616c936535c74e12cd4f7df51a9c",
-      "idKind": "style",
+    "667fd588e4270c09856ab55e52024ecf62e0e5a2": {
+      "id": "667fd588e4270c09856ab55e52024ecf62e0e5a2",
+      "idKind": "variable",
       "idLibrary": "MUI Italia Next - Design System",
-      "name": "Elevation/6",
-      "type": "EFFECT",
-      "value": [
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 1
-          },
-          "radius": 18,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b550d",
-          "offset": {
-            "x": 0,
-            "y": 6
-          },
-          "radius": 10,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 3
-          },
-          "radius": 5,
-          "spread": -1
-        }
-      ],
-      "cssName": "figma-elevation-6"
+      "name": "Color/Button/Button primary contrast disabled",
+      "type": "COLOR",
+      "value": "#9db2f4",
+      "cssName": "figma-color-button-primary-contrast-disabled"
     },
     "68d1e07105fb47da394f5d713b92299a444c6fc8": {
       "id": "68d1e07105fb47da394f5d713b92299a444c6fc8",
@@ -660,6 +793,15 @@
       "type": "COLOR",
       "value": "#0e0f13",
       "cssName": "figma-color-text-heading"
+    },
+    "6c4b0f02a1107a20e0c51a9e40ea56e0a5fdb066": {
+      "id": "6c4b0f02a1107a20e0c51a9e40ea56e0a5fdb066",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Button/Button secondary contrast pressed",
+      "type": "COLOR",
+      "value": "#0e0f1359",
+      "cssName": "figma-color-button-secondary-contrast-pressed"
     },
     "6cba65fd3dac296807083c2472312182aafe6b1c": {
       "id": "6cba65fd3dac296807083c2472312182aafe6b1c",
@@ -706,46 +848,6 @@
       "value": "#0e0f1399",
       "cssName": "figma-color-opacity-black-60"
     },
-    "728687c06c4c33691f6d52d55abd324b1c26346a": {
-      "id": "728687c06c4c33691f6d52d55abd324b1c26346a",
-      "idKind": "style",
-      "idLibrary": "MUI Italia Next - Design System",
-      "name": "Elevation/1",
-      "type": "EFFECT",
-      "value": [
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 1
-          },
-          "radius": 3,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b550d",
-          "offset": {
-            "x": 0,
-            "y": 1
-          },
-          "radius": 1,
-          "spread": 0
-        },
-        {
-          "type": "DROP_SHADOW",
-          "color": "#002b551a",
-          "offset": {
-            "x": 0,
-            "y": 2
-          },
-          "radius": 1,
-          "spread": -1
-        }
-      ],
-      "cssName": "figma-elevation-1"
-    },
     "755838853bc4cbd6339eedb20c59117ad81c0b48": {
       "id": "755838853bc4cbd6339eedb20c59117ad81c0b48",
       "idKind": "variable",
@@ -763,6 +865,33 @@
       "type": "COLOR",
       "value": "#a5822a",
       "cssName": "figma-color-icon-warning-icon"
+    },
+    "7801177dd13540b6f5ce0758f30553083a01d87c": {
+      "id": "7801177dd13540b6f5ce0758f30553083a01d87c",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Blu Italia/Blu Italia 500",
+      "type": "COLOR",
+      "value": "#0066cc",
+      "cssName": "figma-color-blu-italia-blu-italia-500"
+    },
+    "794507204505e661ba8c2522304debcc3089e14c": {
+      "id": "794507204505e661ba8c2522304debcc3089e14c",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Body/Link mini",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Semibold",
+        "size": 14,
+        "weight": 500,
+        "lineHeight": 20,
+        "lineHeightUnit": "pixels",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-body-link-mini",
+      "alias": "body-link-mini"
     },
     "7976ab70a190ec8c7c49402b36bfe9a29b9f3fa3": {
       "id": "7976ab70a190ec8c7c49402b36bfe9a29b9f3fa3",
@@ -885,7 +1014,7 @@
       "id": "8a08aa3c105e423c4fee7d74c448a1e3fa5c1009",
       "idKind": "style",
       "idLibrary": "MUI Italia Next - Design System",
-      "name": "Label & Caption/Caption",
+      "name": "Label & Caption/Caption Big",
       "type": "TYPOGRAPHY",
       "value": {
         "family": "Titillio",
@@ -898,6 +1027,15 @@
       },
       "cssName": "figma-label-caption",
       "alias": "caption"
+    },
+    "8c8391fdafdb94b1cfc2864c974189542218ff29": {
+      "id": "8c8391fdafdb94b1cfc2864c974189542218ff29",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Han Purple/Han Purple 850",
+      "type": "COLOR",
+      "value": "#1a0744",
+      "cssName": "figma-color-han-purple-han-purple-850"
     },
     "8cc9863a27d6450f21df3f86eba2fc5823d37863": {
       "id": "8cc9863a27d6450f21df3f86eba2fc5823d37863",
@@ -917,11 +1055,29 @@
       "value": "#0b3ee3",
       "cssName": "figma-color-progress-linear-track"
     },
+    "9a39b0cd2d0be27ea1f778cdcb85b890beeafbe0": {
+      "id": "9a39b0cd2d0be27ea1f778cdcb85b890beeafbe0",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Button/Button primary disabled",
+      "type": "COLOR",
+      "value": "#d2d6e3",
+      "cssName": "figma-color-button-primary-disabled"
+    },
+    "9cb32b32ba29e93beda4939bd4d4e6cc737e0248": {
+      "id": "9cb32b32ba29e93beda4939bd4d4e6cc737e0248",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Status Info/Info 500",
+      "type": "COLOR",
+      "value": "#6bcffb",
+      "cssName": "figma-color-status-info-500"
+    },
     "a04f647e009060b5c38da4364f527799bd0376b1": {
       "id": "a04f647e009060b5c38da4364f527799bd0376b1",
       "idKind": "style",
       "idLibrary": "MUI Italia Next - Design System",
-      "name": "Label & Caption/Caption SB",
+      "name": "Label & Caption/Caption Small SB",
       "type": "TYPOGRAPHY",
       "value": {
         "family": "Titillio",
@@ -1025,6 +1181,15 @@
       "cssName": "figma-heading-xs-title-mobile",
       "alias": "title-xs-mobile"
     },
+    "a7b780d2d2355ececb66bcc723bd94e7bdfd1422": {
+      "id": "a7b780d2d2355ececb66bcc723bd94e7bdfd1422",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Turquoise/Turquoise 300",
+      "type": "COLOR",
+      "value": "#61dcdf",
+      "cssName": "figma-color-turquoise-300"
+    },
     "a824b3a4e9661f4b043bcdc595e8e4ab9cd42b51": {
       "id": "a824b3a4e9661f4b043bcdc595e8e4ab9cd42b51",
       "idKind": "variable",
@@ -1087,6 +1252,15 @@
       "type": "COLOR",
       "value": "#418daf",
       "cssName": "figma-color-icon-info-icon"
+    },
+    "b502fa9c82de0c03cd621f3bf2b12ff72e4f8f5f": {
+      "id": "b502fa9c82de0c03cd621f3bf2b12ff72e4f8f5f",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Turquoise/Turquoise 50",
+      "type": "COLOR",
+      "value": "#dbf9fa",
+      "cssName": "figma-color-turquoise-50"
     },
     "b537494e407daa312c180eb418ccb57831c1182b": {
       "id": "b537494e407daa312c180eb418ccb57831c1182b",
@@ -1173,7 +1347,7 @@
         "style": "Semibold",
         "size": 14,
         "weight": 500,
-        "lineHeight": 1,
+        "lineHeight": 1.2,
         "lineHeightUnit": "multiplier",
         "letterSpacing": 0
       },
@@ -1197,6 +1371,33 @@
       "type": "COLOR",
       "value": "#0e0f13",
       "cssName": "figma-color-icon-active-decorative-primary"
+    },
+    "c7f9c7f1e093e6482c2d09f38fdf1863e5f3c462": {
+      "id": "c7f9c7f1e093e6482c2d09f38fdf1863e5f3c462",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Status Error/Error 500",
+      "type": "COLOR",
+      "value": "#ff4040",
+      "cssName": "figma-color-status-error-500"
+    },
+    "ca2bb5b9cd29b9877e251bd64522d2b1d173279e": {
+      "id": "ca2bb5b9cd29b9877e251bd64522d2b1d173279e",
+      "idKind": "style",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Label & Caption/Label overline Small",
+      "type": "TYPOGRAPHY",
+      "value": {
+        "family": "Titillio",
+        "style": "Regular",
+        "size": 12,
+        "weight": 400,
+        "lineHeight": 1.2,
+        "lineHeightUnit": "multiplier",
+        "letterSpacing": 0
+      },
+      "cssName": "figma-label-caption-label-overline-small",
+      "alias": "label-overline-small"
     },
     "cad1b6f4df20bb3a69416de15113d019cbfe6226": {
       "id": "cad1b6f4df20bb3a69416de15113d019cbfe6226",
@@ -1224,6 +1425,15 @@
       "type": "COLOR",
       "value": "#0b3ee3",
       "cssName": "figma-color-button-text-button-primary-contrast"
+    },
+    "ccb50ecd472ad0864dd4ad073e8ca6e95151fb7c": {
+      "id": "ccb50ecd472ad0864dd4ad073e8ca6e95151fb7c",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Button/Button primary contrast pressed",
+      "type": "COLOR",
+      "value": "#e7ecfc",
+      "cssName": "figma-color-button-primary-contrast-pressed"
     },
     "cd9103013fbe48f8a4afa4903a6bd0ff72e6c5c8": {
       "id": "cd9103013fbe48f8a4afa4903a6bd0ff72e6c5c8",
@@ -1269,24 +1479,6 @@
       "type": "COLOR",
       "value": "#e1f5fe",
       "cssName": "figma-color-status-info-100"
-    },
-    "d41095c92b7ce3e048ddadbb4740900dee7f9615": {
-      "id": "d41095c92b7ce3e048ddadbb4740900dee7f9615",
-      "idKind": "style",
-      "idLibrary": "App IO - Design System",
-      "name": "Headings/Hero",
-      "type": "TYPOGRAPHY",
-      "value": {
-        "family": "Titillio",
-        "style": "Semibold",
-        "size": 32,
-        "weight": 500,
-        "lineHeight": 48,
-        "lineHeightUnit": "pixels",
-        "letterSpacing": 0
-      },
-      "cssName": "figma-headings-hero",
-      "alias": "hero"
     },
     "d56fcc374dc98b1170ca484e7e7021c4241e3350": {
       "id": "d56fcc374dc98b1170ca484e7e7021c4241e3350",
@@ -1351,6 +1543,33 @@
       "value": "#d13333",
       "cssName": "figma-color-status-error-600"
     },
+    "eb7c2af739fd4af1d11168915ad6e7a31814d009": {
+      "id": "eb7c2af739fd4af1d11168915ad6e7a31814d009",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Icon/Icon button icon",
+      "type": "COLOR",
+      "value": "#0e0f1399",
+      "cssName": "figma-color-icon-button-icon"
+    },
+    "ec6340d7765ea1348ce24ebe92159fb3c09abeb5": {
+      "id": "ec6340d7765ea1348ce24ebe92159fb3c09abeb5",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Progress/Total progress",
+      "type": "COLOR",
+      "value": "#ffffff",
+      "cssName": "figma-color-progress-total-progress"
+    },
+    "ed25a7abc4f48fdd54fcdd209b461b563e3dcab8": {
+      "id": "ed25a7abc4f48fdd54fcdd209b461b563e3dcab8",
+      "idKind": "variable",
+      "idLibrary": "MUI Italia Next - Design System",
+      "name": "Color/Blu Italia/Blu Italia 400",
+      "type": "COLOR",
+      "value": "#3184d6",
+      "cssName": "figma-color-blu-italia-blu-italia-400"
+    },
     "f0e2cf9f231452b8def1ce1bf39fb5f490d43f29": {
       "id": "f0e2cf9f231452b8def1ce1bf39fb5f490d43f29",
       "idKind": "variable",
@@ -1386,19 +1605,11 @@
       "type": "COLOR",
       "value": "#614c15",
       "cssName": "figma-color-status-warning-850"
-    },
-    "local:Color/Icon/Disabled icon": {
-      "id": "local:Color/Icon/Disabled icon",
-      "idKind": "name",
-      "idLibrary": null,
-      "name": "Color/Icon/Disabled icon",
-      "type": "COLOR",
-      "value": "#bbc2d6",
-      "cssName": "figma-color-icon-disabled-icon"
     }
   },
   "foundations": {
     "breakpoint-2xl": {
+      "id": "breakpoint-2xl",
       "name": "Foundations/breakpoint-2xl",
       "type": "FLOAT",
       "value": 1920,
@@ -1414,10 +1625,10 @@
         "namespace": "breakpoint",
         "key": "desktop-xxl"
       },
-      "id": "breakpoint-2xl",
       "cssName": "figma-breakpoint-2xl"
     },
     "breakpoint-lg": {
+      "id": "breakpoint-lg",
       "name": "Foundations/breakpoint-lg",
       "type": "FLOAT",
       "value": 1200,
@@ -1432,10 +1643,10 @@
         "namespace": "breakpoint",
         "key": "desktop"
       },
-      "id": "breakpoint-lg",
       "cssName": "figma-breakpoint-lg"
     },
     "breakpoint-md": {
+      "id": "breakpoint-md",
       "name": "Foundations/breakpoint-md",
       "type": "FLOAT",
       "value": 900,
@@ -1450,10 +1661,10 @@
         "namespace": "breakpoint",
         "key": "tablet-md"
       },
-      "id": "breakpoint-md",
       "cssName": "figma-breakpoint-md"
     },
     "breakpoint-sm": {
+      "id": "breakpoint-sm",
       "name": "Foundations/breakpoint-sm",
       "type": "FLOAT",
       "value": 600,
@@ -1468,10 +1679,10 @@
         "namespace": "breakpoint",
         "key": "tablet"
       },
-      "id": "breakpoint-sm",
       "cssName": "figma-breakpoint-sm"
     },
     "breakpoint-xl": {
+      "id": "breakpoint-xl",
       "name": "Foundations/breakpoint-xl",
       "type": "FLOAT",
       "value": 1536,
@@ -1486,10 +1697,10 @@
         "namespace": "breakpoint",
         "key": "desktop-xl"
       },
-      "id": "breakpoint-xl",
       "cssName": "figma-breakpoint-xl"
     },
     "container-compact": {
+      "id": "container-compact",
       "name": "Foundations/container-compact",
       "type": "FLOAT",
       "value": 448,
@@ -1504,10 +1715,10 @@
         "namespace": "container",
         "key": "compact"
       },
-      "id": "container-compact",
       "cssName": "figma-container-compact"
     },
     "container-narrow": {
+      "id": "container-narrow",
       "name": "Foundations/container-narrow",
       "type": "FLOAT",
       "value": 640,
@@ -1522,10 +1733,10 @@
         "namespace": "container",
         "key": "narrow"
       },
-      "id": "container-narrow",
       "cssName": "figma-container-narrow"
     },
     "container-page": {
+      "id": "container-page",
       "name": "Foundations/container-page",
       "type": "FLOAT",
       "value": 768,
@@ -1540,10 +1751,10 @@
         "namespace": "container",
         "key": "page"
       },
-      "id": "container-page",
       "cssName": "figma-container-page"
     },
     "container-panel": {
+      "id": "container-panel",
       "name": "Foundations/container-panel",
       "type": "FLOAT",
       "value": 512,
@@ -1558,10 +1769,10 @@
         "namespace": "container",
         "key": "panel"
       },
-      "id": "container-panel",
       "cssName": "figma-container-panel"
     },
     "container-tight": {
+      "id": "container-tight",
       "name": "Foundations/container-tight",
       "type": "FLOAT",
       "value": 432,
@@ -1576,10 +1787,10 @@
         "namespace": "container",
         "key": "tight"
       },
-      "id": "container-tight",
       "cssName": "figma-container-tight"
     },
     "container-wide": {
+      "id": "container-wide",
       "name": "Foundations/container-wide",
       "type": "FLOAT",
       "value": 896,
@@ -1594,10 +1805,10 @@
         "namespace": "container",
         "key": "wide"
       },
-      "id": "container-wide",
       "cssName": "figma-container-wide"
     },
     "container-wider": {
+      "id": "container-wider",
       "name": "Foundations/container-wider",
       "type": "FLOAT",
       "value": 1152,
@@ -1612,10 +1823,10 @@
         "namespace": "container",
         "key": "wider"
       },
-      "id": "container-wider",
       "cssName": "figma-container-wider"
     },
     "radius-2": {
+      "id": "radius-2",
       "name": "Foundations/radius-2",
       "type": "FLOAT",
       "value": 2,
@@ -1626,10 +1837,10 @@
         "note": "cornerRadius: 2px appears 19 times in the component roots"
       },
       "reason": "recurring value outside the published 0/8/16/24 scale; no published variable — requested to design",
-      "id": "radius-2",
       "cssName": "figma-radius-2"
     },
     "radius-4": {
+      "id": "radius-4",
       "name": "Foundations/radius-4",
       "type": "FLOAT",
       "value": 4,
@@ -1640,10 +1851,10 @@
         "note": "cornerRadius: 4px appears 116 times in the component roots"
       },
       "reason": "recurring value outside the published 0/8/16/24 scale; no published variable — requested to design",
-      "id": "radius-4",
       "cssName": "figma-radius-4"
     },
     "shadow-16": {
+      "id": "shadow-16",
       "name": "Shadow 16",
       "type": "EFFECT",
       "value": [
@@ -1665,10 +1876,10 @@
         "ref": "49dc4d5e9d1b1f16c457adeedf4e5bbf6eac28dd",
         "note": "Shadow 16 effect style (menu and dropdown elevation)"
       },
-      "id": "shadow-16",
       "cssName": "figma-shadow-16"
     },
     "size-control-40": {
+      "id": "size-control-40",
       "name": "Foundations/size-control-40",
       "type": "FLOAT",
       "value": 40,
@@ -1679,10 +1890,10 @@
         "note": "compact control boxes recur at 40px in the component roots"
       },
       "reason": "compact control height; no published variable — requested to design",
-      "id": "size-control-40",
       "cssName": "figma-size-control-40"
     },
     "size-control-44": {
+      "id": "size-control-44",
       "name": "Foundations/size-control-44",
       "type": "FLOAT",
       "value": 44,
@@ -1693,10 +1904,10 @@
         "note": "44px control boxes recur in the component roots (44 target rule)"
       },
       "reason": "minimum target control height; no published variable — requested to design",
-      "id": "size-control-44",
       "cssName": "figma-size-control-44"
     },
     "size-control-48": {
+      "id": "size-control-48",
       "name": "Foundations/size-control-48",
       "type": "FLOAT",
       "value": 48,
@@ -1707,10 +1918,10 @@
         "note": "48px is the most recurring control box height in the component roots (88 variants)"
       },
       "reason": "default control height; no published variable — requested to design",
-      "id": "size-control-48",
       "cssName": "figma-size-control-48"
     },
     "size-control-56": {
+      "id": "size-control-56",
       "name": "Foundations/size-control-56",
       "type": "FLOAT",
       "value": 56,
@@ -1721,10 +1932,10 @@
         "note": "56px control boxes recur in the component roots"
       },
       "reason": "large control height; no published variable — requested to design",
-      "id": "size-control-56",
       "cssName": "figma-size-control-56"
     },
     "size-icon-16": {
+      "id": "size-icon-16",
       "name": "Foundations/size-icon-16",
       "type": "FLOAT",
       "value": 16,
@@ -1735,10 +1946,10 @@
         "note": "icon boxes recur at 16px in the component roots"
       },
       "reason": "icon size; no published variable — requested to design",
-      "id": "size-icon-16",
       "cssName": "figma-size-icon-16"
     },
     "size-icon-20": {
+      "id": "size-icon-20",
       "name": "Foundations/size-icon-20",
       "type": "FLOAT",
       "value": 20,
@@ -1749,10 +1960,10 @@
         "note": "icon boxes recur at 20px in the component roots"
       },
       "reason": "icon size; no published variable — requested to design",
-      "id": "size-icon-20",
       "cssName": "figma-size-icon-20"
     },
     "size-icon-24": {
+      "id": "size-icon-24",
       "name": "Foundations/size-icon-24",
       "type": "FLOAT",
       "value": 24,
@@ -1763,10 +1974,10 @@
         "note": "24px is the most recurring icon box in the component roots (123 variants)"
       },
       "reason": "default icon size; no published variable — requested to design",
-      "id": "size-icon-24",
       "cssName": "figma-size-icon-24"
     },
     "size-icon-32": {
+      "id": "size-icon-32",
       "name": "Foundations/size-icon-32",
       "type": "FLOAT",
       "value": 32,
@@ -1777,10 +1988,10 @@
         "note": "icon boxes recur at 32px in the component roots"
       },
       "reason": "large icon size; no published variable — requested to design",
-      "id": "size-icon-32",
       "cssName": "figma-size-icon-32"
     },
     "spacing-1": {
+      "id": "spacing-1",
       "name": "Foundations/spacing-1",
       "type": "FLOAT",
       "value": 1,
@@ -1795,10 +2006,10 @@
         "namespace": "spacing",
         "key": "px"
       },
-      "id": "spacing-1",
       "cssName": "figma-spacing-1"
     },
     "spacing-10": {
+      "id": "spacing-10",
       "name": "Foundations/spacing-10",
       "type": "FLOAT",
       "value": 10,
@@ -1813,10 +2024,10 @@
         "namespace": "spacing",
         "key": "2.5"
       },
-      "id": "spacing-10",
       "cssName": "figma-spacing-10"
     },
     "spacing-12": {
+      "id": "spacing-12",
       "name": "Foundations/spacing-12",
       "type": "FLOAT",
       "value": 12,
@@ -1831,10 +2042,10 @@
         "namespace": "spacing",
         "key": "3"
       },
-      "id": "spacing-12",
       "cssName": "figma-spacing-12"
     },
     "spacing-132": {
+      "id": "spacing-132",
       "name": "Foundations/spacing-132",
       "type": "FLOAT",
       "value": 132,
@@ -1849,10 +2060,10 @@
         "namespace": "spacing",
         "key": "33"
       },
-      "id": "spacing-132",
       "cssName": "figma-spacing-132"
     },
     "spacing-14": {
+      "id": "spacing-14",
       "name": "Foundations/spacing-14",
       "type": "FLOAT",
       "value": 14,
@@ -1867,10 +2078,10 @@
         "namespace": "spacing",
         "key": "3.5"
       },
-      "id": "spacing-14",
       "cssName": "figma-spacing-14"
     },
     "spacing-16": {
+      "id": "spacing-16",
       "name": "Foundations/spacing-16",
       "type": "FLOAT",
       "value": 16,
@@ -1886,10 +2097,10 @@
         "namespace": "spacing",
         "key": "4"
       },
-      "id": "spacing-16",
       "cssName": "figma-spacing-16"
     },
     "spacing-2": {
+      "id": "spacing-2",
       "name": "Foundations/spacing-2",
       "type": "FLOAT",
       "value": 2,
@@ -1904,10 +2115,10 @@
         "namespace": "spacing",
         "key": "0.5"
       },
-      "id": "spacing-2",
       "cssName": "figma-spacing-2"
     },
     "spacing-20": {
+      "id": "spacing-20",
       "name": "Foundations/spacing-20",
       "type": "FLOAT",
       "value": 20,
@@ -1922,10 +2133,10 @@
         "namespace": "spacing",
         "key": "5"
       },
-      "id": "spacing-20",
       "cssName": "figma-spacing-20"
     },
     "spacing-24": {
+      "id": "spacing-24",
       "name": "Foundations/spacing-24",
       "type": "FLOAT",
       "value": 24,
@@ -1941,10 +2152,10 @@
         "namespace": "spacing",
         "key": "6"
       },
-      "id": "spacing-24",
       "cssName": "figma-spacing-24"
     },
     "spacing-28": {
+      "id": "spacing-28",
       "name": "Foundations/spacing-28",
       "type": "FLOAT",
       "value": 28,
@@ -1960,10 +2171,10 @@
         "namespace": "spacing",
         "key": "7"
       },
-      "id": "spacing-28",
       "cssName": "figma-spacing-28"
     },
     "spacing-3": {
+      "id": "spacing-3",
       "name": "Foundations/spacing-3",
       "type": "FLOAT",
       "value": 3,
@@ -1978,10 +2189,10 @@
         "namespace": "spacing",
         "key": "0.75"
       },
-      "id": "spacing-3",
       "cssName": "figma-spacing-3"
     },
     "spacing-32": {
+      "id": "spacing-32",
       "name": "Foundations/spacing-32",
       "type": "FLOAT",
       "value": 32,
@@ -1997,10 +2208,10 @@
         "namespace": "spacing",
         "key": "8"
       },
-      "id": "spacing-32",
       "cssName": "figma-spacing-32"
     },
     "spacing-36": {
+      "id": "spacing-36",
       "name": "Foundations/spacing-36",
       "type": "FLOAT",
       "value": 36,
@@ -2016,10 +2227,10 @@
         "namespace": "spacing",
         "key": "9"
       },
-      "id": "spacing-36",
       "cssName": "figma-spacing-36"
     },
     "spacing-4": {
+      "id": "spacing-4",
       "name": "Foundations/spacing-4",
       "type": "FLOAT",
       "value": 4,
@@ -2035,10 +2246,10 @@
         "namespace": "spacing",
         "key": "1"
       },
-      "id": "spacing-4",
       "cssName": "figma-spacing-4"
     },
     "spacing-40": {
+      "id": "spacing-40",
       "name": "Foundations/spacing-40",
       "type": "FLOAT",
       "value": 40,
@@ -2054,10 +2265,10 @@
         "namespace": "spacing",
         "key": "10"
       },
-      "id": "spacing-40",
       "cssName": "figma-spacing-40"
     },
     "spacing-44": {
+      "id": "spacing-44",
       "name": "Foundations/spacing-44",
       "type": "FLOAT",
       "value": 44,
@@ -2073,10 +2284,10 @@
         "namespace": "spacing",
         "key": "11"
       },
-      "id": "spacing-44",
       "cssName": "figma-spacing-44"
     },
     "spacing-48": {
+      "id": "spacing-48",
       "name": "Foundations/spacing-48",
       "type": "FLOAT",
       "value": 48,
@@ -2092,10 +2303,10 @@
         "namespace": "spacing",
         "key": "12"
       },
-      "id": "spacing-48",
       "cssName": "figma-spacing-48"
     },
     "spacing-56": {
+      "id": "spacing-56",
       "name": "Foundations/spacing-56",
       "type": "FLOAT",
       "value": 56,
@@ -2110,10 +2321,10 @@
         "namespace": "spacing",
         "key": "14"
       },
-      "id": "spacing-56",
       "cssName": "figma-spacing-56"
     },
     "spacing-6": {
+      "id": "spacing-6",
       "name": "Foundations/spacing-6",
       "type": "FLOAT",
       "value": 6,
@@ -2128,10 +2339,10 @@
         "namespace": "spacing",
         "key": "1.5"
       },
-      "id": "spacing-6",
       "cssName": "figma-spacing-6"
     },
     "spacing-64": {
+      "id": "spacing-64",
       "name": "Foundations/spacing-64",
       "type": "FLOAT",
       "value": 64,
@@ -2146,10 +2357,10 @@
         "namespace": "spacing",
         "key": "16"
       },
-      "id": "spacing-64",
       "cssName": "figma-spacing-64"
     },
     "spacing-8": {
+      "id": "spacing-8",
       "name": "Foundations/spacing-8",
       "type": "FLOAT",
       "value": 8,
@@ -2165,10 +2376,10 @@
         "namespace": "spacing",
         "key": "2"
       },
-      "id": "spacing-8",
       "cssName": "figma-spacing-8"
     },
     "spacing-80": {
+      "id": "spacing-80",
       "name": "Foundations/spacing-80",
       "type": "FLOAT",
       "value": 80,
@@ -2183,10 +2394,10 @@
         "namespace": "spacing",
         "key": "20"
       },
-      "id": "spacing-80",
       "cssName": "figma-spacing-80"
     },
     "spacing-88": {
+      "id": "spacing-88",
       "name": "Foundations/spacing-88",
       "type": "FLOAT",
       "value": 88,
@@ -2202,10 +2413,10 @@
         "namespace": "spacing",
         "key": "22"
       },
-      "id": "spacing-88",
       "cssName": "figma-spacing-88"
     },
     "z-0": {
+      "id": "z-0",
       "name": "Foundations/z-0",
       "type": "FLOAT",
       "value": 0,
@@ -2220,10 +2431,10 @@
         "namespace": "z-index",
         "key": "0"
       },
-      "id": "z-0",
       "cssName": "figma-z-0"
     },
     "z-10": {
+      "id": "z-10",
       "name": "Foundations/z-10",
       "type": "FLOAT",
       "value": 10,
@@ -2238,10 +2449,10 @@
         "namespace": "z-index",
         "key": "10"
       },
-      "id": "z-10",
       "cssName": "figma-z-10"
     },
     "z-20": {
+      "id": "z-20",
       "name": "Foundations/z-20",
       "type": "FLOAT",
       "value": 20,
@@ -2256,10 +2467,10 @@
         "namespace": "z-index",
         "key": "20"
       },
-      "id": "z-20",
       "cssName": "figma-z-20"
     },
     "z-30": {
+      "id": "z-30",
       "name": "Foundations/z-30",
       "type": "FLOAT",
       "value": 30,
@@ -2274,10 +2485,10 @@
         "namespace": "z-index",
         "key": "30"
       },
-      "id": "z-30",
       "cssName": "figma-z-30"
     },
     "z-50": {
+      "id": "z-50",
       "name": "Foundations/z-50",
       "type": "FLOAT",
       "value": 50,
@@ -2292,41 +2503,61 @@
         "namespace": "z-index",
         "key": "50"
       },
-      "id": "z-50",
       "cssName": "figma-z-50"
     }
   },
   "excluded": {
-    "*NEW* Blue IO/*Blue IO 500": "draft variable outside the published collection",
-    "*NEW* Label/Label small Readex": "draft variable outside the published collection",
-    "Background/Paper": "legacy alias superseded by Color/Surface/*",
-    "Blue IO/Blue IO 500": "legacy MUI Italia namespace without the Color/ prefix",
+    "Avatar/Purple": "hidden draft, not published",
+    "Black/100": "hidden draft overlay alphas, not published",
+    "Black/200": "hidden draft overlay alphas, not published",
     "Button/Button primary": "legacy MUI Italia namespace superseded by Color/Button/*",
+    "Color/Blue IO/Blue IO 100": "App IO library variable, not published by MUI Italia Next",
+    "Color/Blue IO/Blue IO 300": "App IO library variable, not published by MUI Italia Next",
     "Color/Blue IO/Blue IO 500": "App IO library variable, not published by MUI Italia Next",
+    "Color/Blue IO/Blue IO 850": "App IO library variable, not published by MUI Italia Next",
     "Color/Neutri/Black": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 100": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 200": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 300": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 450": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 650": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 700": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 850": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
     "Color/Neutri/White": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
     "Color/Opacity/Black 35": "superseded by Color/Surface/Surface overlay (the documented 35% black overlay)",
-    "Color/Opacity/Grey 850 20": "App IO library opacity variable, not published by MUI Italia Next",
-    "Color/Opacity/Grey 850 60": "App IO library opacity variable, not published by MUI Italia Next",
     "Color/Surface/Surface Blu Italia 50": "Blu Italia brand surface, not consumed by the shipped components",
-    "Common/White": "legacy alias superseded by Color/Neutrals/*",
+    "Color/Surface/Surface skeleton opacity": "unresolved alias without a consumer",
+    "Depth/0": "hidden draft depth scale, not published",
+    "Depth/025": "hidden draft depth scale, not published",
+    "Depth/100": "hidden draft depth scale, not published",
+    "Device width": "hidden draft of a mobile frame width: a layout size, like Device/*",
     "Device/LG Desktop 1200": "layout sizes, not runtime CSS tokens",
     "Device/MD Tablet 900": "layout sizes, not runtime CSS tokens",
+    "Device/SM Tablet 600": "layout sizes, not runtime CSS tokens",
+    "Device/XL Desltop 1536": "layout sizes, not runtime CSS tokens",
     "Device/XS Mobile 320": "layout sizes, not runtime CSS tokens",
-    "Grey/Grey 200": "legacy Material palette outside the MUI Italia collections",
-    "LG Desktop": "duplicate shorthand of Device/*",
-    "MD Tablet": "duplicate shorthand of Device/*",
-    "Neutri/Black": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
-    "Neutri/White": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
-    "radius-8": "shorthand duplicate of Foundations/radius-*",
-    "Shadow/Shadow 32": "duplicate of Shadow 32",
+    "Divider/Divider fill": "hidden draft alias of Color/Neutri/Grey 100, not published",
+    "Height/Big": "minimum viewport height at the small-device breakpoints: a layout size, like Device/*",
+    "Height/Small": "minimum viewport height at the small-device breakpoints: a layout size, like Device/*",
+    "LG Desktop": "duplicate shorthand of Device/* and of the breakpoints",
+    "MD Tablet": "duplicate shorthand of Device/* and of the breakpoints",
+    "radius/container": "8px, already published as Foundations/radius-8",
+    "Shadow 16": "16px drop shadow, carried as the shadow-16 foundation",
+    "size/chip-height": "component geometry of the Multiselect Counter library",
+    "size/field-height": "48px, the value the size-control-48 foundation already carries",
+    "SM Tablet": "duplicate shorthand of Device/* and of the breakpoints",
+    "Space/0": "hidden draft spacing namespace, not published",
+    "space/field-gap": "8px, the spacing-8 foundation",
+    "space/field-padding-x": "12px, the spacing-12 foundation",
+    "space/field-padding-y": "8px, the spacing-8 foundation",
     "spacing/timeline-card-padding-x": "component-specific float pending a consumer",
     "spacing/timeline-card-padding-y": "component-specific float pending a consumer",
     "spacing/timeline-connector-gap": "component-specific float pending a consumer",
     "spacing/timeline-icon-text-gap": "component-specific float pending a consumer",
     "spacing/timeline-indentation": "component-specific float pending a consumer",
-    "Status Error/Error 600": "legacy MUI Italia namespace without the Color/ prefix",
-    "Text/Primary": "legacy MUI Italia namespace superseded by Color/Text/*",
-    "XS Mobile": "duplicate shorthand of Device/*"
+    "Text/Description": "legacy MUI Italia namespace superseded by Color/Text/*",
+    "Unit/Unit-8": "hidden draft spacing unit superseded by the spacing foundations",
+    "XL Desktop": "duplicate shorthand of Device/* and of the breakpoints",
+    "XS Mobile": "duplicate shorthand of Device/* and of the breakpoints"
   }
 }

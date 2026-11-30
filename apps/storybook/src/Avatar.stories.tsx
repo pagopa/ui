@@ -674,7 +674,13 @@ export const PairedImageRecovery: Story = {
     if (!(fallback instanceof HTMLElement))
       throw new Error("Expected the associated image fallback")
     const scale = fallback.getBoundingClientRect().width / fallback.offsetWidth
-    await expect(Number.parseFloat(getComputedStyle(fallback).fontSize) * scale).toBeCloseTo(14, 1)
+    // The compact face carries `text-body-big-sb` (1.125rem); the pair paints it through
+    // the 7/11 face scale, so the glyphs follow the root font size at 11.45px per 16px.
+    const paintedInitials = (rootFontSize: number) => 1.125 * rootFontSize * (7 / 11)
+    await expect(Number.parseFloat(getComputedStyle(fallback).fontSize) * scale).toBeCloseTo(
+      paintedInitials(16),
+      1,
+    )
     const root = document.documentElement
     const previousSize = root.style.fontSize
     const previousPriority = root.style.getPropertyPriority("font-size")
@@ -683,7 +689,7 @@ export const PairedImageRecovery: Story = {
       const resizedScale = fallback.getBoundingClientRect().width / fallback.offsetWidth
       await expect(
         Number.parseFloat(getComputedStyle(fallback).fontSize) * resizedScale,
-      ).toBeCloseTo(28, 1)
+      ).toBeCloseTo(paintedInitials(32), 1)
       await expect(fallback.scrollWidth).toBeLessThanOrEqual(fallback.clientWidth)
     } finally {
       root.style.setProperty("font-size", previousSize, previousPriority)

@@ -125,9 +125,10 @@ jobs:
           branch="figma-drift/$(date -u +%Y-%m-%d)"
           # One read, two halves: the component delta and the token delta are
           # reported by this run, and either one writes the pull request body.
-          # `--tokens` reads the published variables; a token that cannot read
-          # them (see docs/figma-drift-secrets.md) is reported as unavailable
-          # instead of failing the component half.
+          # `--tokens` reads the published variables, the published text and
+          # effect styles, and re-validates the deduced foundation layer against
+          # them; a run that cannot read them (see docs/figma-drift-secrets.md)
+          # is reported as unavailable instead of failing the component half.
           pnpm --filter pagopa-ui-cli exec node src/cli.ts update inventory \
             --rest \
             --save .figma/live-rest.json \

@@ -136,7 +136,9 @@ test("the target rule accepts an expanded 22px action and rejects a bare one", (
 test("the token classification reads the generated scale", () => {
   const index = tokenIndex(workspace)
   assert.equal(classify(index, "type", 18, 2, { lineHeight: 28 }).name, "text-title-xs-mobile")
-  assert.equal(classify(index, "type", 18, 2, { lineHeight: 26 }).name, "text-body-big-sb")
+  // Body Big and its Semibold twin share a size pair, so the regular face is the
+  // name the size-only classification returns.
+  assert.equal(classify(index, "type", 18, 2, { lineHeight: 26 }).name, "text-body-big")
   assert.equal(classify(index, "type", 24, 2, { lineHeight: 32 }).name, "text-title-xs")
   assert.equal(classify(index, "type", 24, 2, { lineHeight: 36 }).name, "text-title-md-mobile")
   assert.equal(classify(index, "type", 20).kind, "token")

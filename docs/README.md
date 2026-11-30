@@ -19,6 +19,7 @@ a page of this tree.
 | Design requests                                 | The questions opened to the design owner and the answers recorded against them           | [pagopa/ui issues](https://github.com/pagopa/ui/issues?q=label%3Astatus%2Fneeds-answer) |
 | [Figma drift handoff](./figma-drift-handoff.md) | The runbook of the weekly drift pull request and the work order it carries               | [figma-drift-handoff.md](./figma-drift-handoff.md)                                      |
 | [Figma drift secrets](./figma-drift-secrets.md) | The delivery tokens, where they live and how they are rotated                            | [figma-drift-secrets.md](./figma-drift-secrets.md)                                      |
+| [Figma drift evidence](./figma-drift/)          | The token drift the last weekly job recorded, the entries an alignment starts from       | [token-drift.json](./figma-drift/token-drift.json)                                      |
 
 ## Decisions
 

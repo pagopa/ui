@@ -26,15 +26,19 @@ interactive states (hover/active) and the brand colours.
   debt until the source publishes them. The remaining brand and avatar values
   (`--pui-navy`, `--pui-navy-deep`, `--pui-brand-cyan`, `--pui-avatar-frame` and
   `--pui-avatar-icon-surface`) are documented extensions, not pending work.
-- **Type scale**: `text-hero`, `text-h3`, `text-h4`, `text-title-*` (xxl to xs,
-  mobile variants included), `text-body*`, `text-mono`, `text-label*`,
-  `text-caption*` and `text-button`. The App IO heading styles H1, H2, H5 and H6
-  stay out of the scale until a published component consumes them.
+- **Type scale**: `text-title-*` (xxl to xs, mobile variants included),
+  `text-body*`, `text-mono`, `text-handwriting`, `text-label*`, `text-caption*`
+  and `text-button`. The library's retired `Headings/*` styles (Hero, H3, H4) are
+  gone: the headings that used them now draw from the `Heading/*` ramp, so a
+  section header is `text-title-xs` and a page title `text-title-md` or larger.
 - **Font**: Titillio, the source family, shipped unmodified (OFL 1.1) with the
   library. The mono face of the source is DM Mono, which does not ship: the
   contract publishes `--pui-font-mono` with DM Mono first and the platform's
   monospace faces behind it, so a host that loads the file gets the design and a
-  host that does not still gets a readable mono (ADR-0013 RD6). The bundle has no 500 face: the source style `Titillio/500` is the
+  host that does not still gets a readable mono (ADR-0013 RD6). The handwritten
+  face of the source, Caveat (`Body/Handwriting`), does not ship either and is
+  published on the same terms as `--pui-font-handwriting`; the type utility sets
+  the size, so a host pairs it with the family utility (ADR-0013 RD6). The bundle has no 500 face: the source style `Titillio/500` is the
   Semibold face (CSS 600, `font-semibold`, `text-*-sb`) and `Titillio/600` is the
   Bold face (CSS 700, `font-bold`), so `font-medium` renders the Regular face.
 

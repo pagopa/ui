@@ -166,7 +166,10 @@ function Table<Row extends { id: React.Key }>({
           {title || description ? (
             <div className="pui:min-w-0">
               {title ? (
-                <Heading as={titleAs} className="pui:text-h4">
+                <Heading
+                  as={titleAs}
+                  className="pui:text-title-xs-mobile pui:tablet-md:text-title-xs"
+                >
                   {title}
                 </Heading>
               ) : null}

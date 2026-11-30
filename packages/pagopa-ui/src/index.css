@@ -446,12 +446,11 @@
     0 1px 3px rgba(0, 43, 85, 0.1), 0 1px 1px rgba(0, 43, 85, 0.05),
     0 2px 1px -1px rgba(0, 43, 85, 0.1);
   --shadow-32: var(--figma-shadow-32); /* Figma "Shadow 32": overlays, cards, tooltips */
-  /* Elevation/1 and Elevation/6 are published variables with no mapped utility
-     until now. Surfaces use the box-shadow form; the PinPoint marker glyph is an
-     SVG path and needs the same three Elevation/6 layers as a drop-shadow filter. */
-  --shadow-1: var(--figma-elevation-1);
-  --shadow-6: var(--figma-elevation-6);
-  --drop-shadow-elevation-6: 0 1px 18px #002b551a, 0 6px 10px #002b550d, 0 3px 5px -1px #002b551a;
+  /* The PinPoint marker is an SVG path, so it needs the elevation the library
+     used to publish as "Elevation/6" as a drop-shadow filter rather than a
+     box-shadow: the source node 920:7219 carries the same three layers on its
+     own vectors, with no effect style behind them. */
+  --drop-shadow-pin-point: 0 1px 18px #002b551a, 0 6px 10px #002b550d, 0 3px 5px -1px #002b551a;
   /* "Shadow 16": menu/dropdown elevation, a published effect style recorded in
      packages/tokens/src/foundations.json (Shadow 16). */
   --shadow-16: var(--figma-shadow-16);
@@ -463,6 +462,11 @@
      has, so a host that loads the file gets the design and a host that does
      not still gets a readable mono. */
   --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* The handwritten face of the Figma source ("Body/Handwriting"), which
+     renders annotation copy next to a field or an illustration. No font file
+     ships, on the same terms as DM Mono: the stack names Caveat first and falls
+     back to the platform cursive face. */
+  --font-handwriting: "Caveat", "Segoe Script", "Bradley Hand", cursive;
   --color-ring: var(--pui-ring);
   --color-otp-frame: var(--pui-otp-frame);
   --color-avatar-frame: var(--pui-avatar-frame);

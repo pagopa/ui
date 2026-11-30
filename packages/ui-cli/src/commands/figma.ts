@@ -11,7 +11,7 @@ import {
   type CatalogueReport,
 } from "../figma/catalogue/index.ts"
 import { checkIcons, updateIcons } from "../figma/icons.ts"
-import { exportFigma } from "../figma/export.ts"
+import { exportFigma, exportTokens as exportTokenSnapshot } from "../figma/export.ts"
 import { checkPictograms, exportPictograms, updatePictograms } from "../figma/pictograms.ts"
 import { checkArtwork } from "../figma/artwork.ts"
 import { figmaToken } from "../adapters/figma-token.ts"
@@ -294,6 +294,35 @@ export function figmaCommands(ctx: CliContext): CommandDef {
     meta: { name: "pictograms", description: "Pictogram artwork commands" },
     subCommands: { export: exportPictogramAssets },
   })
+  const exportTokens = defineCommand({
+    meta: {
+      name: "export",
+      description: "Write the token snapshot `update tokens --input` re-pins from",
+    },
+    args: {
+      out: {
+        type: "string",
+        valueHint: "file",
+        description: "Snapshot path (default .figma/tokens.json)",
+      },
+      "require-token": requireTokenArg,
+    },
+    run: action(ctx, async ({ out, "require-token": required }) => {
+      requireToken(ctx, required)
+      ctx.io.out(
+        await exportTokenSnapshot(
+          ctx.workspace(),
+          ctx.env,
+          out ? path.resolve(ctx.cwd, out) : undefined,
+        ),
+      )
+      return EXIT.ok
+    }),
+  })
+  const tokens = defineCommand({
+    meta: { name: "tokens", description: "Token snapshot commands" },
+    subCommands: { export: exportTokens },
+  })
   return defineCommand({
     meta: { name: "figma", description: "Figma catalogue and artwork commands" },
     subCommands: {
@@ -308,6 +337,7 @@ export function figmaCommands(ctx: CliContext): CommandDef {
       devices,
       export: exportSnapshot,
       pictograms,
+      tokens,
       map,
     },
   })
