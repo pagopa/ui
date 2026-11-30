@@ -550,12 +550,17 @@ function DatePickerField({
   const [internalValue, setInternalValue] = React.useState(defaultValue)
   const [open, setOpen] = React.useState(false)
   // The reset listener follows the control's owning form. A read-only frame is
-  // a `div`, which owns none: the getter hands the listener nothing to bind.
-  const resetRef = {
-    get current() {
-      return triggerRef.current instanceof HTMLButtonElement ? triggerRef.current : null
-    },
-  }
+  // a `div`, which owns none: the getter hands the listener nothing to bind. The
+  // object is memoised because the hook keys its binding on this identity, and a
+  // getter rebuilt on every render re-registers the listener on every render.
+  const resetRef = React.useMemo(
+    () => ({
+      get current() {
+        return triggerRef.current instanceof HTMLButtonElement ? triggerRef.current : null
+      },
+    }),
+    [triggerRef],
+  )
   useFormReset(resetRef, () => {
     if (value === undefined) setInternalValue(defaultValue)
   })

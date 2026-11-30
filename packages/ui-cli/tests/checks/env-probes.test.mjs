@@ -89,6 +89,28 @@ test("the guarded helper and a probe quoted in a comment are not problems", () =
   assert.deepEqual(result.problems, [])
 })
 
+// The parser reports UTF-16 code-unit offsets. A file may hold an astral
+// character before the comment that quotes the probes, and blanking by code
+// point then lands short of the range: the leading text of the comment survives
+// into the scan and a quoted probe is reported as a bare one.
+const ASTRAL_QUOTED = `const marks = "🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯🎯"
+
+// process.env is the probe the guard wraps; import.meta.env the Vite spelling.
+export function warn(message: string) {
+  if (process.env.NODE_ENV !== "production") console.warn(message)
+}
+`
+
+test("an astral character before a quoted probe does not shift the comment range", () => {
+  const result = check({
+    "src/lib/is-development.ts": GUARD,
+    "src/components/icons/icon.tsx": ASTRAL_QUOTED,
+  })
+  assert.deepEqual(result.problems, [
+    'src/components/icons/icon.tsx:5: bare "process.env" in shipped source (read it through isDevelopment() in src/lib/is-development.ts)',
+  ])
+})
+
 test("a test or a story may read the environment: neither ships", () => {
   const result = check({
     "src/lib/is-development.ts": GUARD,

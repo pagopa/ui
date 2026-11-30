@@ -11,13 +11,17 @@
 // silently resolves to nothing in a consumer's build and the component loses the
 // rule it was written for. Only `src/` is scanned — a demo's own geometry is not
 // the package's promise — and a property a component keeps to itself takes
-// another prefix, since `--pui-*` is the public namespace.
+// another prefix, since `--pui-*` is the public namespace. A comment that names
+// a retired token is prose, not a read, so the comments are blanked before the
+// scan, in a stylesheet and in a module alike.
 import fs from "node:fs"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
+import { parseSync } from "oxc-parser"
 
 import type { Workspace } from "../adapters/workspace.ts"
 import { writeText } from "../lib/json.ts"
+import { blankComments, blankCssComments } from "../lib/source.ts"
 import { report, type CheckReport } from "./report.ts"
 
 const CONTRACT_PATH = "etc/tokens.txt"
@@ -85,13 +89,24 @@ function sourceFiles(directory: string): string[] {
   })
 }
 
+/** A shipped source without its prose: a comment naming a token is not a read. */
+function codeOnly(file: string, source: string): string {
+  if (file.endsWith(".css")) return blankCssComments(source)
+  const parsed = parseSync(path.basename(file), source)
+  if (parsed.errors.length) {
+    throw new Error(`${file}: ${parsed.errors.map((error) => error.message).join("; ")}`)
+  }
+  return blankComments(source, parsed.comments)
+}
+
 /** Every `--pui-*` name a shipped source spells, as the identity it is read in. */
 export function contractReferences(workspace: Workspace): Array<{ file: string; name: string }> {
   const seen = new Set<string>()
   const references: Array<{ file: string; name: string }> = []
   for (const file of sourceFiles(workspace.path("src")).sort()) {
     const source = fs.readFileSync(file, "utf8")
-    for (const match of source.matchAll(PUBLISHED_NAME)) {
+    if (!source.includes("--pui-")) continue
+    for (const match of codeOnly(file, source).matchAll(PUBLISHED_NAME)) {
       const name = match[0]
       const identity = workspace.identity(file)
       if (seen.has(`${identity} ${name}`)) continue

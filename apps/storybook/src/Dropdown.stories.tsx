@@ -20,6 +20,7 @@ import {
 } from "@/components/primitives/dropdown-menu"
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
+import { expectHighlightPaint } from "./support/a11y-contract"
 
 const copyMenuItem = fn()
 const deleteMenuItem = fn()
@@ -492,12 +493,7 @@ export const StaticIndicator: Story = {
     // forced colours drops the tint it paints by default: the row carries the
     // system Highlight instead, so the row the user is on is never the row that
     // looks like every other one.
-    if (window.matchMedia("(forced-colors: active)").matches) {
-      expect(
-        getComputedStyle(checkbox).backgroundColor,
-        "the pointed row keeps no paint of its own in forced colors",
-      ).not.toBe(getComputedStyle(menu).backgroundColor)
-    }
+    expectHighlightPaint(checkbox, menu)
     await waitFor(() => expect(indicator).not.toBeInTheDocument())
     await expect(menu).toBeVisible()
   },

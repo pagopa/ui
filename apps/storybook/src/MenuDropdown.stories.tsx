@@ -4,7 +4,11 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
 import { Default as CancelIcon } from "@/components/icons/generated/cancel"
 
 import { figmaEmbedUrl } from "@/catalog/figma/file"
-import { expectFocusContrast, focusWithKeyboard } from "./support/a11y-contract"
+import {
+  expectFocusContrast,
+  expectHighlightPaint,
+  focusWithKeyboard,
+} from "./support/a11y-contract"
 import { MenuDropdown } from "@/components/inputs/menus"
 
 const notifyMenuItem = fn()
@@ -102,17 +106,6 @@ export const Playground: Story = {
     await userEvent.click(trigger)
     await screen.findByRole("menu")
   },
-}
-
-// Forced colours drops the tinted highlight, so the row the keyboard is on has
-// to be painted with the system Highlight. A no-op in the default pass and a
-// real check in the forced-colours one, which is where the class has to hold.
-function expectHighlightPaint(item: HTMLElement, popup: HTMLElement) {
-  if (!window.matchMedia("(forced-colors: active)").matches) return
-  const own = getComputedStyle(item).backgroundColor
-  const around = getComputedStyle(popup).backgroundColor
-  expect(own, "the highlighted row keeps no paint of its own in forced colors").not.toBe(around)
-  expect(own, "the highlighted row is transparent in forced colors").not.toBe("rgba(0, 0, 0, 0)")
 }
 
 // The menu is reachable, drivable and dismissible from the keyboard alone: the

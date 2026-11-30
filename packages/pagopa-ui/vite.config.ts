@@ -104,6 +104,17 @@ export default defineConfig(({ command }) => ({
           environment: "node",
         },
       },
+      {
+        extends: true,
+        test: {
+          // A field's reaction to its form's reset is a listener on the
+          // document, which a static render never registers: the test that
+          // mounts the field needs the document a `unit` project does not have.
+          name: "unit-dom",
+          include: ["src/**/*.dom.test.tsx"],
+          environment: "jsdom",
+        },
+      },
     ],
   },
 }))

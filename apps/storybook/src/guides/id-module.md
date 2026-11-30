@@ -29,9 +29,9 @@ The caller owns the provider labels, logos, destinations and close behaviour:
 The module reads its own box instead of a device prop: below the `narrow` container
 step it fills the column at the mobile scale, at or above it takes the source width
 and the desktop scale, so a caller that renders it in a narrow slot gets the mobile
-build whatever the viewport is. From the `tablet` device step the module keeps the
-source frame width, capped by its container; below it the module fills the available
-width.
+build whatever the viewport is. The width follows the same box — the 410px applies
+once the module's column reaches the `narrow` step, and below it the module fills the
+available width capped by `max-w-full`.
 
 The close control is named by `messages.identityProviderPicker.closeLabel`, and
 `closeLabel` replaces it for one instance:
