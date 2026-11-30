@@ -18,3 +18,35 @@ export function blankComments(
   }
   return units.join("")
 }
+
+// The ranges of a stylesheet's `/* … *\/` comments, which no parser in the
+// toolchain reports: a quoted string may hold the pair, so the walk skips the
+// strings it meets rather than searching for the delimiters alone.
+function cssComments(source: string): Array<{ start: number; end: number }> {
+  const comments: Array<{ start: number; end: number }> = []
+  let quote = ""
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index]
+    if (quote) {
+      if (character === "\\") index += 1
+      else if (character === quote) quote = ""
+      continue
+    }
+    if (character === '"' || character === "'") {
+      quote = character
+      continue
+    }
+    if (character === "/" && source[index + 1] === "*") {
+      const close = source.indexOf("*/", index + 2)
+      const end = close === -1 ? source.length : close + 2
+      comments.push({ start: index, end })
+      index = end - 1
+    }
+  }
+  return comments
+}
+
+/** A stylesheet without its comments, for a scan that must read code alone. */
+export function blankCssComments(source: string): string {
+  return blankComments(source, cssComments(source))
+}
