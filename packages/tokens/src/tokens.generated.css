@@ -87,9 +87,9 @@
   --pui-text-label-mini-sb-weight: 600;
   --pui-text-label-mini-size: 0.875rem;
   --pui-text-label-mini-weight: 400;
-  --pui-text-label-overline-line-height: 1;
+  --pui-text-label-overline-line-height: 1.2;
   --pui-text-label-overline-size: 0.875rem;
-  --pui-text-label-overline-small-line-height: 0.9rem;
+  --pui-text-label-overline-small-line-height: 1.2;
   --pui-text-label-overline-small-size: 0.75rem;
   --pui-text-label-overline-small-weight: 400;
   --pui-text-label-overline-weight: 600;

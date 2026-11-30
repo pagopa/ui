@@ -102,10 +102,11 @@
       "category": "spacing",
       "origin": "local-extension",
       "source": {
-        "kind": "snapshot",
-        "note": "padding: 12px appears 7575 times, itemSpacing: 12px 1223 times in the component roots"
+        "kind": "variable",
+        "ref": "941bbbe34482e9ac7f0879ed6ef832e0abaac878",
+        "note": "space/field-padding-x = 12 in the Multiselect Counter / Geometry collection: the file publishes the value as a field padding, and 12px recurs 7575 times as padding and 1223 times as itemSpacing in the component roots"
       },
-      "reason": "the most recurring value outside the published scale; no published variable — requested to design",
+      "reason": "the published variable names a field measurement, not the spacing scale, so the value is carried under our own name",
       "theme": { "namespace": "spacing", "key": "3" }
     },
     "spacing-14": {
@@ -391,10 +392,11 @@
       "category": "size",
       "origin": "local-extension",
       "source": {
-        "kind": "snapshot",
-        "note": "48px is the most recurring control box height in the component roots (88 variants)"
+        "kind": "variable",
+        "ref": "458e68867bcbd7f09ece93ebca1a7014317748f1",
+        "note": "size/field-height = 48 in the Multiselect Counter / Geometry collection: the file publishes the height the component roots recur on (88 variants)"
       },
-      "reason": "default control height; no published variable — requested to design"
+      "reason": "the published variable names a field measurement, not the control scale, so the value is carried under our own name"
     },
     "size-control-56": {
       "name": "Foundations/size-control-56",

@@ -500,7 +500,7 @@ export const semanticTokens: SemanticToken[] = [
     cssName: "--pui-text-label-overline-line-height",
     name: "text-label-overline-line-height",
     type: "number",
-    value: "1",
+    value: "1.2",
   },
   {
     cssName: "--pui-text-label-overline-size",
@@ -511,8 +511,8 @@ export const semanticTokens: SemanticToken[] = [
   {
     cssName: "--pui-text-label-overline-small-line-height",
     name: "text-label-overline-small-line-height",
-    type: "dimension",
-    value: "0.9rem",
+    type: "number",
+    value: "1.2",
   },
   {
     cssName: "--pui-text-label-overline-small-size",

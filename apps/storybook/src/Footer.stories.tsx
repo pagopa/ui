@@ -155,12 +155,14 @@ export const LoggedUserFalseDesktop: Story = {
     await expect(columnNodes[0].querySelector("h2")).toBeNull()
 
     // Source `Label & Caption/Label overline`: 14px, bundled Semibold (600),
-    // grey-700; the source 100% line height is the token's own 14px.
+    // grey-700. The source leaves the line height automatic, which Figma draws
+    // as 16.8px at 14px: the token pins that ratio, so the row is 16.8px and not
+    // the 14px a literal 100% would give.
     const heading = canvas.getByRole("heading", { name: "PRODOTTI E SERVIZI" })
     const headingStyle = getComputedStyle(heading)
     await expect(headingStyle.fontSize).toBe("14px")
     await expect(headingStyle.fontWeight).toBe("600")
-    await expect(headingStyle.lineHeight).toBe("14px")
+    await expect(Number.parseFloat(headingStyle.lineHeight)).toBeCloseTo(16.8, 1)
     await expect(headingStyle.color).toBe("rgb(85, 92, 112)")
 
     // Source `Label Mini SB`: 14/20, foreground.

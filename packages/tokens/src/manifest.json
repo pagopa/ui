@@ -4,9 +4,20 @@
   "syncedAt": "2026-11-30",
   "source": {
     "method": "rest-variables-local + rest-file-styles + rest-file-nodes",
-    "ids": "published keys from REST /files/<key>/styles and /variables/local, 2026-11-30",
-    "libraries": ["MUI Italia Next - Design System"],
-    "note": "The 110 colour and float variables are carried from the 2026-11-30 rest-variables-local pin. The 28 typography styles and the Shadow 32 effect are re-read from REST /files/<key>/styles and their source nodes: Caption Big and Caption Small SB are the 2026-10-16 Caption and Caption SB under their new names and keep their ids, and Body Big, Body Small SB, Handwriting, Link mini and Label overline Small are new styles. The retired Headings/Hero, Headings/H3, Headings/H4 and Elevation/1 and Elevation/6 are dropped: the library no longer carries them."
+    "ids": "published keys from REST /variables/local and /files/<key>/styles, 2026-11-30",
+    "libraries": [
+      "Breakpoints",
+      "Collection 1",
+      "Color Primitives",
+      "Design tokens",
+      "Device size",
+      "Foundation",
+      "Multiselect Counter / Geometry",
+      "Size",
+      "Spacing",
+      "Variable collection"
+    ],
+    "note": "Every local colour and float variable and every published TEXT and EFFECT style, read over REST together with the source node each style names. A style is a token like a variable: it publishes a key, carries a value and retires by disappearing. The GRID styles are layout, not tokens; a value that belongs to the foundation layer is recorded in the exclusions with the reason, and a name the designer keeps hidden is left out as an unpublished draft."
   },
   "variables": {
     "002fc5cf2f2cdbee6ef3c9ed3f3810537119b1e0": {
@@ -350,6 +361,15 @@
       "type": "COLOR",
       "value": "#d13333",
       "cssName": "figma-color-chip-error-outline"
+    },
+    "2727247ee59008f4eb2d1944e114c9bca1005d7c": {
+      "id": "2727247ee59008f4eb2d1944e114c9bca1005d7c",
+      "idKind": "variable",
+      "idLibrary": null,
+      "name": "Color/Icon/Disabled icon",
+      "type": "COLOR",
+      "value": "#bbc2d6",
+      "cssName": "figma-color-icon-disabled-icon"
     },
     "27c4d7ee29016f3e94ef2f5284270065f6d78144": {
       "id": "27c4d7ee29016f3e94ef2f5284270065f6d78144",
@@ -1327,7 +1347,7 @@
         "style": "Semibold",
         "size": 14,
         "weight": 500,
-        "lineHeight": 1,
+        "lineHeight": 1.2,
         "lineHeightUnit": "multiplier",
         "letterSpacing": 0
       },
@@ -1372,8 +1392,8 @@
         "style": "Regular",
         "size": 12,
         "weight": 400,
-        "lineHeight": 14.4,
-        "lineHeightUnit": "pixels",
+        "lineHeight": 1.2,
+        "lineHeightUnit": "multiplier",
         "letterSpacing": 0
       },
       "cssName": "figma-label-caption-label-overline-small",
@@ -1585,15 +1605,6 @@
       "type": "COLOR",
       "value": "#614c15",
       "cssName": "figma-color-status-warning-850"
-    },
-    "local:Color/Icon/Disabled icon": {
-      "id": "local:Color/Icon/Disabled icon",
-      "idKind": "name",
-      "idLibrary": null,
-      "name": "Color/Icon/Disabled icon",
-      "type": "COLOR",
-      "value": "#bbc2d6",
-      "cssName": "figma-color-icon-disabled-icon"
     }
   },
   "foundations": {
@@ -2496,36 +2507,57 @@
     }
   },
   "excluded": {
-    "*NEW* Blue IO/*Blue IO 500": "draft variable outside the published collection",
-    "*NEW* Label/Label small Readex": "draft variable outside the published collection",
-    "Background/Paper": "legacy alias superseded by Color/Surface/*",
-    "Blue IO/Blue IO 500": "legacy MUI Italia namespace without the Color/ prefix",
+    "Avatar/Purple": "hidden draft, not published",
+    "Black/100": "hidden draft overlay alphas, not published",
+    "Black/200": "hidden draft overlay alphas, not published",
     "Button/Button primary": "legacy MUI Italia namespace superseded by Color/Button/*",
+    "Color/Blue IO/Blue IO 100": "App IO library variable, not published by MUI Italia Next",
+    "Color/Blue IO/Blue IO 300": "App IO library variable, not published by MUI Italia Next",
     "Color/Blue IO/Blue IO 500": "App IO library variable, not published by MUI Italia Next",
+    "Color/Blue IO/Blue IO 850": "App IO library variable, not published by MUI Italia Next",
     "Color/Neutri/Black": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 100": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 200": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 300": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 450": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 650": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 700": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
+    "Color/Neutri/Grey 850": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
     "Color/Neutri/White": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
     "Color/Opacity/Black 35": "superseded by Color/Surface/Surface overlay (the documented 35% black overlay)",
-    "Color/Opacity/Grey 850 20": "App IO library opacity variable, not published by MUI Italia Next",
-    "Color/Opacity/Grey 850 60": "App IO library opacity variable, not published by MUI Italia Next",
     "Color/Surface/Surface Blu Italia 50": "Blu Italia brand surface, not consumed by the shipped components",
-    "Common/White": "legacy alias superseded by Color/Neutrals/*",
+    "Color/Surface/Surface skeleton opacity": "unresolved alias without a consumer",
+    "Depth/0": "hidden draft depth scale, not published",
+    "Depth/025": "hidden draft depth scale, not published",
+    "Depth/100": "hidden draft depth scale, not published",
+    "Device width": "hidden draft of a mobile frame width: a layout size, like Device/*",
     "Device/LG Desktop 1200": "layout sizes, not runtime CSS tokens",
     "Device/MD Tablet 900": "layout sizes, not runtime CSS tokens",
+    "Device/SM Tablet 600": "layout sizes, not runtime CSS tokens",
+    "Device/XL Desltop 1536": "layout sizes, not runtime CSS tokens",
     "Device/XS Mobile 320": "layout sizes, not runtime CSS tokens",
-    "Grey/Grey 200": "legacy Material palette outside the MUI Italia collections",
-    "LG Desktop": "duplicate shorthand of Device/*",
-    "MD Tablet": "duplicate shorthand of Device/*",
-    "Neutri/Black": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
-    "Neutri/White": "legacy MUI Italia namespace (typo) superseded by Color/Neutrals/*",
-    "radius-8": "shorthand duplicate of Foundations/radius-*",
-    "Shadow/Shadow 32": "duplicate of Shadow 32",
+    "Divider/Divider fill": "hidden draft alias of Color/Neutri/Grey 100, not published",
+    "Height/Big": "minimum viewport height at the small-device breakpoints: a layout size, like Device/*",
+    "Height/Small": "minimum viewport height at the small-device breakpoints: a layout size, like Device/*",
+    "LG Desktop": "duplicate shorthand of Device/* and of the breakpoints",
+    "MD Tablet": "duplicate shorthand of Device/* and of the breakpoints",
+    "radius/container": "8px, already published as Foundations/radius-8",
+    "Shadow 16": "16px drop shadow, carried as the shadow-16 foundation",
+    "size/chip-height": "component geometry of the Multiselect Counter library",
+    "size/field-height": "48px, the value the size-control-48 foundation already carries",
+    "SM Tablet": "duplicate shorthand of Device/* and of the breakpoints",
+    "Space/0": "hidden draft spacing namespace, not published",
+    "space/field-gap": "8px, the spacing-8 foundation",
+    "space/field-padding-x": "12px, the spacing-12 foundation",
+    "space/field-padding-y": "8px, the spacing-8 foundation",
     "spacing/timeline-card-padding-x": "component-specific float pending a consumer",
     "spacing/timeline-card-padding-y": "component-specific float pending a consumer",
     "spacing/timeline-connector-gap": "component-specific float pending a consumer",
     "spacing/timeline-icon-text-gap": "component-specific float pending a consumer",
     "spacing/timeline-indentation": "component-specific float pending a consumer",
-    "Status Error/Error 600": "legacy MUI Italia namespace without the Color/ prefix",
-    "Text/Primary": "legacy MUI Italia namespace superseded by Color/Text/*",
-    "XS Mobile": "duplicate shorthand of Device/*"
+    "Text/Description": "legacy MUI Italia namespace superseded by Color/Text/*",
+    "Unit/Unit-8": "hidden draft spacing unit superseded by the spacing foundations",
+    "XL Desktop": "duplicate shorthand of Device/* and of the breakpoints",
+    "XS Mobile": "duplicate shorthand of Device/* and of the breakpoints"
   }
 }

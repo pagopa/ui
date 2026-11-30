@@ -76,15 +76,69 @@ const LocalVariableSchema = z.looseObject({
   variableCollectionId: z.string(),
   resolvedType: z.string(),
   valuesByMode: z.record(z.string(), z.unknown()),
+  hiddenFromPublishing: z.boolean().optional(),
 })
 
 const LocalVariablesResponseSchema = z.looseObject({
   meta: z.looseObject({
     variableCollections: z
-      .record(z.string(), z.looseObject({ defaultModeId: z.string().optional() }))
+      .record(
+        z.string(),
+        z.looseObject({
+          name: z.string().optional(),
+          defaultModeId: z.string().optional(),
+        }),
+      )
       .optional(),
     variables: z.record(z.string(), LocalVariableSchema).optional(),
   }),
+})
+
+// A style is published by key and carries its value on the node it names, so a
+// style read is the list plus one batched document read per fifty styles.
+const FileStylesResponseSchema = z.looseObject({
+  meta: z.looseObject({
+    styles: z
+      .array(
+        z.looseObject({
+          key: z.string(),
+          name: z.string(),
+          style_type: z.string(),
+          node_id: z.string().optional(),
+        }),
+      )
+      .optional(),
+  }),
+})
+
+const StyleNodeSchema = z.looseObject({
+  style: z
+    .looseObject({
+      fontFamily: z.string().optional(),
+      fontStyle: z.string().optional(),
+      fontWeight: z.number().optional(),
+      fontSize: z.number().optional(),
+      lineHeightPx: z.number().optional(),
+      lineHeightUnit: z.string().optional(),
+      letterSpacing: z.number().optional(),
+    })
+    .optional(),
+  effects: z
+    .array(
+      z.looseObject({
+        type: z.string(),
+        visible: z.boolean().optional(),
+        color: z.record(z.string(), z.unknown()).optional(),
+        offset: z.looseObject({ x: z.number(), y: z.number() }).optional(),
+        radius: z.number().optional(),
+        spread: z.number().optional(),
+      }),
+    )
+    .optional(),
+})
+
+const StyleNodesResponseSchema = z.looseObject({
+  nodes: z.record(z.string(), z.looseObject({ document: StyleNodeSchema.optional() })).optional(),
 })
 
 export type FigmaDocument = z.infer<typeof DocumentSchema>
@@ -710,7 +764,9 @@ function colorValue(rgb: Record<string, unknown>): string | null {
 export type FigmaVariables = {
   fileKey: string
   variables: Record<string, string>
-  ids: Record<string, string | { key: string; kind: "variable" }>
+  ids: Record<string, string | { key: string; kind: "variable" | "style" }>
+  /** The published libraries the values come from, for the manifest's provenance. */
+  libraries?: string[]
 }
 
 /**
@@ -749,10 +805,18 @@ export async function fetchLocalVariables(fileKey: string, token: string): Promi
     return null
   }
 
+  // Figma lets two collections hold the same name, and a draft copy is what
+  // usually shadows a published one: preferring the published variable keeps
+  // the read stable and matching the key the manifest pins.
   const byName = new Map<string, LocalVariable>()
-  for (const variable of Object.values(byId)) byName.set(variable.name, variable)
+  for (const variable of Object.values(byId)) {
+    const prior = byName.get(variable.name)
+    if (!prior || (prior.hiddenFromPublishing === true && variable.hiddenFromPublishing !== true))
+      byName.set(variable.name, variable)
+  }
   const variables: FigmaVariables["variables"] = {}
   const ids: FigmaVariables["ids"] = {}
+  const libraries = new Set<string>()
   for (const name of [...byName.keys()].sort()) {
     const variable = byName.get(name)
     if (!variable || !TOKEN_VARIABLE_TYPES.has(variable.resolvedType)) continue
@@ -760,6 +824,114 @@ export async function fetchLocalVariables(fileKey: string, token: string): Promi
     if (value === null) continue
     variables[name] = value
     ids[name] = variable.key?.trim() ? { key: variable.key, kind: "variable" } : `local:${name}`
+    const library = collections[variable.variableCollectionId]?.name?.trim()
+    if (library) libraries.add(library)
+  }
+  return { fileKey, variables, ids, libraries: [...libraries].sort() }
+}
+
+const PUBLISHED_STYLE_KINDS = new Set(["TEXT", "EFFECT"])
+
+// Figma reports sub-pixel floats (16.800001) where the style means 16.8:
+// rounding to the hundredth keeps a live read equal to the manifest it was
+// pinned from, without carrying the noise into a comparison.
+const round = (value: number): number => Math.round(value * 100) / 100
+
+function fontText(style: z.infer<typeof StyleNodeSchema>["style"]): string | null {
+  if (!style) return null
+  const family = style.fontFamily?.trim()
+  const name = style.fontStyle?.trim()
+  const size = style.fontSize
+  const height = style.lineHeightPx
+  if (!family || !name || typeof size !== "number" || typeof height !== "number") return null
+  // An automatic line height is the one case the file does not author: Figma
+  // reports `lineHeightPercent` as a constant 100 in auto mode and the height it
+  // draws in `lineHeightPx`, so the ratio is read from the drawn height and
+  // written as a percentage. A fixed height is written as a plain number, which
+  // is what keeps the two apart on the way back in.
+  const lineHeight =
+    style.lineHeightUnit === "INTRINSIC_%" && size > 0
+      ? `${round((height / size) * 100)}%`
+      : `${round(height)}`
+  return `Font( family: "${family}", style: ${name}, size: ${round(size)}, weight: ${
+    style.fontWeight ?? 400
+  }, lineHeight: ${lineHeight}, letterSpacing: ${round(style.letterSpacing ?? 0)} )`
+}
+
+function effectText(effects: z.infer<typeof StyleNodeSchema>["effects"]): string | null {
+  const entries = (effects ?? [])
+    .filter((effect) => effect.visible !== false)
+    .map((effect) => {
+      const color = effect.color ? colorValue(effect.color) : null
+      if (!color) return null
+      return `Effect( type: ${effect.type}, color: ${color}, offset: (${
+        effect.offset?.x ?? 0
+      }, ${effect.offset?.y ?? 0}), radius: ${round(effect.radius ?? 0)}, spread: ${
+        // Figma omits a zero spread rather than writing it.
+        round(effect.spread ?? 0)
+      } )`
+    })
+    .filter((entry): entry is string => entry !== null)
+  return entries.length ? entries.sort().join("; ") : null
+}
+
+/**
+ * The text and effect styles of the file in the manifest's textual form. A
+ * style is a token like a variable: it publishes a key, carries a value, and
+ * retires by disappearing — but its value lives on the node it names, so the
+ * list is followed by one batched document read.
+ *
+ * A style whose node carries no readable value is an error rather than a
+ * skip: dropping it would report every consumer of it as `removed`.
+ */
+export async function fetchLocalStyles(fileKey: string, token: string): Promise<FigmaVariables> {
+  const data = await get(`files/${fileKey}/styles`, FileStylesResponseSchema, token)
+  const styles = (data.meta.styles ?? []).filter((style) =>
+    PUBLISHED_STYLE_KINDS.has(style.style_type),
+  )
+  const variables: FigmaVariables["variables"] = {}
+  const ids: FigmaVariables["ids"] = {}
+  const byNode = new Map<string, (typeof styles)[number]>()
+  for (const style of styles) {
+    const nodeId = style.node_id?.trim()
+    if (nodeId) byNode.set(nodeId, style)
+  }
+  const nodes = [...byNode.keys()]
+  for (let start = 0; start < nodes.length; start += 50) {
+    const batch = nodes.slice(start, start + 50)
+    const query = new URLSearchParams({ ids: batch.join(",") })
+    const documents = await get(`files/${fileKey}/nodes?${query}`, StyleNodesResponseSchema, token)
+    for (const nodeId of batch) {
+      const style = byNode.get(nodeId)
+      if (!style) continue
+      const document = documents.nodes?.[nodeId]?.document
+      const value =
+        style.style_type === "TEXT" ? fontText(document?.style) : effectText(document?.effects)
+      if (value === null)
+        throw new Error(
+          `Figma style ${style.name} (${nodeId}) carries no value the manifest expresses`,
+        )
+      variables[style.name] = value
+      ids[style.name] = { key: style.key, kind: "style" }
+    }
   }
   return { fileKey, variables, ids }
+}
+
+/**
+ * Every published token of the file: the local variables and the text and
+ * effect styles. Both are curated and compared by one pipeline, so a style
+ * drifts and retires exactly like a variable.
+ */
+export async function fetchLocalTokens(fileKey: string, token: string): Promise<FigmaVariables> {
+  const [variables, styles] = await Promise.all([
+    fetchLocalVariables(fileKey, token),
+    fetchLocalStyles(fileKey, token),
+  ])
+  return {
+    fileKey,
+    variables: { ...styles.variables, ...variables.variables },
+    ids: { ...styles.ids, ...variables.ids },
+    libraries: [...new Set([...(variables.libraries ?? []), ...(styles.libraries ?? [])])].sort(),
+  }
 }

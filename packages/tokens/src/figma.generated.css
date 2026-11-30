@@ -477,14 +477,14 @@
   --text-label-mini-sb--line-height: 1.25rem;
   --text-label-mini-sb--font-weight: 600;
 
-  /* Label & Caption/Label overline — Titillio Semibold 14/1× */
+  /* Label & Caption/Label overline — Titillio Semibold 14/1.2× */
   --text-label-overline: 0.875rem;
-  --text-label-overline--line-height: 1;
+  --text-label-overline--line-height: 1.2;
   --text-label-overline--font-weight: 600;
 
-  /* Label & Caption/Label overline Small — Titillio Regular 12/14.4px */
+  /* Label & Caption/Label overline Small — Titillio Regular 12/1.2× */
   --text-label-overline-small: 0.75rem;
-  --text-label-overline-small--line-height: 0.9rem;
+  --text-label-overline-small--line-height: 1.2;
   --text-label-overline-small--font-weight: 400;
 
   /* Label & Caption/Label SB — Titillio Semibold 16/22px */

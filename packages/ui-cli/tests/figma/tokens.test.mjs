@@ -94,7 +94,9 @@ const snapshotData = {
     "Body/Mono":
       'Font(family: "DM Mono", style: Regular, size: 16, weight: 400, lineHeight: 21, letterSpacing: 0.5)',
     "Label & Caption/Label overline":
-      'Font(family: "Titillio", style: Semibold, size: 16, weight: 500, lineHeight: 150, letterSpacing: 0)',
+      // An intrinsic line height arrives as a percentage, so it stays a ratio
+      // instead of being read as 150px (the shape the live file publishes).
+      'Font(family: "Titillio", style: Semibold, size: 16, weight: 500, lineHeight: 150%, letterSpacing: 0)',
     "Color/Blue/Blue 500": "#0b3ee3",
     "Color/Neutrals/Grey 100": "#e8ebf1",
     "Foundations/radius-8": "8",

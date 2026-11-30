@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { fetchLocalVariables } from "../../src/figma/rest.ts"
-import { compareTokenDrift, formatTokenDrift } from "../../src/figma/tokens.ts"
+import { fetchLocalTokens, fetchLocalVariables } from "../../src/figma/rest.ts"
+import { compareTokenDrift, formatTokenDrift, foundationEvidence } from "../../src/figma/tokens.ts"
 
 async function withFigmaFetch(implementation, callback, token = "fixture-token") {
   const originalFetch = globalThis.fetch
@@ -20,6 +20,28 @@ async function withFigmaFetch(implementation, callback, token = "fixture-token")
 
 function jsonResponse(value, status = 200) {
   return new Response(JSON.stringify(value), { status })
+}
+
+// One read answers three endpoints, so the stub routes on the path instead of
+// assuming every request wants the same document.
+function figmaRoutes({ variables, styles = [], nodes = {}, seen = [] }) {
+  return async (url) => {
+    const request = new URL(url)
+    if (request.pathname.endsWith("/variables/local")) return jsonResponse(variables)
+    if (request.pathname.endsWith("/styles")) {
+      return jsonResponse({ status: 200, error: false, meta: { styles } })
+    }
+    if (request.pathname.endsWith("/nodes")) {
+      const ids = (request.searchParams.get("ids") ?? "").split(",").filter(Boolean)
+      seen.push(...ids)
+      return jsonResponse({
+        status: 200,
+        error: false,
+        nodes: Object.fromEntries(ids.map((id) => [id, { document: nodes[id] ?? undefined }])),
+      })
+    }
+    throw new Error(`the drift read asked for ${request.pathname}`)
+  }
 }
 
 const collections = {
@@ -111,9 +133,244 @@ test("the local variable read is the pinned snapshot the token manifest is compa
           "Color/Icon/Veil": "local:Color/Icon/Veil",
           "Foundations/radius-4": "local:Foundations/radius-4",
         },
+        // The collection names travel with the read: they are the provenance
+        // the pinned manifest records.
+        libraries: ["MUI Italia Next"],
       })
     },
   )
+})
+
+// The file publishes a text and an effect style, a grid style, and the effect
+// style a foundation already carries.
+const publishedStyles = [
+  { key: "style-text-key", name: "Body/Body", style_type: "TEXT", node_id: "1:1" },
+  { key: "style-effect-key", name: "Shadow 32", style_type: "EFFECT", node_id: "1:2" },
+  { key: "style-grid-key", name: "Grid/Desktop", style_type: "GRID", node_id: "1:3" },
+]
+
+const styleNodes = {
+  "1:1": {
+    style: {
+      fontFamily: "Titillio",
+      fontStyle: "Semibold",
+      fontWeight: 500,
+      fontSize: 14,
+      // Figma measures an intrinsic line height from the ratio, so the read has
+      // to carry the unit back to the manifest.
+      lineHeightPx: 16.80000114440918,
+      lineHeightUnit: "INTRINSIC_%",
+      letterSpacing: 0,
+    },
+  },
+  "1:2": {
+    effects: [
+      {
+        type: "DROP_SHADOW",
+        visible: true,
+        color: { r: 14 / 255, g: 15 / 255, b: 19 / 255, a: 0.1 },
+        offset: { x: 0, y: 4 },
+        radius: 32,
+      },
+    ],
+  },
+}
+
+const bodyValue =
+  'Font( family: "Titillio", style: Semibold, size: 14, weight: 500, lineHeight: 120%, letterSpacing: 0 )'
+const shadowValue =
+  "Effect( type: DROP_SHADOW, color: #0e0f131a, offset: (0, 4), radius: 32, spread: 0 )"
+
+// What the manifest holds for the same two styles: the read's text becomes a
+// typed value, and the ratio survives as a multiplier instead of the pixels
+// Figma measured it from.
+const bodyEntry = {
+  family: "Titillio",
+  style: "Semibold",
+  size: 14,
+  weight: 500,
+  lineHeight: 1.2,
+  lineHeightUnit: "multiplier",
+  letterSpacing: 0,
+}
+const shadowEntry = [
+  { type: "DROP_SHADOW", color: "#0e0f131a", offset: { x: 0, y: 4 }, radius: 32, spread: 0 },
+]
+
+// A manifest whose entries are text and effect styles: the key it pins is the
+// style key, which is what makes a rename visible and a retirement a removal.
+const styleManifest = {
+  schemaVersion: 2,
+  fileKey: "fixture",
+  syncedAt: "2025-01-01",
+  source: { method: "fixture" },
+  variables: {
+    "style-text-key": {
+      id: "style-text-key",
+      idKind: "style",
+      name: "Body/Body",
+      type: "TYPOGRAPHY",
+      value: bodyEntry,
+      cssName: "body-body",
+      alias: "body-body",
+    },
+    "style-effect-key": {
+      id: "style-effect-key",
+      idKind: "style",
+      name: "Shadow 32",
+      type: "EFFECT",
+      value: shadowEntry,
+      cssName: "shadow-32",
+      alias: "shadow-32",
+    },
+  },
+  foundations: {},
+  excluded: {},
+}
+
+function styleRead(entries) {
+  return {
+    fileKey: "fixture",
+    variables: Object.fromEntries(entries.map((entry) => [entry.name, entry.value])),
+    ids: Object.fromEntries(
+      entries.map((entry) => [entry.name, { key: entry.key, kind: "style" }]),
+    ),
+  }
+}
+
+const pinnedStyles = [
+  { key: "style-text-key", name: "Body/Body", value: bodyValue },
+  { key: "style-effect-key", name: "Shadow 32", value: shadowValue },
+]
+
+function localRead(entries) {
+  return {
+    status: 200,
+    error: false,
+    meta: { variableCollections: collections, variables: entries },
+  }
+}
+
+test("a text and an effect style arrive in the vocabulary the manifest pins", async () => {
+  const seen = []
+  await withFigmaFetch(
+    figmaRoutes({
+      variables: localRead(variables),
+      styles: publishedStyles,
+      nodes: styleNodes,
+      seen,
+    }),
+    async () => {
+      const live = await fetchLocalTokens("fixture-file", "fixture-token")
+      assert.equal(live.variables["Body/Body"], bodyValue)
+      assert.deepEqual(live.ids["Body/Body"], { key: "style-text-key", kind: "style" })
+      assert.equal(live.variables["Shadow 32"], shadowValue)
+      assert.deepEqual(live.ids["Shadow 32"], { key: "style-effect-key", kind: "style" })
+      // A grid style is a layout, not a token: it is not read, so its node
+      // document is never requested.
+      assert.equal(live.variables["Grid/Desktop"], undefined)
+      assert.deepEqual(seen.sort(), ["1:1", "1:2"])
+      // The variables keep their own entries and their own keys.
+      assert.equal(live.variables["Color/Icon/Primary"], "#0033ff")
+      assert.deepEqual(live.ids["Color/Icon/Primary"], {
+        key: "published-primary-key",
+        kind: "variable",
+      })
+      assert.deepEqual(live.libraries, ["MUI Italia Next"])
+    },
+  )
+})
+
+test("a style whose node carries no value fails the read instead of dropping the token", async () => {
+  await withFigmaFetch(
+    figmaRoutes({
+      variables: localRead({}),
+      styles: [{ key: "style-text-key", name: "Body/Body", style_type: "TEXT", node_id: "1:9" }],
+    }),
+    async () => {
+      await assert.rejects(
+        () => fetchLocalTokens("fixture-file", "fixture-token"),
+        /Body\/Body \(1:9\) carries no value/,
+      )
+    },
+  )
+})
+
+test("an unchanged style set is no drift, which is the weekly run the styles used to open", () => {
+  const drift = compareTokenDrift(styleManifest, styleRead(pinnedStyles))
+  assert.deepEqual(drift, {
+    added: [],
+    changed: [],
+    renamed: [],
+    removed: [],
+    unmapped: [],
+    unreadable: [],
+  })
+})
+
+test("a style that leaves the file is a removal", () => {
+  const drift = compareTokenDrift(
+    styleManifest,
+    styleRead(pinnedStyles.filter((entry) => entry.key !== "style-effect-key")),
+  )
+  assert.deepEqual(drift.removed, [{ id: "style-effect-key", name: "Shadow 32" }])
+  assert.deepEqual(drift.changed, [])
+})
+
+test("a style renamed in Figma keeps its key and reads as a rename", () => {
+  const drift = compareTokenDrift(
+    styleManifest,
+    styleRead(
+      pinnedStyles.map((entry) =>
+        entry.key === "style-text-key" ? { ...entry, name: "Body/Regular" } : entry,
+      ),
+    ),
+  )
+  assert.deepEqual(drift.renamed, [{ id: "style-text-key", from: "Body/Body", to: "Body/Regular" }])
+  assert.deepEqual(drift.removed, [])
+})
+
+test("a style whose radius changes is a change of the value the key pins", () => {
+  const drift = compareTokenDrift(
+    styleManifest,
+    styleRead(
+      pinnedStyles.map((entry) =>
+        entry.key === "style-effect-key"
+          ? { ...entry, value: shadowValue.replace("radius: 32", "radius: 24") }
+          : entry,
+      ),
+    ),
+  )
+  assert.deepEqual(drift.changed, [
+    {
+      id: "style-effect-key",
+      name: "Shadow 32",
+      from: shadowEntry,
+      to: [{ ...shadowEntry[0], radius: 24 }],
+    },
+  ])
+  assert.deepEqual(drift.removed, [])
+})
+
+test("a style a foundation already carries is not an arrival the run pins again", () => {
+  const live = styleRead([
+    ...pinnedStyles,
+    { key: "style-shadow-24-key", name: "Shadow 24", value: shadowValue.replace("32", "24") },
+  ])
+  // Without the foundation's reference the arrival is real drift.
+  assert.deepEqual(
+    compareTokenDrift(styleManifest, live).added.map((entry) => entry.name),
+    ["Shadow 24"],
+  )
+  // With it, the foundation file owns the name and the drift leaves it alone.
+  assert.deepEqual(compareTokenDrift(styleManifest, live, ["style-shadow-24-key"]), {
+    added: [],
+    changed: [],
+    renamed: [],
+    removed: [],
+    unmapped: [],
+    unreadable: [],
+  })
 })
 
 // A committed manifest of four curated variables; the live read that follows
@@ -332,15 +589,14 @@ test("a run that finds only variable drift still opens the review change", async
   const { tree, workspace } = catalogueFixture()
   try {
     const report = await withFigmaFetch(
-      async () =>
-        jsonResponse(
-          localVariables([
-            { id: "VariableID:1", name: "Color/Icon/Primary", key: "key-primary", color: blue },
-            { id: "VariableID:2", name: "Color/Icon/Changed", key: "key-changed", color: black },
-            { id: "VariableID:3", name: "Color/Icon/NewName", key: "key-renamed", color: darkGrey },
-            { id: "VariableID:4", name: "Color/Icon/New", key: "key-new", color: green },
-          ]),
-        ),
+      figmaRoutes({
+        variables: localVariables([
+          { id: "VariableID:1", name: "Color/Icon/Primary", key: "key-primary", color: blue },
+          { id: "VariableID:2", name: "Color/Icon/Changed", key: "key-changed", color: black },
+          { id: "VariableID:3", name: "Color/Icon/NewName", key: "key-renamed", color: darkGrey },
+          { id: "VariableID:4", name: "Color/Icon/New", key: "key-new", color: green },
+        ]),
+      }),
       () =>
         syncCatalogue(workspace, {
           input: "live.json",
@@ -379,15 +635,14 @@ test("a read that matches the manifest leaves no review change behind", async ()
     fs.mkdirSync(path.join(tree.root, "docs/figma-drift"), { recursive: true })
     fs.writeFileSync(path.join(tree.root, TOKEN_DRIFT_PATH), '{"stale":true}\n')
     const report = await withFigmaFetch(
-      async () =>
-        jsonResponse(
-          localVariables([
-            { id: "VariableID:1", name: "Color/Icon/Primary", key: "key-primary", color: blue },
-            { id: "VariableID:2", name: "Color/Icon/Changed", key: "key-changed", color: blue },
-            { id: "VariableID:3", name: "Color/Icon/Old", key: "key-renamed", color: darkGrey },
-            { id: "VariableID:4", name: "Color/Icon/Gone", key: "key-removed", color: red },
-          ]),
-        ),
+      figmaRoutes({
+        variables: localVariables([
+          { id: "VariableID:1", name: "Color/Icon/Primary", key: "key-primary", color: blue },
+          { id: "VariableID:2", name: "Color/Icon/Changed", key: "key-changed", color: blue },
+          { id: "VariableID:3", name: "Color/Icon/Old", key: "key-renamed", color: darkGrey },
+          { id: "VariableID:4", name: "Color/Icon/Gone", key: "key-removed", color: red },
+        ]),
+      }),
       () =>
         syncCatalogue(workspace, {
           input: "live.json",
@@ -401,6 +656,112 @@ test("a read that matches the manifest leaves no review change behind", async ()
     assert.match(report.out.join("\n"), /token drift: none/)
     assert.equal(fs.existsSync(path.join(tree.root, "pr-body.md")), false)
     assert.equal(fs.existsSync(path.join(tree.root, TOKEN_DRIFT_PATH)), false)
+  } finally {
+    tree.dispose()
+  }
+})
+
+// The deduced layer: a value the file carries under a name of its own. The
+// drift re-validates the citations and reports the values the file now
+// publishes; it never writes either.
+function foundationsWorkspace() {
+  const entry = (overrides) => ({
+    type: "FLOAT",
+    origin: "local-extension",
+    source: { kind: "node", ref: "123:4852" },
+    reason: "fixture",
+    ...overrides,
+  })
+  const tree = fixtureTree(
+    {
+      "packages/tokens/src/foundations.json": JSON.stringify({
+        schemaVersion: 1,
+        entries: {
+          "spacing-12": entry({
+            name: "Foundations/spacing-12",
+            value: 12,
+            category: "spacing",
+            source: { kind: "variable", ref: "key-padding" },
+          }),
+          "spacing-16": entry({
+            name: "Foundations/spacing-16",
+            value: 16,
+            category: "spacing",
+          }),
+          // A Figma asset is not derived from the file, so the drift says
+          // nothing about it.
+          "shadow-16": entry({
+            name: "Foundations/shadow-16",
+            value: 16,
+            category: "shadow",
+            origin: "figma-asset",
+            source: { kind: "style", ref: "style-shadow-16-key" },
+          }),
+        },
+      }),
+    },
+    "pagopa-foundations-",
+  )
+  return { tree, workspace: workspaceAt(tree.root, { PAGOPA_UI_TOKENS_ROOT: "packages/tokens" }) }
+}
+
+test("the deduced layer reports a citation the file has moved past", () => {
+  const { tree, workspace } = foundationsWorkspace()
+  try {
+    const lines = foundationEvidence(workspace, {
+      variables: { "space/field-padding-x": "16", "space/field-gap": "16" },
+      ids: {
+        "space/field-padding-x": { key: "key-padding", kind: "variable" },
+        "space/field-gap": { key: "key-gap", kind: "variable" },
+      },
+    })
+    assert.deepEqual(lines, [
+      "foundations: 1 derived entry cites a published variable, 1 stale",
+      "  stale: Foundations/spacing-12 cites space/field-padding-x, which now carries 16",
+      "  report only, the file now publishes 1 derived value: Foundations/spacing-16 16 = space/field-gap",
+    ])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("a citation the file retired, and a value the file now publishes", () => {
+  const { tree, workspace } = foundationsWorkspace()
+  try {
+    const lines = foundationEvidence(workspace, {
+      variables: { "space/container-padding": "16" },
+      ids: { "space/container-padding": { key: "key-unrelated", kind: "variable" } },
+    })
+    assert.deepEqual(lines, [
+      "foundations: 1 derived entry cites a published variable, 1 stale",
+      "  stale: Foundations/spacing-12 cites key-padding, which is no longer published",
+      "  report only, the file now publishes 1 derived value: Foundations/spacing-16 16 = space/container-padding",
+    ])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("agreement is the report: no stale line and no candidate", () => {
+  const { tree, workspace } = foundationsWorkspace()
+  try {
+    const lines = foundationEvidence(workspace, {
+      variables: { "space/field-padding-x": "12" },
+      ids: { "space/field-padding-x": { key: "key-padding", kind: "variable" } },
+    })
+    assert.deepEqual(lines, [
+      "foundations: 1 derived entry cites a published variable, all still agreeing",
+    ])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("a tokens package with no deduced layer reports nothing", () => {
+  const tree = fixtureTree({ "packages/tokens/src/manifest.json": "{}\n" }, "pagopa-nofoundations-")
+  try {
+    const workspace = workspaceAt(tree.root, { PAGOPA_UI_TOKENS_ROOT: "packages/tokens" })
+    assert.deepEqual(foundationEvidence(workspace, { variables: {}, ids: {} }), [])
   } finally {
     tree.dispose()
   }

@@ -22,13 +22,50 @@ the branch head is not the bot's commit, because that head is someone's review
 work: the guard turns the run red instead of dropping it.
 
 The same run reports both halves of the library drift: the components it already
-compared and, through `--tokens`, the variables against the manifest pinned in
+compared and, through `--tokens`, the tokens against the manifest pinned in
 `packages/tokens/src/manifest.json`. A run whose only drift is token drift still
 opens the pull request, and the token half is recorded in
 `docs/figma-drift/token-drift.json` while the body carries its `## Token drift`
 section; the alignment then starts from the recorded entries instead of a
-component delta. `update tokens --input <snapshot>` re-pins the manifest once
-the person accepts the change.
+component delta.
+
+### The three sources a token comes from
+
+A token reaches the manifest from one of three places. The drift reads all three
+in one run, and it reports what moved in all three; none of them is re-pinned
+without the person accepting the change.
+
+- **Variables** — the colour and number variables of the published collections,
+  read with `/variables/local`.
+- **Styles** — the published text and effect styles, read with `/styles` and then
+  one batched `/nodes` read for the values. A style is a token like a variable:
+  it carries a published key, so a rename reads as a rename and a retirement as a
+  removal, and its value is written in the manifest's own textual form
+  (`Font( … )`, `Effect( … )`). A grid style is a layout, not a token, and is
+  never read. The line height keeps its unit, and the automatic case is the one
+  to read carefully: on a style whose line height is auto Figma writes
+  `lineHeightPercent: 100` whatever the text measures, while `lineHeightPx`
+  carries the height the file actually draws. The read trusts the drawn height,
+  so a 14px label drawn on 16.8px arrive as `lineHeight: 120%` and the manifest
+  keeps the multiplier — the design intent — instead of the pixels a size would
+  freeze or the 100% that renders 14px.
+- **Foundations** — the values no published variable carries, recorded in
+  `packages/tokens/src/foundations.json` with where each one came from. The run
+  does not re-pin these. It checks every citation of a published variable against
+  the live value and reports the ones the file has moved past, and it reports a
+  foundation whose value the file now publishes under a name of the same category
+  as a candidate. Acting on either is a reviewed edit of the foundation file: a
+  citation changes where a value comes from, which is a decision, not a refresh.
+
+A name the file publishes and the contract does not carry is pinned as
+`excluded` with its reason, so the run reports `unresolved: 0` instead of failing
+on a name nobody triaged. The manifest's `excluded` map is the list to read when
+a designer asks why a published variable is not a token.
+
+`ui-cli figma tokens export [--out .figma/tokens.json]` writes the live snapshot
+the re-pin reads, provenance included; `update tokens --input <snapshot>`
+re-pins the manifest and the generated artifacts once the person accepts the
+change.
 
 ## Metrics
 
