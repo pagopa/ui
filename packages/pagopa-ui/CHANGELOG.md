@@ -1,3 +1,15 @@
+## 0.1.15 (2026-11-30)
+
+### 🚀 Features
+
+- feat(tokens): read the text and effect styles in the drift and keep the line-height unit ([#235](https://github.com/pagopa/ui/pull/235))
+- feat(tokens): pin 27 colour tokens from the 2026-11-30 drift ([#235](https://github.com/pagopa/ui/pull/235))
+- feat(tokens): align the retired text and effect styles of the 2026-11-30 drift ([#235](https://github.com/pagopa/ui/pull/235))
+
+### ❤️ Thank You
+
+- gunzip
+
 ## 0.1.14 (2026-11-30)
 
 ### 🚀 Features
