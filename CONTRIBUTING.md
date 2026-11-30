@@ -676,8 +676,11 @@ the story suite, the two condition renderings and the accessibility contract in
 `deep-checks.yml`, which run in minutes and fail the check; a capture bills per
 snapshot, reports rather than gates, and is read against a history that is worth
 reading a week later. Every pass compares the whole catalogue, so nothing is
-scoped and TurboSnap is not wired: no `--only-changed`, no stats file, and a
-shallow checkout. The trade is accepted: a visual regression surfaces within a
+scoped and TurboSnap is not wired: no `--only-changed` and no stats file. The
+checkout still takes the full history (`fetch-depth: 0`): the CLI resolves the
+baseline commit from the history graph in every mode, and a one-commit checkout
+makes it exit 255 with "Found only one commit" before uploading anything. The
+trade of the cadence is accepted: a visual regression surfaces within a
 week of reaching `main`, and the weekly run names the commit it appeared in.
 
 Two stories pin their own width, and they capture only that width: `SideNav >

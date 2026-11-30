@@ -136,9 +136,11 @@ test("no fork, no draft and no review branch reaches the token", () => {
   assert.match(job.if, /github\.event\.pull_request\.draft == false/)
   assert.match(job.if, /github\.event\.pull_request\.head\.repo\.full_name == github\.repository/)
   assert.match(job.if, /github\.head_ref != 'feedback\/previews'/)
-  // Nothing computes a diff from the history any more, so the checkout is the
-  // default depth and the credentials still never persist.
-  assert.equal(step("Checkout").with["fetch-depth"], undefined)
+  // Nothing computes a diff from the history any more, and the CLI still needs
+  // it: it walks the branch history for the build it compares against and a
+  // one-commit checkout is a hard failure in CI. The credentials still never
+  // persist.
+  assert.equal(step("Checkout").with["fetch-depth"], 0)
   assert.equal(step("Checkout").with["persist-credentials"], false)
 })
 
