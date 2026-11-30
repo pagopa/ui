@@ -1,0 +1,339 @@
+{
+  "generatedAt": "2026-11-30T16:41:01.462Z",
+  "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
+  "counts": {
+    "added": 27,
+    "changed": 0,
+    "renamed": 0,
+    "removed": 34,
+    "unmapped": 20,
+    "unreadable": 0
+  },
+  "added": [
+    {
+      "id": "51ce40bbb0a77e7e224795e1aa946465f1d4ecd4",
+      "name": "Color/Blu Italia/Blu Italia 100",
+      "type": "COLOR",
+      "value": "#c4dcf5"
+    },
+    {
+      "id": "ed25a7abc4f48fdd54fcdd209b461b563e3dcab8",
+      "name": "Color/Blu Italia/Blu Italia 400",
+      "type": "COLOR",
+      "value": "#3184d6"
+    },
+    {
+      "id": "2a72207b11717fbb44c91887da0080f245ce202a",
+      "name": "Color/Blu Italia/Blu Italia 50",
+      "type": "COLOR",
+      "value": "#dcebfa"
+    },
+    {
+      "id": "7801177dd13540b6f5ce0758f30553083a01d87c",
+      "name": "Color/Blu Italia/Blu Italia 500",
+      "type": "COLOR",
+      "value": "#0066cc"
+    },
+    {
+      "id": "3e712ad1614052f522c9450a4f41fb374d021ae6",
+      "name": "Color/Blu Italia/Blu Italia 600",
+      "type": "COLOR",
+      "value": "#0052a3"
+    },
+    {
+      "id": "0a6da53f4b9bffb48c01a4070552a2bcf6a4f23c",
+      "name": "Color/Blu Italia/Blu Italia 850",
+      "type": "COLOR",
+      "value": "#001f3d"
+    },
+    {
+      "id": "28771ab91adf0f219b6412f9478ecc10213974b5",
+      "name": "Color/Button/Button error pressed",
+      "type": "COLOR",
+      "value": "#a82929"
+    },
+    {
+      "id": "667fd588e4270c09856ab55e52024ecf62e0e5a2",
+      "name": "Color/Button/Button primary contrast disabled",
+      "type": "COLOR",
+      "value": "#9db2f4"
+    },
+    {
+      "id": "ccb50ecd472ad0864dd4ad073e8ca6e95151fb7c",
+      "name": "Color/Button/Button primary contrast pressed",
+      "type": "COLOR",
+      "value": "#e7ecfc"
+    },
+    {
+      "id": "9a39b0cd2d0be27ea1f778cdcb85b890beeafbe0",
+      "name": "Color/Button/Button primary disabled",
+      "type": "COLOR",
+      "value": "#d2d6e3"
+    },
+    {
+      "id": "546b706b6b1284c5239d3bdf3d74454b9a660cbb",
+      "name": "Color/Button/Button primary pressed",
+      "type": "COLOR",
+      "value": "#0932b6"
+    },
+    {
+      "id": "6c4b0f02a1107a20e0c51a9e40ea56e0a5fdb066",
+      "name": "Color/Button/Button secondary contrast pressed",
+      "type": "COLOR",
+      "value": "#0e0f1359"
+    },
+    {
+      "id": "10714ea7b7adb5aad7a0f5079967f42d78fe0d8f",
+      "name": "Color/Button/Text button disabled",
+      "type": "COLOR",
+      "value": "#555c70"
+    },
+    {
+      "id": "0f64d3d465e2f594bbc25dc227b2caa5049c76e4",
+      "name": "Color/Han Purple/Han Purple 250",
+      "type": "COLOR",
+      "value": "#ccb9f7"
+    },
+    {
+      "id": "8c8391fdafdb94b1cfc2864c974189542218ff29",
+      "name": "Color/Han Purple/Han Purple 850",
+      "type": "COLOR",
+      "value": "#1a0744"
+    },
+    {
+      "id": "eb7c2af739fd4af1d11168915ad6e7a31814d009",
+      "name": "Color/Icon/Icon button icon",
+      "type": "COLOR",
+      "value": "#0e0f1399"
+    },
+    {
+      "id": "ec6340d7765ea1348ce24ebe92159fb3c09abeb5",
+      "name": "Color/Progress/Total progress",
+      "type": "COLOR",
+      "value": "#ffffff"
+    },
+    {
+      "id": "c7f9c7f1e093e6482c2d09f38fdf1863e5f3c462",
+      "name": "Color/Status Error/Error 500",
+      "type": "COLOR",
+      "value": "#ff4040"
+    },
+    {
+      "id": "9cb32b32ba29e93beda4939bd4d4e6cc737e0248",
+      "name": "Color/Status Info/Info 500",
+      "type": "COLOR",
+      "value": "#6bcffb"
+    },
+    {
+      "id": "2276ff8718bee98e6fdc6a9a90f4e3dbddfdcbb5",
+      "name": "Color/Status Success/Success 500",
+      "type": "COLOR",
+      "value": "#6cc66a"
+    },
+    {
+      "id": "0dd34a0f20233a259800b6a54b873144a8a266c3",
+      "name": "Color/Status Warning/Warning 500",
+      "type": "COLOR",
+      "value": "#ffcb46"
+    },
+    {
+      "id": "2fb9035cb546aeb9a8e555e28b8abb87b5406d9a",
+      "name": "Color/Turquoise/Turquoise 100",
+      "type": "COLOR",
+      "value": "#c2f3f4"
+    },
+    {
+      "id": "5599b375014f70269465a39b685acf2ae19c787b",
+      "name": "Color/Turquoise/Turquoise 150",
+      "type": "COLOR",
+      "value": "#aaeeef"
+    },
+    {
+      "id": "a7b780d2d2355ececb66bcc723bd94e7bdfd1422",
+      "name": "Color/Turquoise/Turquoise 300",
+      "type": "COLOR",
+      "value": "#61dcdf"
+    },
+    {
+      "id": "b502fa9c82de0c03cd621f3bf2b12ff72e4f8f5f",
+      "name": "Color/Turquoise/Turquoise 50",
+      "type": "COLOR",
+      "value": "#dbf9fa"
+    },
+    {
+      "id": "27c4d7ee29016f3e94ef2f5284270065f6d78144",
+      "name": "Color/Turquoise/Turquoise 500",
+      "type": "COLOR",
+      "value": "#00c5ca"
+    },
+    {
+      "id": "0d8edc6abe0bfd1781b475418d06d8b82b2e057c",
+      "name": "Color/Turquoise/Turquoise 850",
+      "type": "COLOR",
+      "value": "#003b3d"
+    }
+  ],
+  "changed": [],
+  "renamed": [],
+  "removed": [
+    {
+      "id": "de50b2af2220c7457d2bed23d26d3895b773bfd5",
+      "name": "Body/Body"
+    },
+    {
+      "id": "0577f16adcceac2208a2689ef5bceabc6424e440",
+      "name": "Body/Body Big SB"
+    },
+    {
+      "id": "7d1dbab854bdf27952162216dad30f4e4b6130ce",
+      "name": "Body/Body SB"
+    },
+    {
+      "id": "491e6b8b6f59556ed29c627c4512904ed39b063d",
+      "name": "Body/Body Small"
+    },
+    {
+      "id": "3e6408ef1542cc8229f7daac415ab0deef707a2c",
+      "name": "Body/Link"
+    },
+    {
+      "id": "0d487a6754347516a347d0deefa1b5e319478d75",
+      "name": "Body/Mono"
+    },
+    {
+      "id": "8cc9863a27d6450f21df3f86eba2fc5823d37863",
+      "name": "Color/Button/Button tertiary"
+    },
+    {
+      "id": "728687c06c4c33691f6d52d55abd324b1c26346a",
+      "name": "Elevation/1"
+    },
+    {
+      "id": "66b7508a73ec616c936535c74e12cd4f7df51a9c",
+      "name": "Elevation/6"
+    },
+    {
+      "id": "5eda162df214db74c6a4f91fe7a8830c3c20466f",
+      "name": "Heading/LG title"
+    },
+    {
+      "id": "7ae85c578ec1d83ae174e1cfe162ec44002d39c8",
+      "name": "Heading/LG title • Mobile"
+    },
+    {
+      "id": "299c6a358e462b4b9bc29c97b8b8a905a898ec6a",
+      "name": "Heading/MD title"
+    },
+    {
+      "id": "d10316bb97ae81b6ce3a316ef063c2dca46a034c",
+      "name": "Heading/MD title • Mobile"
+    },
+    {
+      "id": "b613eaa43fd50fd2f78fe423ba12b405d58d6a9d",
+      "name": "Heading/SM title"
+    },
+    {
+      "id": "8868428767bfaf8414e5a5847d4a7bb842ac925b",
+      "name": "Heading/SM title • Mobile"
+    },
+    {
+      "id": "8357d07ccedf6cbf8fc660b1b3df5e1ad924ee0b",
+      "name": "Heading/XL title"
+    },
+    {
+      "id": "a42497d84d0b3d31d9484a44066c6bd16b405221",
+      "name": "Heading/XL title • Mobile"
+    },
+    {
+      "id": "2948e1a8248a9a6bbacb883b89f6e0800a14ad40",
+      "name": "Heading/XS title"
+    },
+    {
+      "id": "a73868aab67310db95d43379b215a5bb0c448294",
+      "name": "Heading/XS title • Mobile"
+    },
+    {
+      "id": "22c36d2ede90415da046657d05679516438f6585",
+      "name": "Heading/XXL title"
+    },
+    {
+      "id": "053d4dd2750704b57bee1b6c0f4868a8cc7c08da",
+      "name": "Heading/XXL title • Mobile"
+    },
+    {
+      "id": "51a275aa04447423c8c649a29c7f4eaf592e5a6c",
+      "name": "Headings/H3"
+    },
+    {
+      "id": "5844e5f62d9a67db7dc3d5c1e3fa6cc3fb5cab9e",
+      "name": "Headings/H4"
+    },
+    {
+      "id": "d41095c92b7ce3e048ddadbb4740900dee7f9615",
+      "name": "Headings/Hero"
+    },
+    {
+      "id": "1f05d4625d98d4977b1a0c5193d45f45394de396",
+      "name": "Label & Caption/Button"
+    },
+    {
+      "id": "8a08aa3c105e423c4fee7d74c448a1e3fa5c1009",
+      "name": "Label & Caption/Caption"
+    },
+    {
+      "id": "a04f647e009060b5c38da4364f527799bd0376b1",
+      "name": "Label & Caption/Caption SB"
+    },
+    {
+      "id": "cad1b6f4df20bb3a69416de15113d019cbfe6226",
+      "name": "Label & Caption/Caption uppercase"
+    },
+    {
+      "id": "0dffbe7f221f77ceadbecebe8aab0a6b36f03e13",
+      "name": "Label & Caption/Label"
+    },
+    {
+      "id": "a2feff47e2974e9f1ee6e4d02b7645a597f952ba",
+      "name": "Label & Caption/Label Mini"
+    },
+    {
+      "id": "6ef3679a486593124f441221f5294b778a4668ef",
+      "name": "Label & Caption/Label Mini SB"
+    },
+    {
+      "id": "be9c409fc9eb02fd41861755e3ee63aef713c1ca",
+      "name": "Label & Caption/Label overline"
+    },
+    {
+      "id": "a5e46710535f7c6a915af73811f9d194f28c0502",
+      "name": "Label & Caption/Label SB"
+    },
+    {
+      "id": "be99a23886c99895460ef2c4018a6ac2e0af7dc0",
+      "name": "Shadow 32"
+    }
+  ],
+  "unmapped": [
+    "Avatar/Purple",
+    "Black/100",
+    "Black/200",
+    "Depth/0",
+    "Depth/025",
+    "Depth/100",
+    "Device width",
+    "Divider/Divider fill",
+    "Height/Big",
+    "Height/Small",
+    "SM Tablet",
+    "Space/0",
+    "Unit/Unit-8",
+    "XL Desktop",
+    "radius/container",
+    "size/chip-height",
+    "size/field-height",
+    "space/field-gap",
+    "space/field-padding-x",
+    "space/field-padding-y"
+  ],
+  "unreadable": []
+}
