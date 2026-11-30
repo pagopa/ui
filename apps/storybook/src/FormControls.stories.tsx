@@ -386,6 +386,11 @@ export const NativeAuthenticationCodeReset: Story = {
     const form = canvas.getByRole("form", { name: "Ripristino verifica" })
     if (!(form instanceof HTMLFormElement)) throw new Error("Expected a native form")
     const input = canvas.getByRole("textbox", { name: "Codice di verifica" })
+    // The visible label is attached to the first slot, and the remaining slots
+    // announce their position, so the field keeps one name and one description.
+    await expect(canvas.getByText("Codice di verifica")).toHaveAttribute("for", input.id)
+    await expect(canvas.getByRole("textbox", { name: "Carattere 2 di 4" })).toBeInTheDocument()
+    await expect(canvas.getByRole("textbox", { name: "Carattere 4 di 4" })).toBeInTheDocument()
     await userEvent.click(input)
     await userEvent.keyboard("1234")
     await expect(new FormData(form).get("code")).toBe("1234")
@@ -1327,7 +1332,11 @@ export const WithErrorSummary: Story = {
   render: () => <ErrorSummaryForm />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(canvas.getByRole("button", { name: "Conferma" }))
+    const confirm = canvas.getByRole("button", { name: "Conferma" })
+    await userEvent.click(confirm)
+    // The verdict: the summary announces on mount and never moves focus, so the
+    // submission keeps the keyboard where the user pressed it.
+    await expect(confirm).toHaveFocus()
     // The field keeps its own message and the summary links it: two places,
     // one announcement.
     await waitFor(() => expect(canvas.getAllByText("Inserisci il nome.")).toHaveLength(2))
@@ -1347,5 +1356,12 @@ export const WithErrorSummary: Story = {
     const city = canvas.getByRole("combobox", { name: /Comune/ })
     await expect(city).toHaveAttribute("aria-invalid", "true")
     await expect(city).toHaveAccessibleDescription("Seleziona il comune.")
+    // Leaving the summary is the links' job, and a link lands focus on its
+    // control: the correction path is keyboard-only. The fragment scroll is
+    // cancelled so the runner's page keeps its URL; the focus move is the
+    // behaviour under test.
+    links[0].addEventListener("click", (event) => event.preventDefault(), { once: true })
+    await userEvent.click(links[0])
+    await expect(name).toHaveFocus()
   },
 }
