@@ -28,6 +28,22 @@ test("each pictogram publishes its own module and the registry indexes them by n
   assert.match(modules.registry.source, /"2:1": inProgress/)
 })
 
+test("the family entry re-exports every illustration and adds nothing else", () => {
+  const modules = pictogramModules({ "1:1": entry("Data Security"), "2:1": entry("In progress") })
+  assert.equal(modules.family.file, "pictograms.ts")
+  assert.deepEqual(
+    modules.family.source
+      .split("\n")
+      .filter((line) => line.startsWith("export *"))
+      .map((line) => line.match(/pictograms\/([\w-]+)"/)[1]),
+    ["data-security", "in-progress"],
+  )
+  assert.match(
+    modules.family.source,
+    /export \{ PagoPAPictogram, type PagoPAPictogramProps \} from "\.\/components\/icons\/PagoPAPictogram"/,
+  )
+})
+
 test("two pictograms that would share a module are rejected", () => {
   assert.throws(
     () => pictogramModules({ "1:1": entry("Alarm Clock"), "2:1": entry("AlarmClock") }),

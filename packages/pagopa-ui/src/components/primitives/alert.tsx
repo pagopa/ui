@@ -1,10 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { cn } from "@/lib/cn"
 
 import { type HeadingTag } from "./heading"
+
+/** Alert tone: the prop union is the public contract, the class recipe stays internal. */
+export type AlertVariant = "default" | "info" | "success" | "warning" | "destructive"
 
 const alertVariants = cva(
   "pui:@container/alert group/alert pui:relative pui:grid pui:w-full pui:min-w-0 pui:grid-cols-1 pui:gap-1 pui:rounded-lg pui:border pui:p-4 pui:text-left pui:text-body pui:has-[>svg]:grid-cols-[auto_minmax(0,1fr)] pui:has-[>svg]:gap-x-2 pui:has-[>[data-slot=alert-icon]]:grid-cols-[auto_minmax(0,1fr)] pui:has-[>[data-slot=alert-icon]]:gap-x-2 pui:*:[svg]:row-span-2 pui:*:[svg]:translate-y-0.5 pui:*:[svg]:text-current pui:*:[svg:not(.pagopa-icon)]:size-6 pui:[&>[data-slot=alert-action]]:mt-3",
@@ -16,7 +19,7 @@ const alertVariants = cva(
         success: "pui:border-success-border pui:bg-success-soft pui:text-success-foreground",
         warning: "pui:border-warning-border pui:bg-warning-soft pui:text-warning-foreground",
         destructive: "pui:border-error-border pui:bg-error-soft pui:text-error-foreground",
-      },
+      } satisfies Record<AlertVariant, string>,
     },
     defaultVariants: {
       variant: "default",
@@ -44,14 +47,15 @@ const alertContentVariants = cva(
   },
 )
 
-export type AlertProps = React.ComponentProps<"div"> &
-  VariantProps<typeof alertVariants> & {
-    /**
-     * `horizontal` places the action beside the copy.
-     * @default "vertical"
-     */
-    direction?: AlertDirection
-  }
+export type AlertProps = React.ComponentProps<"div"> & {
+  /**
+   * `horizontal` places the action beside the copy.
+   * @default "vertical"
+   */
+  direction?: AlertDirection
+  /** Alert tone. @default "default" */
+  variant?: AlertVariant | null
+}
 
 /** Props of the alert icon slot. */
 export type AlertIconProps = React.ComponentProps<"span">

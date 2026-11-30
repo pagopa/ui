@@ -75,18 +75,6 @@ export interface AutocompleteSharedProps
   loadingLabel?: string
   /** Invitation to search, shown while the input is empty; the label stays. */
   placeholder?: string
-  /**
-   * Label of the row that toggles every listed option; only the multiple field
-   * draws it, and it is drawn only when this is passed.
-   */
-  selectAllLabel?: string
-  /**
-   * Draws every value as its own removable chip, or collapses two or more into
-   * a count badge that carries the clear control; only the multiple field
-   * draws it.
-   * @default "chips"
-   */
-  multipleDisplay?: "chips" | "counter"
   className?: string
 }
 
@@ -98,6 +86,10 @@ type AutocompleteProps = AutocompleteSharedProps &
         value?: string
         defaultValue?: string
         onValueChange?: (value: string) => void
+        /** Refused: only the multiple field draws a display or a select-all row. */
+        selectAllLabel?: never
+        /** Refused: only the multiple field draws a display or a select-all row. */
+        multipleDisplay?: never
       }
     | {
         /** Keeps several values as chips, the source Multiselect and counter types. */
@@ -105,14 +97,25 @@ type AutocompleteProps = AutocompleteSharedProps &
         value?: string[]
         defaultValue?: string[]
         onValueChange?: (value: string[]) => void
+        /**
+         * Label of the row that toggles every listed option; the row is drawn
+         * only when this is passed.
+         */
+        selectAllLabel?: string
+        /**
+         * Draws every value as its own removable chip, or collapses two or more
+         * into a count badge that carries the clear control.
+         * @default "chips"
+         */
+        multipleDisplay?: "chips" | "counter"
       }
   )
 
 function Autocomplete(props: AutocompleteProps) {
-  // The union stays whole on `props` so `multiple` discriminates the value and
-  // the change callback at the call site; both the callback and
-  // `multipleDisplay` leave the host spread below so only DOM attributes reach
-  // the root.
+  // The union stays whole on `props` so `multiple` discriminates the value, the
+  // change callback and the props only the multiple field draws at the call
+  // site; the callback and the multiple field's own props leave the host spread
+  // below so only DOM attributes reach the root.
   const {
     id,
     label,
@@ -121,7 +124,6 @@ function Autocomplete(props: AutocompleteProps) {
     value,
     defaultValue,
     onValueChange: _onValueChange,
-    multipleDisplay,
     description,
     error,
     success,
@@ -142,10 +144,11 @@ function Autocomplete(props: AutocompleteProps) {
     loading = false,
     loadingLabel: loadingLabelProp,
     placeholder,
-    selectAllLabel,
     "aria-describedby": ariaDescribedBy,
     className,
     ref,
+    multipleDisplay,
+    selectAllLabel,
     ...rootProps
   } = props
   const t = useMessages("autocomplete")

@@ -6,7 +6,7 @@ import { useMessages } from "@/lib/ui-provider"
 
 import { Default as CheckCircleIcon } from "@/components/icons/generated/check-circle"
 import { Default as CloseIcon } from "@/components/icons/generated/close"
-import { Default as ErrorOutlinedIcon } from "@/components/icons/generated/error"
+import { Default as ErrorOutlinedIcon } from "@/components/icons/generated/error-circle"
 import { Default as UploadIcon } from "@/components/icons/generated/upload"
 import { Button, buttonVariants } from "@/components/primitives/button"
 import { Progress } from "@/components/primitives/progress"

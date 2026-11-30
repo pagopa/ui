@@ -17,6 +17,11 @@ interface ProgressLoaderProps extends Omit<React.ComponentProps<"div">, "childre
   showLabel?: boolean
   /** Renders the `%` readout in the label row; only meaningful while `showLabel` is true. @default true */
   showValue?: boolean
+  /**
+   * Announced in place of the value while the task has no measurable progress.
+   * @default messages.progressLoader.indeterminateLabel
+   */
+  indeterminateLabel?: string
   className?: string
 }
 
@@ -25,12 +30,14 @@ function ProgressLoader({
   label: labelProp,
   showLabel = true,
   showValue = true,
+  indeterminateLabel: indeterminateLabelProp,
   className,
   ref,
   ...props
 }: ProgressLoaderProps) {
   const t = useMessages("progressLoader")
   const label = labelProp ?? t.label
+  const indeterminateLabel = indeterminateLabelProp ?? t.indeterminateLabel
 
   const normalized = value === undefined ? undefined : Math.min(100, Math.max(0, value))
   return (
@@ -46,39 +53,12 @@ function ProgressLoader({
           {showValue && normalized !== undefined && <span>{normalized}%</span>}
         </div>
       )}
-      {normalized === undefined ? (
-        <div
-          role="progressbar"
-          aria-label={label}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          data-slot="progress"
-          className="pui:relative pui:h-1 pui:w-full pui:overflow-hidden pui:rounded-full"
-        >
-          <span
-            aria-hidden="true"
-            data-slot="progress-track-leading"
-            className="pui:absolute pui:inset-y-0 pui:left-0 pui:w-2.5 pui:rounded-l-full pui:bg-secondary"
-          />
-          <span
-            aria-hidden="true"
-            data-slot="progress-track"
-            className="pui:absolute pui:inset-y-0 pui:left-2.5 pui:right-0 pui:rounded-r-full pui:bg-secondary"
-          />
-          <span
-            aria-hidden="true"
-            data-slot="progress-indicator"
-            className="pui:absolute pui:inset-y-0 pui:left-2.5 pui:w-8 pui:animate-[pulse_1.4s_ease-in-out_infinite] pui:rounded-full pui:bg-primary pui:motion-reduce:animate-none"
-          />
-        </div>
-      ) : (
-        <Progress
-          value={normalized}
-          aria-label={label}
-          aria-valuetext={`${normalized}%`}
-          className="pui:h-1 pui:rounded-l"
-        />
-      )}
+      <Progress
+        value={normalized ?? null}
+        aria-label={label}
+        aria-valuetext={normalized === undefined ? indeterminateLabel : `${normalized}%`}
+        className="pui:h-1 pui:rounded-l"
+      />
     </div>
   )
 }

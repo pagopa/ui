@@ -4,7 +4,6 @@
 
 ```ts
 
-import { ClassProp } from 'class-variance-authority/types';
 import { ComponentProps } from 'react';
 import type { ComponentType } from 'react';
 import { JSX } from 'react';
@@ -13,7 +12,6 @@ import * as React_2 from 'react';
 import { ReactElement } from 'react';
 import { ReactNode } from 'react';
 import type { SVGProps } from 'react';
-import { VariantProps } from 'class-variance-authority';
 
 // @public (undocumented)
 export function Accordion(input: AccordionProps): React_2.JSX.Element;
@@ -63,11 +61,6 @@ export function AlertContent(input: AlertContentProps): React_2.JSX.Element;
 export type AlertContentProps = React_2.ComponentProps<"div">;
 
 // @public (undocumented)
-export const alertContentVariants: (props?: ({
-    direction?: "horizontal" | "vertical" | null | undefined;
-} & ClassProp) | undefined) => string;
-
-// @public (undocumented)
 export function AlertCopy(input: AlertCopyProps): React_2.JSX.Element;
 
 // @public
@@ -89,8 +82,9 @@ export function AlertIcon(input: AlertIconProps): React_2.JSX.Element;
 export type AlertIconProps = React_2.ComponentProps<"span">;
 
 // @public (undocumented)
-export type AlertProps = React_2.ComponentProps<"div"> & VariantProps<typeof alertVariants> & {
+export type AlertProps = React_2.ComponentProps<"div"> & {
     direction?: AlertDirection;
+    variant?: AlertVariant | null;
 };
 
 // @public (undocumented)
@@ -102,10 +96,8 @@ export type AlertTitleProps = Omit<React_2.ComponentProps<"div">, "ref"> & {
     ref?: React_2.Ref<HTMLHeadingElement>;
 };
 
-// @public (undocumented)
-export const alertVariants: (props?: ({
-    variant?: "info" | "warning" | "default" | "success" | "destructive" | null | undefined;
-} & ClassProp) | undefined) => string;
+// @public
+export type AlertVariant = "default" | "info" | "success" | "warning" | "destructive";
 
 // @public (undocumented)
 export function AttachmentModule(input: AttachmentModuleProps): React_2.JSX.Element;
@@ -148,11 +140,15 @@ export type AutocompleteProps = AutocompleteSharedProps & ({
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
+    selectAllLabel?: never;
+    multipleDisplay?: never;
 } | {
     multiple: true;
     value?: string[];
     defaultValue?: string[];
     onValueChange?: (value: string[]) => void;
+    selectAllLabel?: string;
+    multipleDisplay?: "chips" | "counter";
 });
 
 // @public
@@ -170,7 +166,6 @@ export interface AutocompleteSharedProps extends Omit<React_2.ComponentProps<"di
     listLabel?: (label: string) => string;
     loading?: boolean;
     loadingLabel?: string;
-    multipleDisplay?: "chips" | "counter";
     // (undocumented)
     name?: string;
     openLabel?: string;
@@ -179,7 +174,6 @@ export interface AutocompleteSharedProps extends Omit<React_2.ComponentProps<"di
     placeholder?: string;
     ref?: React_2.Ref<HTMLInputElement>;
     removeValueLabel?: (value: string) => string;
-    selectAllLabel?: string;
     selectedLabel?: (values: string[]) => string;
 }
 
@@ -218,16 +212,15 @@ export type BadgeBackground = "transparent" | "white" | "muted" | "primary";
 export type BadgeDisplay = "label" | "numbered" | "plain" | "sidenav-icon";
 
 // @public (undocumented)
-export type BadgeProps = ElementProps<"span"> & VariantProps<typeof badgeVariants> & {
+export type BadgeProps = ElementProps<"span"> & {
     background?: BadgeBackground;
     display?: BadgeDisplay;
     selected?: boolean;
+    variant?: BadgeVariant | null;
 };
 
-// @public (undocumented)
-export const badgeVariants: (props?: ({
-    variant?: "link" | "default" | "outline" | "secondary" | "ghost" | "destructive" | null | undefined;
-} & ClassProp) | undefined) => string;
+// @public
+export type BadgeVariant = "default" | "secondary" | "destructive" | "outline" | "ghost" | "link";
 
 // @public (undocumented)
 export function Banner(input: BannerProps): React_2.JSX.Element;
@@ -315,18 +308,20 @@ export type ButtonGroupProps = React_2.ComponentProps<"div"> & {
 };
 
 // @public
-export type ButtonProps = ElementProps<"button"> & VariantProps<typeof buttonVariants> & {
+export type ButtonProps = ElementProps<"button"> & {
     loading?: boolean;
     skeleton?: boolean;
     nativeButton?: boolean;
     focusableWhenDisabled?: boolean;
+    variant?: ButtonVariant | null;
+    size?: ButtonSize | null;
 };
 
 // @public (undocumented)
-export const buttonVariants: (props?: ({
-    variant?: "link" | "default" | "outline" | "contrast" | "secondary" | "ghost" | "destructive" | "outline-destructive" | "ghost-destructive" | "outline-contrast" | "ghost-contrast" | null | undefined;
-    size?: "icon" | "default" | "sm" | "lg" | "xs" | "icon-xs" | "icon-sm" | "icon-lg" | null | undefined;
-} & ClassProp) | undefined) => string;
+export type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg";
+
+// @public
+export type ButtonVariant = "default" | "outline" | "secondary" | "ghost" | "destructive" | "outline-destructive" | "ghost-destructive" | "contrast" | "outline-contrast" | "ghost-contrast" | "link";
 
 // @public
 export interface CalendarLocale {
@@ -1203,10 +1198,8 @@ export type IconVariantsByName = {
     warning: never;
 };
 
-// @public
-export const IdentityProviderPicker: typeof IdentityProviderPickerView & {
-    Provider: typeof IdentityProviderPickerRow;
-};
+// @public (undocumented)
+export function IdentityProviderPicker(input: IdentityProviderPickerProps): JSX.Element;
 
 // @public (undocumented)
 export interface IdentityProviderPickerOption {
@@ -1230,10 +1223,7 @@ export interface IdentityProviderPickerOption {
 export interface IdentityProviderPickerProps extends Omit<React.ComponentProps<"section">, "children"> {
     // (undocumented)
     className?: string;
-    // (undocumented)
-    closeLabel: string;
-    // (undocumented)
-    device?: "mobile" | "desktop";
+    closeLabel?: string;
     // (undocumented)
     onClose: () => void;
     // (undocumented)
@@ -1248,9 +1238,6 @@ export function IdentityProviderPickerRow(input: IdentityProviderPickerRowProps)
 
 // @public (undocumented)
 export type IdentityProviderPickerRowProps = IdentityProviderPickerOption & Omit<React.ComponentProps<"a">, "children" | "href" | "id" | "label" | "onClick" | "rel" | "target">;
-
-// @public (undocumented)
-export function IdentityProviderPickerView(input: IdentityProviderPickerProps): JSX.Element;
 
 // @public (undocumented)
 function Image_2(input: ImageProps): React_2.JSX.Element;
@@ -1532,6 +1519,10 @@ export interface Messages {
         dismissLabel: string;
     };
     // (undocumented)
+    identityProviderPicker: {
+        closeLabel: string;
+    };
+    // (undocumented)
     image: {
         fallbackLabel: string;
     };
@@ -1588,6 +1579,7 @@ export interface Messages {
     // (undocumented)
     progressLoader: {
         label: string;
+        indeterminateLabel: string;
     };
     // (undocumented)
     scrollToBottom: {
@@ -2047,6 +2039,7 @@ export function ProgressLoader(input: ProgressLoaderProps): JSX.Element;
 export interface ProgressLoaderProps extends Omit<React.ComponentProps<"div">, "children"> {
     // (undocumented)
     className?: string;
+    indeterminateLabel?: string;
     label?: string;
     showLabel?: boolean;
     showValue?: boolean;
@@ -2571,15 +2564,14 @@ export type TabsContentProps = ElementProps<"div"> & {
 export function TabsList(input: TabsListProps): JSX.Element;
 
 // @public
-export type TabsListProps = ElementProps<"div"> & VariantProps<typeof tabsListVariants> & {
+export type TabsListProps = ElementProps<"div"> & {
     activateOnFocus?: boolean;
     loopFocus?: boolean;
+    variant?: TabsListVariant | null;
 };
 
-// @public (undocumented)
-export const tabsListVariants: (props?: ({
-    variant?: "default" | "line" | null | undefined;
-} & ClassProp) | undefined) => string;
+// @public
+export type TabsListVariant = "default" | "line";
 
 // @public
 export type TabsProps = ElementProps<"div"> & {

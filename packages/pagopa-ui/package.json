@@ -28,6 +28,14 @@
     "./icons/*": {
       "types": "./dist/types/components/icons/generated/*.d.ts",
       "import": "./dist/components/icons/generated/*.js"
+    },
+    "./pictograms": {
+      "types": "./dist/types/pictograms.d.ts",
+      "import": "./dist/pictograms.js"
+    },
+    "./pictograms/*": {
+      "types": "./dist/types/artwork/components/icons/pictograms/*.d.ts",
+      "import": "./dist/pictograms/*.js"
     }
   },
   "bin": {

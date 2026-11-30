@@ -29,9 +29,8 @@ export {
   AlertIcon,
   AlertTitle,
 } from "./components/primitives/alert"
-export { alertVariants } from "./components/primitives/alert"
-export { Badge, badgeVariants } from "./components/primitives/badge"
-export { Button, buttonVariants } from "./components/primitives/button"
+export { Badge } from "./components/primitives/badge"
+export { Button } from "./components/primitives/button"
 export {
   Card,
   CardAction,
@@ -45,13 +44,7 @@ export { Input } from "./components/primitives/input"
 export { Label } from "./components/primitives/label"
 export { Separator } from "./components/primitives/separator"
 export { Switch } from "./components/primitives/switch"
-export {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  tabsListVariants,
-} from "./components/primitives/tabs"
+export { Tabs, TabsContent, TabsList, TabsTrigger } from "./components/primitives/tabs"
 export { Textarea } from "./components/primitives/textarea"
 
 export type {
@@ -63,10 +56,15 @@ export type {
   AlertIconProps,
   AlertProps,
   AlertTitleProps,
+  AlertVariant,
 } from "./components/primitives/alert"
-export { alertContentVariants } from "./components/primitives/alert"
-export type { BadgeBackground, BadgeDisplay, BadgeProps } from "./components/primitives/badge"
-export type { ButtonProps } from "./components/primitives/button"
+export type {
+  BadgeBackground,
+  BadgeDisplay,
+  BadgeProps,
+  BadgeVariant,
+} from "./components/primitives/badge"
+export type { ButtonProps, ButtonSize, ButtonVariant } from "./components/primitives/button"
 export type { CalendarLocale } from "./components/primitives/calendar"
 export type {
   CardActionProps,
@@ -89,6 +87,7 @@ export type { SwitchProps } from "./components/primitives/switch"
 export type {
   TabsContentProps,
   TabsListProps,
+  TabsListVariant,
   TabsProps,
   TabsTriggerProps,
   TabsValue,

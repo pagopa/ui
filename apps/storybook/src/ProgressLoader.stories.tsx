@@ -11,6 +11,7 @@ const meta = {
   argTypes: {
     value: { control: { type: "number", min: 0, max: 100 } },
     label: { control: "text" },
+    indeterminateLabel: { control: "text" },
     showLabel: { control: "boolean" },
     showValue: { control: "boolean" },
   },
@@ -43,6 +44,15 @@ export const FigmaDefault: Story = {
 
 export const Indeterminate: Story = {
   args: { value: undefined, label: "Elaborazione" },
+}
+
+export const OverriddenIndeterminateText: Story = {
+  args: {
+    value: undefined,
+    label: "Caricamento documenti",
+    indeterminateLabel:
+      "Stiamo preparando i documenti, la pagina si aggiornerà appena saranno pronti",
+  },
 }
 
 export const Matrix: Story = {

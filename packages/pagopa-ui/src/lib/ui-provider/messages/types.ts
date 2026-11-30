@@ -30,6 +30,9 @@ export interface Messages {
     continueLabel: string
     editLabel: string
   }
+  identityProviderPicker: {
+    closeLabel: string
+  }
   paymentModule: {
     downloadLabel: string
   }
@@ -97,6 +100,7 @@ export interface Messages {
   }
   progressLoader: {
     label: string
+    indeterminateLabel: string
   }
   scrollToBottom: {
     label: string

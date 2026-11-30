@@ -36,7 +36,7 @@ import { variants as howToRegVariants } from "./how-to-reg"
 import { variants as markEmailReadVariants } from "./mark-email-read"
 import { variants as draftsVariants } from "./drafts"
 import { variants as flagVariants } from "./flag"
-import { variants as sendVariants } from "./send"
+import { variants as sendLogoVariants } from "./send-logo"
 import { variants as firstLetterVariants } from "./first-letter"
 import { variants as secondLetterVariants } from "./second-letter"
 import { variants as mobileVibrateVariants } from "./mobile-vibrate"
@@ -49,7 +49,7 @@ import { variants as settingsVariants } from "./settings"
 import { variants as vpnKeyVariants } from "./vpn-key"
 import { variants as viewSidebarVariants } from "./view-sidebar"
 import { variants as menuBookVariants } from "./menu-book"
-import { variants as send2Variants } from "./send2"
+import { variants as sendVariants } from "./send"
 import { variants as editVariants } from "./edit"
 import { variants as lockVariants } from "./lock"
 import { variants as contentCopyVariants } from "./content-copy"
@@ -77,7 +77,7 @@ import { variants as warningVariants } from "./warning"
 import { variants as reportVariants } from "./report"
 import { variants as cancelVariants } from "./cancel"
 import { variants as checkVariants } from "./check"
-import { variants as errorVariants } from "./error"
+import { variants as errorCircleVariants } from "./error-circle"
 import { variants as forumVariants } from "./forum"
 import { variants as chatVariants } from "./chat"
 import { variants as markEmailUnreadVariants } from "./mark-email-unread"
@@ -202,7 +202,7 @@ export const iconVariantsByName: Record<FigmaIconName, IconVariantComponents> = 
   mark_email_read: markEmailReadVariants,
   drafts: draftsVariants,
   flag: flagVariants,
-  SEND: sendVariants,
+  SEND: sendLogoVariants,
   first_letter: firstLetterVariants,
   second_letter: secondLetterVariants,
   mobile_vibrate: mobileVibrateVariants,
@@ -215,7 +215,7 @@ export const iconVariantsByName: Record<FigmaIconName, IconVariantComponents> = 
   vpn_key: vpnKeyVariants,
   view_sidebar: viewSidebarVariants,
   menu_book: menuBookVariants,
-  send: send2Variants,
+  send: sendVariants,
   edit: editVariants,
   lock: lockVariants,
   content_copy: contentCopyVariants,
@@ -243,7 +243,7 @@ export const iconVariantsByName: Record<FigmaIconName, IconVariantComponents> = 
   report: reportVariants,
   cancel: cancelVariants,
   check: checkVariants,
-  error: errorVariants,
+  error: errorCircleVariants,
   forum: forumVariants,
   chat: chatVariants,
   mark_email_unread: markEmailUnreadVariants,

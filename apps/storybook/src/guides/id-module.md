@@ -26,10 +26,23 @@ The caller owns the provider labels, logos, destinations and close behaviour:
 />
 ```
 
-`device` selects the header scale (`"mobile"` by default or `"desktop"`). From the
-`tablet` device step the module keeps the source frame width, capped by its
-container; below it the module fills the available width.
-`IdentityProviderPicker.Provider` is also available for a single, caller-configured
+The module reads its own box instead of a device prop: below the `narrow` container
+step it fills the column at the mobile scale, at or above it takes the source width
+and the desktop scale, so a caller that renders it in a narrow slot gets the mobile
+build whatever the viewport is. From the `tablet` device step the module keeps the
+source frame width, capped by its container; below it the module fills the available
+width.
+
+The close control is named by `messages.identityProviderPicker.closeLabel`, and
+`closeLabel` replaces it for one instance:
+
+```tsx
+<UIProvider messages={{ identityProviderPicker: { closeLabel: "Esci" } }}>
+  <IdentityProviderPicker title="Scegli il tuo SPID" onClose={closeChooser} providers={[]} />
+</UIProvider>
+```
+
+`IdentityProviderPickerRow` is also available for a single, caller-configured
 provider row.
 
 ## Accessibility and composition

@@ -730,3 +730,52 @@ test("formatted variant aliases remain valid evidence, but an alias cannot be re
   assert.equal(invalid.status, 1)
   assert.match(invalid.stderr, /module does not match/i)
 })
+
+test("an icon whose source name cannot be public gets a canonical name, never a numbered duplicate", async () => {
+  const { iconComponentPlans } = await import("../../src/figma/icons.ts")
+  const variant = (nodeId) => ({ nodeId, file: `${nodeId.replace(":", "-")}.svg` })
+  const entry = (name, nodeId) => ({
+    name,
+    rendering: "mask",
+    defaultVariantNodeId: nodeId,
+    aliases: {},
+    variants: { [nodeId]: variant(nodeId) },
+  })
+  const plans = iconComponentPlans({
+    "98:1162": entry("error", "98:1159"),
+    "8717:781": entry("SEND", "8717:781"),
+    "9584:66412": entry("send", "9584:66408"),
+  })
+  assert.deepEqual(
+    plans.map(({ name, slug, exportName }) => [name, slug, exportName]),
+    [
+      ["SEND", "send-logo", "SENDLogo"],
+      ["send", "send", "Send"],
+      ["error", "error-circle", "ErrorCircle"],
+    ],
+  )
+  assert.equal(
+    plans.some(({ slug }) => /\d$/.test(slug)),
+    false,
+    "a slug must never fall back to a numbered duplicate",
+  )
+})
+
+test("a genuine identity collision fails the generation instead of renaming one of the two", async () => {
+  const { iconComponentPlans } = await import("../../src/figma/icons.ts")
+  const entry = (name, nodeId) => ({
+    name,
+    rendering: "mask",
+    defaultVariantNodeId: nodeId,
+    aliases: {},
+    variants: { [nodeId]: { nodeId, file: `${nodeId.replace(":", "-")}.svg` } },
+  })
+  assert.throws(
+    () =>
+      iconComponentPlans({
+        "1:1": entry("chevron", "1:2"),
+        "1:3": entry("Chevron", "1:4"),
+      }),
+    /"chevron".*already taken/is,
+  )
+})

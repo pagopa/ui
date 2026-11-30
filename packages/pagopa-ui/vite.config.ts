@@ -64,6 +64,7 @@ export default defineConfig(({ command }) => ({
       entry: {
         "library-entry": path.resolve(dirname, "src/library-entry.ts"),
         icons: path.resolve(dirname, "src/icons.ts"),
+        pictograms: path.resolve(dirname, "src/pictograms.ts"),
         tokens: path.resolve(dirname, "src/tokens.ts"),
       },
       formats: ["es"],
@@ -78,7 +79,18 @@ export default defineConfig(({ command }) => ({
         // boundary of each module instead of pulling one large file.
         preserveModules: true,
         preserveModulesRoot: "src",
-        entryFileNames: (chunk) => (chunk.name === "library-entry" ? "pagopa-ui.js" : "[name].js"),
+        entryFileNames: (chunk) => {
+          if (chunk.name === "library-entry") return "pagopa-ui.js"
+          // The pictogram modules are generated in the artwork package, which is
+          // bundled here. The public `./pictograms/*` subpath publishes them
+          // under their own directory, so the export map does not leak where the
+          // dependency's sources sat.
+          const pictogram = chunk.name.match(
+            /artwork\/src\/components\/icons\/pictograms\/([\w.-]+)$/,
+          )
+          if (pictogram?.[1]) return `pictograms/${pictogram[1]}.js`
+          return "[name].js"
+        },
       },
     },
   },

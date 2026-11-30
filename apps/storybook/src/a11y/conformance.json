@@ -168,9 +168,6 @@
     "IdentityProviderPickerRow": {
       "type": "Choice group"
     },
-    "IdentityProviderPickerView": {
-      "type": "Choice group"
-    },
     "Input": {
       "type": "Field"
     },

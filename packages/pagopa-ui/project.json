@@ -49,6 +49,7 @@
         "consumer-dx:check",
         "data-slots:check",
         "a11y:conformance:check",
+        "registration:check",
         "pagopa-ui-cli:test:unit",
         "pagopa-ui-tokens:test"
       ],
@@ -245,6 +246,19 @@
         "tooling",
         "{workspaceRoot}/apps/storybook/src/a11y/conformance.json",
         "{workspaceRoot}/apps/storybook/src/guides/accessibility.md"
+      ]
+    },
+    "registration:check": {
+      "options": {
+        "command": "node src/cli.ts check registration"
+      },
+      "inputs": [
+        "default",
+        "tooling",
+        "{workspaceRoot}/packages/pagopa-ui/src/catalog/figma/api-exceptions.json",
+        "{workspaceRoot}/packages/pagopa-ui/src/consumer-dx-exceptions.json",
+        "{workspaceRoot}/packages/pagopa-ui/src/data-slot-exceptions.json",
+        "{workspaceRoot}/apps/storybook/src/a11y/conformance.json"
       ]
     },
     "library:check": {
