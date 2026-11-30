@@ -142,6 +142,8 @@ export type AutocompleteProps = AutocompleteSharedProps & ({
     value?: string[];
     defaultValue?: string[];
     onValueChange?: (value: string[]) => void;
+    selectAllLabel?: string;
+    multipleDisplay?: "chips" | "counter";
 });
 
 // @public
@@ -159,7 +161,6 @@ export interface AutocompleteSharedProps extends Omit<React_2.ComponentProps<"di
     listLabel?: (label: string) => string;
     loading?: boolean;
     loadingLabel?: string;
-    multipleDisplay?: "chips" | "counter";
     // (undocumented)
     name?: string;
     openLabel?: string;
@@ -168,7 +169,6 @@ export interface AutocompleteSharedProps extends Omit<React_2.ComponentProps<"di
     placeholder?: string;
     ref?: React_2.Ref<HTMLInputElement>;
     removeValueLabel?: (value: string) => string;
-    selectAllLabel?: string;
     selectedLabel?: (values: string[]) => string;
 }
 
@@ -1572,6 +1572,7 @@ export interface Messages {
     // (undocumented)
     progressLoader: {
         label: string;
+        indeterminateLabel: string;
     };
     // (undocumented)
     scrollToBottom: {
@@ -2031,6 +2032,7 @@ export function ProgressLoader(input: ProgressLoaderProps): JSX.Element;
 export interface ProgressLoaderProps extends Omit<React.ComponentProps<"div">, "children"> {
     // (undocumented)
     className?: string;
+    indeterminateLabel?: string;
     label?: string;
     showLabel?: boolean;
     showValue?: boolean;

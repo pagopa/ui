@@ -32,7 +32,7 @@
     },
     {
       "rule": "arbitrary-animation",
-      "file": "src/components/feedback/progress-loader.tsx",
+      "file": "src/components/primitives/progress.tsx",
       "match": "animate-[pulse_1.4s_ease-in-out_infinite]",
       "nodeId": "236:1311",
       "reason": "The indeterminate indicator re-times the built-in pulse to 1.4s ease-in-out, which no motion token names; `motion-reduce:animate-none` already discharges the reduced-motion contract. The timing asked in https://github.com/pagopa/ui/issues/193 (issue #193) becomes the token."

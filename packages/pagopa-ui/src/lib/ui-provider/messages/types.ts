@@ -100,6 +100,7 @@ export interface Messages {
   }
   progressLoader: {
     label: string
+    indeterminateLabel: string
   }
   scrollToBottom: {
     label: string

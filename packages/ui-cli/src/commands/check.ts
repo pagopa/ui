@@ -81,10 +81,8 @@ export function checkCommands(
       plugin: gate("plugin", "Check plugin.json, the shipped skills and the published files", () =>
         checkPlugin(ctx.workspace()),
       ),
-      registration: gate(
-        "registration",
-        "Check the manual lists against the public barrel",
-        () => checkRegistration(ctx.workspace()),
+      registration: gate("registration", "Check the manual lists against the public barrel", () =>
+        checkRegistration(ctx.workspace()),
       ),
       "public-tokens": gate(
         "public-tokens",

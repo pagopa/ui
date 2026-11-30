@@ -19,7 +19,7 @@ function render(element: React.ReactElement): string {
 test("publishes the picker and its row as flat exports, with no Provider alias", () => {
   expect(IdentityProviderPicker).toBeTypeOf("function")
   expect(IdentityProviderPickerRow).toBeTypeOf("function")
-  expect((IdentityProviderPicker as unknown as Record<string, unknown>).Provider).toBeUndefined()
+  expect(Object.hasOwn(IdentityProviderPicker, "Provider")).toBe(false)
 })
 
 test("reads the close label from the dictionary and lets the caller replace it", () => {

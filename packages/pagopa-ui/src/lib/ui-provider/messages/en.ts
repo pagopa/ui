@@ -93,6 +93,7 @@ export const enMessages: Messages = {
   },
   progressLoader: {
     label: "Progress",
+    indeterminateLabel: "Loading",
   },
   scrollToBottom: {
     label: "Go to bottom",

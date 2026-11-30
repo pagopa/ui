@@ -1128,7 +1128,13 @@
         "module": "src/components/feedback/progress-loader.tsx",
         "export": "ProgressLoader",
         "story": "apps/storybook/src/ProgressLoader.stories.tsx",
-        "storyExports": ["FigmaDefault", "Indeterminate", "Matrix", "Playground"]
+        "storyExports": [
+          "FigmaDefault",
+          "Indeterminate",
+          "Matrix",
+          "OverriddenIndeterminateText",
+          "Playground"
+        ]
       },
       "note": "Reviewed 2026-10-23 (second ring, implemented node without a case): the set declares one variant, `Status=Default` (236:1312, 272x4) and no Device axis. `236-1311-default` captures the `Indeterminate` story at the 272px source width and maps the progressbar: the 10x4 `Color` leading piece at 0 (#e8ebf1), the 262x4 track and the 32x4 primary indicator at x10, strict-composition clean. The source names all three rectangles `Color`, so only the leading one is addressable as a subject; the indicator and the track are verified by the reviewed render. The determinate `value` path and the label row (the story label sits above the mapped bar) are documented API extensions with no source variant. Guide: apps/storybook/src/guides/progress-loader.md."
     },
