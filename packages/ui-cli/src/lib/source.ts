@@ -1,3 +1,5 @@
+import { parseSync } from "oxc-parser"
+
 // Blanking the prose out of a source before a check scans it: a comment that
 // quotes the pattern a check looks for explains the rule, it does not break it.
 //
@@ -17,6 +19,15 @@ export function blankComments(
     }
   }
   return units.join("")
+}
+
+/** A module without its comments, for a scan that must read code alone. */
+export function blankJsComments(file: string, source: string): string {
+  const parsed = parseSync(file, source)
+  if (parsed.errors.length) {
+    throw new Error(`${file}: ${parsed.errors.map((error) => error.message).join("; ")}`)
+  }
+  return blankComments(source, parsed.comments)
 }
 
 // The ranges of a stylesheet's `/* … *\/` comments, which no parser in the

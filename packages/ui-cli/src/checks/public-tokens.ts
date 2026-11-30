@@ -17,11 +17,11 @@
 import fs from "node:fs"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
-import { parseSync } from "oxc-parser"
 
 import type { Workspace } from "../adapters/workspace.ts"
+import { walkRelative } from "../lib/fs.ts"
 import { writeText } from "../lib/json.ts"
-import { blankComments, blankCssComments } from "../lib/source.ts"
+import { blankCssComments, blankJsComments } from "../lib/source.ts"
 import { report, type CheckReport } from "./report.ts"
 
 const CONTRACT_PATH = "etc/tokens.txt"
@@ -35,7 +35,9 @@ const CSS_NAME = /^ {2}(--(?:pui|figma)-[a-z0-9-]+):/gm
 // `${}`. The primitives are read through the same spellings and stay internal.
 const PUBLISHED_NAME = /--pui-[a-z0-9-]+/g
 const SOURCE_FILE = /\.(?:css|ts|tsx)$/
-const SKIPPED = new Set(["dist", "node_modules"])
+// A test is not shipped, so a name it spells is not a promise the package makes:
+// a fixture that pins a token is not a component that reads one.
+const TEST_FILE = /\.test\.(?:ts|tsx)$/
 
 type Inventory = {
   figmaTokens?: Array<{ cssName: string }>
@@ -80,38 +82,28 @@ function contractNames(file: string): string[] {
     .filter(Boolean)
 }
 
-function sourceFiles(directory: string): string[] {
-  if (!fs.existsSync(directory)) return []
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const file = path.join(directory, entry.name)
-    if (entry.isDirectory()) return SKIPPED.has(entry.name) ? [] : sourceFiles(file)
-    return SOURCE_FILE.test(entry.name) ? [file] : []
-  })
+/** Every shipped source a token can be read from, as a package-relative path. */
+function sourceFiles(root: string): string[] {
+  return walkRelative(root, "src", (file) => SOURCE_FILE.test(file) && !TEST_FILE.test(file))
 }
 
 /** A shipped source without its prose: a comment naming a token is not a read. */
 function codeOnly(file: string, source: string): string {
-  if (file.endsWith(".css")) return blankCssComments(source)
-  const parsed = parseSync(path.basename(file), source)
-  if (parsed.errors.length) {
-    throw new Error(`${file}: ${parsed.errors.map((error) => error.message).join("; ")}`)
-  }
-  return blankComments(source, parsed.comments)
+  return file.endsWith(".css") ? blankCssComments(source) : blankJsComments(file, source)
 }
 
 /** Every `--pui-*` name a shipped source spells, as the identity it is read in. */
 export function contractReferences(workspace: Workspace): Array<{ file: string; name: string }> {
   const seen = new Set<string>()
   const references: Array<{ file: string; name: string }> = []
-  for (const file of sourceFiles(workspace.path("src")).sort()) {
-    const source = fs.readFileSync(file, "utf8")
+  for (const file of sourceFiles(workspace.root)) {
+    const source = fs.readFileSync(path.join(workspace.root, file), "utf8")
     if (!source.includes("--pui-")) continue
     for (const match of codeOnly(file, source).matchAll(PUBLISHED_NAME)) {
       const name = match[0]
-      const identity = workspace.identity(file)
-      if (seen.has(`${identity} ${name}`)) continue
-      seen.add(`${identity} ${name}`)
-      references.push({ file: identity, name })
+      if (seen.has(`${file} ${name}`)) continue
+      seen.add(`${file} ${name}`)
+      references.push({ file, name })
     }
   }
   return references

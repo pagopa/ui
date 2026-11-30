@@ -8,11 +8,10 @@
 // each probe defensively and answers `false` when neither exists.
 import fs from "node:fs"
 import path from "node:path"
-import { parseSync } from "oxc-parser"
 
 import type { Workspace } from "../adapters/workspace.ts"
 import { walkRelative } from "../lib/fs.ts"
-import { blankComments } from "../lib/source.ts"
+import { blankJsComments } from "../lib/source.ts"
 import { report, type CheckReport } from "./report.ts"
 
 const SOURCE = "src"
@@ -48,11 +47,7 @@ function sourceFiles(root: string): string[] {
 /** The bare probes a module reads, one entry per occurrence, with its line. */
 export function bareProbes(root: string, file: string): Array<{ line: number; probe: string }> {
   const source = fs.readFileSync(path.join(root, file), "utf8")
-  const parsed = parseSync(file, source)
-  if (parsed.errors.length) {
-    throw new Error(`${file}: ${parsed.errors.map((error) => error.message).join("; ")}`)
-  }
-  const code = blankComments(source, parsed.comments)
+  const code = blankJsComments(file, source)
   const line = lineOf(code)
   const found: Array<{ line: number; probe: string }> = []
   for (const match of code.matchAll(PROBE)) {
