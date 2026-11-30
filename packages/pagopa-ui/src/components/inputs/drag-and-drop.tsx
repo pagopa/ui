@@ -15,9 +15,15 @@ import { FieldLabel, FieldMessages } from "./field"
 import { describedBy, useFieldIds, useFormReset, type FieldStateProps } from "./field-utils"
 
 // The native `files` list is the submission source. Real browsers accept the
-// DataTransfer assignment; some test drivers expose `files` as a getter-only
-// property, where the rendered state stays authoritative instead.
+// DataTransfer assignment for a non-empty list; some test drivers expose `files`
+// as a getter-only property, where the rendered state stays authoritative
+// instead. An empty FileList assignment is not honoured everywhere, so clearing
+// goes through the value reset, the one way every engine drops a selection.
 function replaceInputFiles(input: HTMLInputElement, next: File[]) {
+  if (!next.length) {
+    input.value = ""
+    return
+  }
   try {
     const transfer = new DataTransfer()
     for (const file of next) transfer.items.add(file)
@@ -170,6 +176,7 @@ function DragAndDrop({
   const [dragging, setDragging] = React.useState(false)
   const [internalFiles, setInternalFiles] = React.useState<File[]>(defaultFiles ?? [])
   const [uploadError, setUploadError] = React.useState<string>()
+  const [revision, bumpRevision] = React.useReducer((count: number) => count + 1, 0)
   const inputRef = React.useRef<HTMLInputElement>(null)
   const files = filesProp ?? internalFiles
   useFormReset(inputRef, () => {
@@ -181,7 +188,9 @@ function DragAndDrop({
   })
   // The native list is what the form submits, so it follows the rendered one:
   // a list the caller owns, or one seeded from `defaultFiles`, would otherwise
-  // never reach the submission.
+  // never reach the submission. `revision` re-reads it after every commit, so a
+  // controlled caller that declines the change leaves the input holding the
+  // list it renders instead of the one the field reported.
   React.useEffect(() => {
     const input = inputRef.current
     if (!input) return
@@ -189,12 +198,15 @@ function DragAndDrop({
     if (current.length === files.length && current.every((file, index) => file === files[index]))
       return
     replaceInputFiles(input, files)
-  }, [files])
+  }, [files, revision])
   const state = { description, error: error || uploadError, success }
 
   function commitFiles(next: File[]) {
     if (filesProp === undefined) setInternalFiles(next)
     onFilesChange?.(next)
+    // The caller may decline, so the native list is re-read on the next render
+    // rather than trusted to hold `next`.
+    bumpRevision()
   }
 
   function updateFiles(input: HTMLInputElement) {
@@ -233,11 +245,7 @@ function DragAndDrop({
   }
 
   function removeFile(target: File) {
-    const input = inputRef.current
-    if (!input) return
-    const next = files.filter((file) => file !== target)
-    replaceInputFiles(input, next)
-    commitFiles(next)
+    commitFiles(files.filter((file) => file !== target))
   }
 
   const input = (

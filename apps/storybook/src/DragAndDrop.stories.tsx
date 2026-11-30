@@ -43,6 +43,13 @@ const narrow = (args: React.ComponentProps<typeof DragAndDrop>) => (
   </div>
 )
 
+// The native list is the form's payload, so the controlled stories read it.
+const fileInput = (canvasElement: HTMLElement) => {
+  const input = canvasElement.querySelector('input[type="file"]')
+  if (!(input instanceof HTMLInputElement)) throw new Error("Expected the file input")
+  return input
+}
+
 export const Playground: Story = {
   render: narrow,
   play: async ({ canvasElement }) => {
@@ -102,7 +109,7 @@ export const ControlledFiles: Story = {
   render: ControlledFilesField,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
-    const input = canvas.getByLabelText(/Allega la ricevuta/)
+    const input = fileInput(canvasElement)
     // A controlled list is the caller's: a pick and a removal are reported as
     // the next list, and the rendered files follow what comes back.
     await expect(canvas.queryByText("fattura.pdf")).not.toBeInTheDocument()
@@ -114,6 +121,8 @@ export const ControlledFiles: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Rimuovi fattura.pdf" }))
     await expect(args.onFilesChange).toHaveBeenLastCalledWith([])
     await expect(canvas.queryByText("fattura.pdf")).not.toBeInTheDocument()
+    // The native list is the form's payload, so an accepted removal empties it.
+    await expect(input.files).toHaveLength(0)
   },
 }
 
@@ -122,11 +131,15 @@ export const ControlledByParent: Story = {
   render: narrow,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement)
+    const input = fileInput(canvasElement)
     // Without a parent applying the reported list the field never diverges from
     // it: the same rule a controlled input follows.
     await userEvent.click(canvas.getByRole("button", { name: "Rimuovi ricevuta.pdf" }))
     await expect(args.onFilesChange).toHaveBeenLastCalledWith([])
     await expect(canvas.getByText("ricevuta.pdf")).toBeVisible()
+    // The input carries the list the field renders, not the removal the caller
+    // declined: the form would otherwise submit nothing for a file on screen.
+    await expect(input.files).toHaveLength(1)
   },
 }
 

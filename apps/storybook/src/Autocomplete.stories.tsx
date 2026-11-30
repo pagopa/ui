@@ -115,12 +115,13 @@ export const InvalidFrame: Story = {
       return { border: style.borderTopColor, outline: style.outlineColor }
     }
     const single = frame('[data-slot="autocomplete"] input[aria-invalid]')
-    const chips = frame('[data-slot="autocomplete-multiple"][aria-invalid]')
+    // The frame reads the input's state through `:has`, so the invalid row is
+    // the one holding an invalid input, and the resting row is the one that is not.
+    const chips = frame('[data-slot="autocomplete-multiple"]:has(input[aria-invalid="true"])')
+    const restingChips = frame('[data-slot="autocomplete-multiple"]:has(input:not([aria-invalid]))')
     // Both invalid frames are the destructive stroke, colour and outline alike.
     await expect(strokeOf(chips)).toEqual(strokeOf(single))
-    await expect(strokeOf(chips).border).not.toBe(
-      strokeOf(frame('[data-slot="autocomplete-multiple"]')).border,
-    )
+    await expect(strokeOf(chips).border).not.toBe(strokeOf(restingChips).border)
   },
 }
 
