@@ -701,10 +701,6 @@
       "reason": "Local extension: the icon surface on inverse artwork has no Figma source; requested to design."
     },
     {
-      "declaration": "--pui-artboard-height: 650px",
-      "reason": "White Template page surface height, read by the shipped PageSurface. Component geometry no published size foundation carries yet; requested as a foundation."
-    },
-    {
       "declaration": "--pui-dialog-width: 600px",
       "reason": "Dialog desktop frame width. Component geometry no published size foundation carries yet; requested as a foundation."
     },
