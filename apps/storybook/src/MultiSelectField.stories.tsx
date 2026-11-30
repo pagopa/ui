@@ -1,6 +1,8 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { expect, screen, userEvent, waitFor, within } from "storybook/test"
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
+
+import { expectFocusContrast, focusWithKeyboard } from "./support/a11y-contract"
 
 import { MultiSelectField } from "@/components/inputs/multi-select-field"
 
@@ -61,6 +63,82 @@ export const Playground: Story = {
     await waitFor(() => expect(firstOption).toHaveFocus())
     await userEvent.keyboard("{Enter}")
     await expect(firstOption).toHaveAttribute("aria-selected", "false")
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument())
+  },
+}
+
+const keyboardSelect = fn()
+
+// The chip control is a pointer removal, so the keyboard removes the last
+// selection from the trigger instead: the source has one button per field and a
+// nested button would not be reachable by assistive technology anyway.
+export const ChipKeyboardRemoval: Story = {
+  args: {
+    defaultValue: ["tributi", "scuola", "mobilita"],
+    onValueChange: keyboardSelect,
+  },
+  render: (args) => (
+    <div className="pui:w-68 pui:max-w-full">
+      <MultiSelectField {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const trigger = canvas.getByRole("combobox", { name: /Servizi di interesse/ })
+    const chips = () => trigger.querySelectorAll('[data-slot="multi-select-chip"]')
+    const texts = (nodes: NodeListOf<Element>) => [...nodes].map((chip) => chip.textContent)
+
+    await expect(chips()).toHaveLength(3)
+    await expect(texts(chips())).toEqual(["Tributi locali", "Servizi scolastici", "Mobilità"])
+    // Reached, operated and left with the keyboard alone.
+    await focusWithKeyboard(trigger)
+    await expectFocusContrast(trigger)
+    await userEvent.keyboard("{Backspace}")
+    await waitFor(() => expect(chips()).toHaveLength(2))
+    await expect(keyboardSelect).toHaveBeenLastCalledWith(["tributi", "scuola"])
+    await expect(texts(chips())).toEqual(["Tributi locali", "Servizi scolastici"])
+    // Delete is the same removal, so a keyboard without Backspace is covered.
+    await userEvent.keyboard("{Delete}")
+    await waitFor(() => expect(chips()).toHaveLength(1))
+    await expect(keyboardSelect).toHaveBeenLastCalledWith(["tributi"])
+    await userEvent.tab()
+    await expect(trigger).not.toHaveFocus()
+  },
+}
+
+// The field's three frame states. The invalid one is the destructive stroke,
+// and opening the listbox thickens the frame without taking the error's colour
+// away: the reader keeps seeing what is wrong while choosing the value that
+// clears it.
+export const InvalidFrame: Story = {
+  // It asserts the destructive stroke itself, which forced colours replaces.
+  tags: ["color-pinned"],
+  args: { defaultValue: [], description: undefined },
+  render: ({ label, options }) => (
+    <div className="pui:grid pui:w-68 pui:max-w-full pui:gap-6">
+      <MultiSelectField label={label} options={options} />
+      <MultiSelectField
+        label={label}
+        options={options}
+        error="Seleziona almeno un servizio per continuare."
+      />
+      <MultiSelectField label={label} options={options} disabled />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const [plain, invalid] = canvas.getAllByRole("combobox", { name: /Servizi di interesse/ })
+    const stroke = (element: HTMLElement) => getComputedStyle(element).borderTopColor
+    const invalidStroke = stroke(invalid)
+    await expect(invalidStroke).not.toBe(stroke(plain))
+
+    await userEvent.click(invalid)
+    await screen.findByRole("listbox", { name: "Servizi di interesse" })
+    const open = getComputedStyle(invalid)
+    // The error survives the open state, which only states the width.
+    await expect(open.borderTopColor).toBe(invalidStroke)
+    await expect(open.borderTopWidth).toBe("2px")
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument())
   },

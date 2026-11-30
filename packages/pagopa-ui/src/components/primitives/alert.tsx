@@ -1,11 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { cn } from "@/lib/cn"
 
+import { type HeadingTag } from "./heading"
+
+/** Alert tone: the prop union is the public contract, the class recipe stays internal. */
+export type AlertVariant = "default" | "info" | "success" | "warning" | "destructive"
+
 const alertVariants = cva(
-  "pui:@container/alert group/alert pui:relative pui:grid pui:w-full pui:min-w-0 pui:grid-cols-1 pui:gap-1 pui:rounded-lg pui:border pui:p-4 pui:text-left pui:text-body pui:has-[>svg]:grid-cols-[auto_minmax(0,1fr)] pui:has-[>svg]:gap-x-2 pui:has-[>[data-slot=alert-icon]]:grid-cols-[auto_minmax(0,1fr)] pui:has-[>[data-slot=alert-icon]]:gap-x-2 pui:*:[svg]:row-span-2 pui:*:[svg]:translate-y-0.5 pui:*:[svg]:text-current pui:*:[svg:not(.pagopa-icon)]:size-6 pui:[&>[data-slot=alert-action]]:mt-3",
+  "pui:@container/alert group/alert pui:relative pui:grid pui:w-full pui:min-w-0 pui:grid-cols-1 pui:break-words pui:gap-1 pui:rounded-lg pui:border pui:p-4 pui:text-left pui:text-body pui:has-[>svg]:grid-cols-[auto_minmax(0,1fr)] pui:has-[>svg]:gap-x-2 pui:has-[>[data-slot=alert-icon]]:grid-cols-[auto_minmax(0,1fr)] pui:has-[>[data-slot=alert-icon]]:gap-x-2 pui:*:[svg]:row-span-2 pui:*:[svg]:translate-y-0.5 pui:*:[svg]:text-current pui:*:[svg:not(.pagopa-icon)]:size-6 pui:[&>[data-slot=alert-action]]:mt-3",
   {
     variants: {
       variant: {
@@ -14,7 +19,7 @@ const alertVariants = cva(
         success: "pui:border-success-border pui:bg-success-soft pui:text-success-foreground",
         warning: "pui:border-warning-border pui:bg-warning-soft pui:text-warning-foreground",
         destructive: "pui:border-error-border pui:bg-error-soft pui:text-error-foreground",
-      },
+      } satisfies Record<AlertVariant, string>,
     },
     defaultVariants: {
       variant: "default",
@@ -42,14 +47,15 @@ const alertContentVariants = cva(
   },
 )
 
-export type AlertProps = React.ComponentProps<"div"> &
-  VariantProps<typeof alertVariants> & {
-    /**
-     * `horizontal` places the action beside the copy.
-     * @default "vertical"
-     */
-    direction?: AlertDirection
-  }
+export type AlertProps = React.ComponentProps<"div"> & {
+  /**
+   * `horizontal` places the action beside the copy.
+   * @default "vertical"
+   */
+  direction?: AlertDirection
+  /** Alert tone. @default "default" */
+  variant?: AlertVariant | null
+}
 
 /** Props of the alert icon slot. */
 export type AlertIconProps = React.ComponentProps<"span">
@@ -58,19 +64,33 @@ export type AlertContentProps = React.ComponentProps<"div">
 /** Props of the alert copy slot. */
 export type AlertCopyProps = React.ComponentProps<"div">
 /** Props of the alert title. */
-export type AlertTitleProps = React.ComponentProps<"div">
+export type AlertTitleProps = Omit<React.ComponentProps<"h2">, "ref"> & {
+  /**
+   * Heading tag of the title. It joins the page outline at the level the
+   * surrounding section owns.
+   * @default "h2"
+   */
+  titleAs?: HeadingTag
+  ref?: React.Ref<HTMLHeadingElement>
+}
 /** Props of the alert description. */
 export type AlertDescriptionProps = React.ComponentProps<"div">
 /** Props of the alert action slot. */
 export type AlertActionProps = React.ComponentProps<"div">
 
-function Alert({ className, variant, direction = "vertical", ...props }: AlertProps) {
+function Alert({ className, variant, direction = "vertical", role, ...props }: AlertProps) {
+  // The severity owns the announcement: an error interrupts the reader
+  // (`alert`), the other tones wait for a pause (`status`). A caller whose
+  // block is not an announcement — static content, a form summary of its own —
+  // passes the role it owns.
+  const announcement = role ?? (variant === "destructive" ? "alert" : "status")
   return (
     <alertDirectionContext.Provider value={direction}>
       <div
         data-slot="alert"
         data-variant={variant ?? "default"}
         data-direction={direction}
+        role={announcement}
         className={cn(alertVariants({ variant }), className)}
         {...props}
       />
@@ -113,9 +133,9 @@ function AlertCopy({ className, ...props }: AlertCopyProps) {
   )
 }
 
-function AlertTitle({ className, ...props }: AlertTitleProps) {
+function AlertTitle({ className, titleAs: Title = "h2", ...props }: AlertTitleProps) {
   return (
-    <div
+    <Title
       data-slot="alert-title"
       className={cn(
         "pui:min-w-0 pui:text-body-big-sb pui:group-has-[>svg]/alert:col-start-2 pui:[&_a]:underline pui:[&_a]:underline-offset-3",

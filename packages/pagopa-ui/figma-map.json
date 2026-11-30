@@ -3965,7 +3965,6 @@
       "731:20386"
     ],
     "IdentityProviderPickerRow": [],
-    "IdentityProviderPickerView": [],
     "Image": [
       "8818:39878"
     ],
@@ -4371,16 +4370,11 @@
     "WaitingState": [
       "749:5867"
     ],
-    "alertContentVariants": [],
-    "alertVariants": [],
-    "badgeVariants": [],
-    "buttonVariants": [],
     "enMessages": [],
     "enUSCalendarLocale": [],
     "iconNames": [],
     "itCalendarLocale": [],
     "itMessages": [],
-    "pictogramNames": [],
-    "tabsListVariants": []
+    "pictogramNames": []
   }
 }

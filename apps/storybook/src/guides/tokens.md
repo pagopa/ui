@@ -1,7 +1,7 @@
 The values the library renders with are also a public contract: a page section
-next to the components can read the same colours, spacing, radius and shadow
-values instead of copying them. The contract is named for the role, not for the
-Figma variable behind it, so a rename upstream never moves it.
+next to the components can read the same colours, spacing, radius, shadow and
+type values instead of copying them. The contract is named for the role, not for
+the Figma variable behind it, so a rename upstream never moves it.
 
 ## What is public
 
@@ -28,6 +28,71 @@ Two layers are internal:
 - The Tailwind theme variables (`--color-*`, `--spacing-*`, `--text-*`,
   `--radius-*`, `--breakpoint-*`) drive the components and change with the theme,
   so a consumer never reads them.
+
+## Roles and scale
+
+The contract has two halves, and both are published:
+
+- **The roles** are the semantic values a component draws with:
+  `--pui-primary`, `--pui-card`, `--pui-page-gutter`, `--pui-radius`,
+  `--pui-shadow`, `--pui-foreground`. They are named for the intent, authored by
+  hand in the library's semantic block, and reviewed there.
+- **The scale** is the Figma ramp those roles are drawn from, published one name
+  per Figma entry with only the namespace swapped: `--pui-font-sans`,
+  `--pui-font-mono`, `--pui-text-<alias>-{size,line-height,weight,letter-spacing}`,
+  `--pui-radius-<n>`, `--pui-spacing-<n>`, `--pui-shadow-<n>`, `--pui-elevation-<n>`.
+  It is generated from the manifest, so a step keeps the name the library uses
+  for it and nothing is interpolated.
+
+Read the role when an intent matches, and a scale step when none does — a band
+that sits beside the cards, a table of its own, a surface that is not a library
+component. A step name is a scale step and never a second spelling of a role: one
+name has one owner, and a role that shadows a published step fails the token
+refresh.
+
+```css
+.result-table {
+  font-family: var(--pui-font-mono);
+  font-size: var(--pui-text-mono-size);
+  line-height: var(--pui-text-mono-line-height);
+  border-radius: var(--pui-radius-8);
+  box-shadow: var(--pui-shadow-16);
+}
+```
+
+### Monospace: DM Mono without a font file
+
+`Table`, `ErrorState` and `SnackbarErrorCode` render a monospace face, and the
+Figma source sets it in DM Mono. The package does **not** ship DM Mono. A second
+bundled family for a handful of code surfaces would cost every host a download it
+mostly does not draw, so the contract publishes the stack instead:
+
+```css
+--pui-font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+```
+
+The first family is the source design; the rest is the platform's own monospace.
+A host that loads DM Mono — self-hosted, or a `@font-face` of its own — gets the
+source face, and a host that does not still gets a readable mono. `--font-mono` in
+the library's `@theme` block is the same stack, so the published value and the
+one the components render cannot drift. Whether DM Mono becomes an asset the
+package ships is an open question for the design owner (ADR-0013 RD6); until it is
+answered, this stack is the contract.
+
+### What the contract does not carry
+
+The contract is the whole of what a component may read. A source that spells a
+`--pui-*` name the stylesheet does not declare resolves to nothing in a host's
+build, and the utility it carries drops with it, so `ui-cli check public-tokens`
+fails on the spelling instead of leaving it to a review.
+
+A value that belongs to one component's own node is therefore not a public name.
+`PageSurface` keeps the 650px floor its template hugs with (`minHeight: 650` on
+White Template, node 50:1700), as a literal beside the comment that names the
+node and the foundation exception that records the reason. The demo artboard
+heights live in the Storybook stylesheet, where only the frames that draw them
+read them. A consumer receives the scale and the roles, and no geometry for a
+frame it never renders.
 
 ## Loading the tokens
 
@@ -162,9 +227,10 @@ Read a property with `var()` like any other custom property:
 
 ## With TypeScript
 
-`semanticTokens` is the contract as data: the CSS name, the role name, the
-resolved value and the type. Filter it by `type` to build a picker, a table or
-a generated example:
+`semanticTokens` is the contract as data, roles and scale together: the CSS name,
+the token name, the resolved value and the type (`color`, `dimension`,
+`fontFamily`, `fontWeight`, `number`, `shadow`). Filter it by `type` to build a
+picker, a table or a generated example:
 
 ```tsx
 import { semanticTokens } from "@pagopa/ui/tokens"
@@ -192,7 +258,7 @@ not a property of the contract.
 ## The contract is the override surface
 
 The `--pui-*` properties are the published, host-overridable surface: every colour,
-spacing, radius and type value a component renders reads one. A renamed or
+spacing, radius, shadow and type value a component renders reads one. A renamed or
 removed token is a breaking change and reaches the package changelog with a
 `minor` version plan.
 

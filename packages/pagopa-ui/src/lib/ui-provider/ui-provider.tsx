@@ -4,6 +4,7 @@ import * as React from "react"
 import type { CalendarLocale } from "@/components/primitives/calendar"
 import { enUSCalendarLocale, itCalendarLocale } from "@/components/primitives/calendar-locales"
 import { cn } from "@/lib/cn"
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect"
 
 import { itMessages } from "./messages/it"
 import { mergeMessages } from "./messages/merge"
@@ -139,9 +140,6 @@ function createPortalHost(): HTMLElement | undefined {
 function usePortalHost(): HTMLElement | undefined {
   return React.useContext(UIContext).portalHost
 }
-
-const useIsomorphicLayoutEffect =
-  typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
 
 /**
  * Provides component contexts and the root the library stylesheet is scoped

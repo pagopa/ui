@@ -10,7 +10,7 @@ import {
   Default as CheckBoxIcon,
 } from "@/components/icons/generated/check-box"
 import { Down as ChevronDownIcon } from "@/components/icons/generated/chevron"
-import { Default as ErrorOutlinedIcon } from "@/components/icons/generated/error"
+import { Default as ErrorOutlinedIcon } from "@/components/icons/generated/error-circle"
 import { Default as MoreVertIcon } from "@/components/icons/generated/more-vert"
 import type { Glyph } from "@/components/icons/icon"
 import { Button } from "@/components/primitives/button"

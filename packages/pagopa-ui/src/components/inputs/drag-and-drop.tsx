@@ -6,7 +6,7 @@ import { useMessages } from "@/lib/ui-provider"
 
 import { Default as CheckCircleIcon } from "@/components/icons/generated/check-circle"
 import { Default as CloseIcon } from "@/components/icons/generated/close"
-import { Default as ErrorOutlinedIcon } from "@/components/icons/generated/error"
+import { Default as ErrorOutlinedIcon } from "@/components/icons/generated/error-circle"
 import { Default as UploadIcon } from "@/components/icons/generated/upload"
 import { Button, buttonVariants } from "@/components/primitives/button"
 import { Progress } from "@/components/primitives/progress"
@@ -15,9 +15,15 @@ import { FieldLabel, FieldMessages } from "./field"
 import { describedBy, useFieldIds, useFormReset, type FieldStateProps } from "./field-utils"
 
 // The native `files` list is the submission source. Real browsers accept the
-// DataTransfer assignment; some test drivers expose `files` as a getter-only
-// property, where the rendered state stays authoritative instead.
+// DataTransfer assignment for a non-empty list; some test drivers expose `files`
+// as a getter-only property, where the rendered state stays authoritative
+// instead. An empty FileList assignment is not honoured everywhere, so clearing
+// goes through the value reset, the one way every engine drops a selection.
 function replaceInputFiles(input: HTMLInputElement, next: File[]) {
+  if (!next.length) {
+    input.value = ""
+    return
+  }
   try {
     const transfer = new DataTransfer()
     for (const file of next) transfer.items.add(file)
@@ -42,6 +48,18 @@ export interface DragAndDropProps
    * the hidden file input the label and the error text point at.
    */
   className?: string
+  /**
+   * Controlled list of selected files. Passing it makes the field render that
+   * list instead of keeping its own: an upload or a removal is reported through
+   * `onFilesChange`, and the field shows only what the caller passes back.
+   */
+  files?: File[]
+  /**
+   * Initial list of an uncontrolled field, seeded into the native input so the
+   * form submits it. Changes to it after mount are ignored.
+   * @default []
+   */
+  defaultFiles?: File[]
   onFilesChange?: (files: File[]) => void
   /** Processing state: the card shows the progress loader and the cancel action. */
   loading?: boolean
@@ -107,6 +125,8 @@ function DragAndDrop({
   name,
   className,
   ref,
+  files: filesProp,
+  defaultFiles,
   onFilesChange,
   loading = false,
   onCancel,
@@ -154,17 +174,40 @@ function DragAndDrop({
 
   const ids = useFieldIds(id)
   const [dragging, setDragging] = React.useState(false)
-  const [files, setFiles] = React.useState<File[]>([])
+  const [internalFiles, setInternalFiles] = React.useState<File[]>(defaultFiles ?? [])
   const [uploadError, setUploadError] = React.useState<string>()
+  const [revision, bumpRevision] = React.useReducer((count: number) => count + 1, 0)
   const inputRef = React.useRef<HTMLInputElement>(null)
+  const files = filesProp ?? internalFiles
   useFormReset(inputRef, () => {
-    setFiles([])
+    setInternalFiles(defaultFiles ?? [])
     setDragging(false)
     setUploadError(undefined)
     inputRef.current?.setCustomValidity("")
-    onFilesChange?.([])
+    onFilesChange?.(defaultFiles ?? [])
   })
+  // The native list is what the form submits, so it follows the rendered one:
+  // a list the caller owns, or one seeded from `defaultFiles`, would otherwise
+  // never reach the submission. `revision` re-reads it after every commit, so a
+  // controlled caller that declines the change leaves the input holding the
+  // list it renders instead of the one the field reported.
+  React.useEffect(() => {
+    const input = inputRef.current
+    if (!input) return
+    const current = Array.from(input.files ?? [])
+    if (current.length === files.length && current.every((file, index) => file === files[index]))
+      return
+    replaceInputFiles(input, files)
+  }, [files, revision])
   const state = { description, error: error || uploadError, success }
+
+  function commitFiles(next: File[]) {
+    if (filesProp === undefined) setInternalFiles(next)
+    onFilesChange?.(next)
+    // The caller may decline, so the native list is re-read on the next render
+    // rather than trusted to hold `next`.
+    bumpRevision()
+  }
 
   function updateFiles(input: HTMLInputElement) {
     const next = Array.from(input.files ?? [])
@@ -198,17 +241,11 @@ function DragAndDrop({
     }
     input.setCustomValidity("")
     setUploadError(undefined)
-    setFiles(next)
-    onFilesChange?.(next)
+    commitFiles(next)
   }
 
   function removeFile(target: File) {
-    const input = inputRef.current
-    if (!input) return
-    const next = files.filter((file) => file !== target)
-    replaceInputFiles(input, next)
-    setFiles(next)
-    onFilesChange?.(next)
+    commitFiles(files.filter((file) => file !== target))
   }
 
   const input = (
@@ -354,8 +391,12 @@ function DragAndDrop({
             >
               <CheckCircleIcon size={24} className="pui:shrink-0 pui:text-success" />
               <div className="pui:grid pui:min-w-0 pui:flex-1 pui:gap-1">
-                <p className="pui:truncate pui:text-body-sb pui:break-all">{file.name}</p>
-                <p className="pui:text-label-mini pui:text-muted-foreground">{fileMeta(file)}</p>
+                <p className="pui:min-w-0 pui:truncate pui:text-body-sb pui:break-all">
+                  {file.name}
+                </p>
+                <p className="pui:min-w-0 pui:text-label-mini pui:text-muted-foreground pui:break-all">
+                  {fileMeta(file)}
+                </p>
               </div>
               <button
                 type="button"

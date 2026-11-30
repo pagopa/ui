@@ -186,7 +186,10 @@ function TextField({
   )
 }
 
-type TextareaFieldProps = React.ComponentProps<typeof Textarea> & FieldStateProps
+// The field owns its placeholder through the floating label, as `TextField`
+// does: the label states the field, so a placeholder would compete with it.
+type TextareaFieldProps = Omit<React.ComponentProps<typeof Textarea>, "placeholder"> &
+  FieldStateProps
 
 /**
  * Multiline text field: label, description, validation messages and the
@@ -363,9 +366,9 @@ function toLocalIsoDate(date: Date) {
 }
 
 /**
- * Props of {@link DatePickerField}. `ref` points at the trigger while
- * `className` and the standard HTML attributes of a `div` land on the field's
- * root.
+ * Props of {@link DatePickerField}. `ref` points at the field's control — the
+ * trigger, or the read-only frame — while `className` and the standard HTML
+ * attributes of a `div` land on the field's root.
  *
  * The field's committed value is a local ISO date (`YYYY-MM-DD`) carried by a
  * named form control; `onValueChange` mirrors the committed value, not the
@@ -373,8 +376,8 @@ function toLocalIsoDate(date: Date) {
  */
 type DatePickerFieldProps = FieldStateProps &
   Omit<React.ComponentProps<"div">, "children" | "className" | "ref"> & {
-    /** Ref to the trigger, so a consumer can focus it or read it back. */
-    ref?: React.Ref<HTMLButtonElement>
+    /** Ref to the field's control, so a consumer can focus it or read it back. */
+    ref?: React.Ref<HTMLElement>
     /** Id applied to the trigger, so an external label can target it; generated when omitted. */
     id?: string
     /** Keeps the value and the form control without opening the panel. */
@@ -416,6 +419,94 @@ type DatePickerFieldProps = FieldStateProps &
     leadingIcon?: React.ReactNode
   }
 
+interface DateFieldFrameProps {
+  leadingIcon?: React.ReactNode
+  value: string | null
+  open: boolean
+  error?: React.ReactNode
+  disabled?: boolean
+}
+
+// The committed value inside the field frame: the decorative leading icon, the
+// text and the chevron that opens or closes the panel.
+function DateFieldFrame({ leadingIcon, value, open, error, disabled }: DateFieldFrameProps) {
+  const Chevron = open ? ChevronUpIcon : ChevronDownIcon
+  return (
+    <>
+      {leadingIcon ? (
+        <span
+          data-slot="date-picker-field-leading-icon"
+          aria-hidden="true"
+          inert
+          className="pui:pointer-events-none pui:inline-flex pui:size-6 pui:shrink-0 pui:items-center pui:justify-center pui:text-choice-icon"
+        >
+          {leadingIcon}
+        </span>
+      ) : null}
+      <span
+        data-slot="date-picker-field-value"
+        className="pui:flex-1 pui:truncate pui:text-label-sb"
+      >
+        {value}
+      </span>
+      <Chevron
+        size={24}
+        className={
+          disabled
+            ? "pui:text-muted-foreground"
+            : open || error
+              ? "pui:text-primary"
+              : "pui:text-foreground"
+        }
+      />
+    </>
+  )
+}
+
+interface ReadOnlyDateFrameProps {
+  id: string
+  frameRef: React.Ref<HTMLDivElement>
+  disabled?: boolean
+  invalid?: boolean
+  describedBy?: string
+  className: string
+  children: React.ReactNode
+}
+
+// A read-only chooser opens no panel, so it is not a trigger: it is the
+// committed value in a text field that cannot be edited, which is what the
+// assistive layer reads it as.
+function ReadOnlyDateFrame({
+  id,
+  frameRef,
+  disabled,
+  invalid,
+  describedBy,
+  className,
+  children,
+}: ReadOnlyDateFrameProps) {
+  return (
+    <div
+      id={id}
+      ref={frameRef}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the frame nests a decorative icon and a chevron, which a native `<input>` cannot hold
+      role="textbox"
+      tabIndex={disabled ? -1 : 0}
+      aria-labelledby={`${id}-label`}
+      aria-readonly="true"
+      aria-disabled={disabled || undefined}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+      className={cn(
+        className,
+        "pui:aria-disabled:cursor-not-allowed pui:aria-disabled:bg-muted pui:aria-disabled:text-muted-foreground",
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
 function DatePickerField({
   id,
   label,
@@ -455,18 +546,51 @@ function DatePickerField({
   const ids = useFieldIds(id)
   const state = { description, error, success }
   const dateFieldFormat = React.useMemo(() => new Intl.DateTimeFormat(locale, ISO_DAY), [locale])
-  const { inputRef: triggerRef, mergedInputRef: mergedTriggerRef } =
-    useInputRef<HTMLButtonElement>(ref)
+  const { inputRef: triggerRef, mergedInputRef: mergedTriggerRef } = useInputRef<HTMLElement>(ref)
   const [internalValue, setInternalValue] = React.useState(defaultValue)
   const [open, setOpen] = React.useState(false)
-  useFormReset(triggerRef, () => {
+  // The reset listener follows the control's owning form. A read-only frame is
+  // a `div`, which owns none: the getter hands the listener nothing to bind. The
+  // object is memoised because the hook keys its binding on this identity, and a
+  // getter rebuilt on every render re-registers the listener on every render.
+  const resetRef = React.useMemo(
+    () => ({
+      get current() {
+        return triggerRef.current instanceof HTMLButtonElement ? triggerRef.current : null
+      },
+    }),
+    [triggerRef],
+  )
+  useFormReset(resetRef, () => {
     if (value === undefined) setInternalValue(defaultValue)
   })
   const currentValue = value ?? internalValue
   const selected = parseLocalIsoDate(currentValue)
   const filled = Boolean(selected)
-  const TriggerChevron = open ? ChevronUpIcon : ChevronDownIcon
-  const trigger = (
+  const frameClassName =
+    "peer pui:flex pui:min-h-12 pui:w-full pui:items-center pui:gap-2 pui:rounded-lg pui:border pui:border-input pui:bg-background pui:px-3 pui:py-2 pui:text-left pui:text-body pui:transition-[color,background-color,border-color] pui:outline-none pui:select-none pui:focus-visible:border-ring pui:focus-visible:outline-2 pui:focus-visible:outline-solid pui:focus-visible:outline-offset-1 pui:focus-visible:outline-ring pui:disabled:cursor-not-allowed pui:disabled:bg-muted pui:disabled:text-muted-foreground pui:aria-invalid:border-destructive pui:aria-invalid:outline-destructive pui:aria-expanded:border-2 pui:aria-expanded:border-primary pui:[&_svg]:pointer-events-none pui:[&_svg]:shrink-0"
+  const frameContent = (
+    <DateFieldFrame
+      leadingIcon={leadingIcon}
+      value={selected ? dateFieldFormat.format(selected) : null}
+      open={open}
+      error={error}
+      disabled={disabled}
+    />
+  )
+
+  const trigger = readOnly ? (
+    <ReadOnlyDateFrame
+      id={ids.controlId}
+      frameRef={mergedTriggerRef}
+      disabled={disabled}
+      invalid={Boolean(error)}
+      describedBy={describedBy(ids, state, ariaDescribedBy)}
+      className={frameClassName}
+    >
+      {frameContent}
+    </ReadOnlyDateFrame>
+  ) : (
     <button
       type="button"
       id={ids.controlId}
@@ -479,34 +603,9 @@ function DatePickerField({
       // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- field state on the dialog trigger
       aria-invalid={Boolean(error) || undefined}
       aria-describedby={describedBy(ids, state, ariaDescribedBy)}
-      className="peer pui:flex pui:min-h-12 pui:w-full pui:items-center pui:gap-2 pui:rounded-lg pui:border pui:border-input pui:bg-background pui:px-3 pui:py-2 pui:text-left pui:text-body pui:transition-[color,background-color,border-color] pui:outline-none pui:select-none pui:focus-visible:border-ring pui:focus-visible:outline-2 pui:focus-visible:outline-solid pui:focus-visible:outline-offset-1 pui:focus-visible:outline-ring pui:disabled:cursor-not-allowed pui:disabled:bg-muted pui:disabled:text-muted-foreground pui:aria-invalid:border-destructive pui:aria-invalid:outline-destructive pui:aria-expanded:border-2 pui:aria-expanded:border-primary pui:[&_svg]:pointer-events-none pui:[&_svg]:shrink-0"
+      className={frameClassName}
     >
-      {leadingIcon ? (
-        <span
-          data-slot="date-picker-field-leading-icon"
-          aria-hidden="true"
-          inert
-          className="pui:pointer-events-none pui:inline-flex pui:size-6 pui:shrink-0 pui:items-center pui:justify-center pui:text-choice-icon"
-        >
-          {leadingIcon}
-        </span>
-      ) : null}
-      <span
-        data-slot="date-picker-field-value"
-        className="pui:flex-1 pui:truncate pui:text-label-sb"
-      >
-        {selected ? dateFieldFormat.format(selected) : null}
-      </span>
-      <TriggerChevron
-        size={24}
-        className={
-          disabled
-            ? "pui:text-muted-foreground"
-            : open || error
-              ? "pui:text-primary"
-              : "pui:text-foreground"
-        }
-      />
+      {frameContent}
     </button>
   )
 
@@ -518,7 +617,7 @@ function DatePickerField({
     >
       <div className="pui:relative pui:min-w-0">
         {readOnly ? (
-          // A read-only chooser keeps the committed value and its form control
+          // The read-only frame keeps the committed value and its form control
           // but is not a popup trigger: no dialog semantics, no panel.
           trigger
         ) : (
@@ -570,18 +669,23 @@ function DatePickerField({
           placeholderValue={false}
           leadingIcon={Boolean(leadingIcon)}
         />
-        <input
-          type="text"
-          name={name}
-          value={currentValue}
-          required={required}
-          disabled={disabled}
-          onChange={() => undefined}
-          onFocus={() => triggerRef.current?.focus()}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="pui:sr-only"
-        />
+        {/* The chooser is submitted through this control, so it exists only
+            when the field has a name: an unnamed field is not a form control
+            and must not take part in native validation. */}
+        {name ? (
+          <input
+            type="text"
+            name={name}
+            value={currentValue}
+            required={required}
+            disabled={disabled}
+            onChange={() => undefined}
+            onFocus={() => triggerRef.current?.focus()}
+            tabIndex={-1}
+            aria-hidden="true"
+            className="pui:sr-only"
+          />
+        ) : null}
       </div>
       {description || error || success ? (
         <div className="pui:px-3.5">

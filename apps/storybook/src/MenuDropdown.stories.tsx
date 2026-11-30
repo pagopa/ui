@@ -4,6 +4,11 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
 import { Default as CancelIcon } from "@/components/icons/generated/cancel"
 
 import { figmaEmbedUrl } from "@/catalog/figma/file"
+import {
+  expectFocusContrast,
+  expectHighlightPaint,
+  focusWithKeyboard,
+} from "./support/a11y-contract"
 import { MenuDropdown } from "@/components/inputs/menus"
 
 const notifyMenuItem = fn()
@@ -100,5 +105,54 @@ export const Playground: Story = {
     // in that state so the primary story shows the menu, not just the trigger.
     await userEvent.click(trigger)
     await screen.findByRole("menu")
+  },
+}
+
+// The menu is reachable, drivable and dismissible from the keyboard alone: the
+// trigger is in the tab order with a visible focus cue, the popup announces the
+// `menu`/`menuitem` pair the rows render, arrows move the highlight, Enter runs
+// the highlighted action and Escape closes and hands focus back to the trigger.
+const keyboardSelect = fn()
+
+export const KeyboardOnly: Story = {
+  args: {
+    items: [
+      { id: "notify", label: "Notifiche", onSelect: () => keyboardSelect("notify") },
+      { id: "documents", label: "Documenti", onSelect: () => keyboardSelect("documents") },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    keyboardSelect.mockClear()
+    const canvas = within(canvasElement)
+    const trigger = canvas.getByRole("button", { name: "Altre opzioni" })
+
+    await focusWithKeyboard(trigger)
+    await expectFocusContrast(trigger)
+
+    await userEvent.keyboard("{Enter}")
+    const menu = await screen.findByRole("menu")
+    const rows = within(menu).getAllByRole("menuitem")
+    await expect(rows).toHaveLength(2)
+    // Opening from the keyboard puts the user on the first row, so the whole
+    // path is arrows and Enter, never a pointer.
+    await waitFor(() => expect(rows[0]).toHaveFocus())
+    expectHighlightPaint(rows[0], menu)
+    await userEvent.keyboard("{ArrowDown}")
+    await waitFor(() => expect(rows[1]).toHaveFocus())
+    await userEvent.keyboard("{ArrowUp}")
+    await waitFor(() => expect(rows[0]).toHaveFocus())
+    await userEvent.keyboard("{ArrowDown}")
+
+    await userEvent.keyboard("{Enter}")
+    await waitFor(() => expect(keyboardSelect).toHaveBeenCalledWith("documents"))
+    await expect(keyboardSelect).toHaveBeenCalledOnce()
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
+    await waitFor(() => expect(trigger).toHaveFocus())
+
+    await userEvent.keyboard("{ArrowDown}")
+    await screen.findByRole("menu")
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
+    await waitFor(() => expect(trigger).toHaveFocus())
   },
 }

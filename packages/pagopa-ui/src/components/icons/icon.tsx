@@ -1,6 +1,7 @@
 import type { ComponentType, SVGProps } from "react"
 
 import { cn } from "@/lib/cn"
+import { isDevelopment } from "@/lib/is-development"
 
 /** A pinned source drawing: one `SVGProps` component from `generated/`. */
 type IconSource = ComponentType<SVGProps<SVGSVGElement>>
@@ -65,7 +66,7 @@ function Icon({
   source: Source,
   ...props
 }: IconProps) {
-  if (!decorative && !label && import.meta.env.DEV) {
+  if (!decorative && !label && isDevelopment()) {
     console.warn("Icon: pass `label` when `decorative` is false.")
   }
 

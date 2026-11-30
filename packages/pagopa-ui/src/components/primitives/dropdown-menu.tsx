@@ -6,6 +6,12 @@ import { cn } from "@/lib/cn"
 import { Default as CheckIcon } from "@/components/icons/generated/check"
 import { Default as ChevronIcon } from "@/components/icons/generated/chevron"
 
+// Forced colors drops the tinted highlight, so the row the keyboard is on is
+// painted with the system Highlight and HighlightText — descendants included,
+// because the label and the leading glyphs set their own colour.
+const menuHighlightForcedColors =
+  "pui:forced-colors:focus:bg-[Highlight] pui:forced-colors:focus:text-[HighlightText] pui:forced-colors:focus:**:text-[HighlightText] pui:forced-colors:data-highlighted:bg-[Highlight] pui:forced-colors:data-highlighted:text-[HighlightText] pui:forced-colors:data-highlighted:**:text-[HighlightText] pui:forced-colors:focus-visible:outline-2 pui:forced-colors:focus-visible:outline-[Highlight]"
+
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   // Menu.Root is a headless provider: it renders no element, so a `data-slot`
   // here would never reach the DOM. The parts that paint carry their own stamp.
@@ -99,6 +105,10 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         "group/dropdown-menu-item pui:relative pui:flex pui:cursor-default pui:items-center pui:gap-1.5 pui:rounded-md pui:px-1.5 pui:py-1 pui:text-label-mini pui:break-words pui:focus:outline-hidden pui:select-none pui:focus:bg-accent pui:focus:text-accent-foreground pui:not-data-[variant=destructive]:focus:**:text-accent-foreground pui:data-inset:pl-7 pui:data-[variant=destructive]:text-destructive pui:data-[variant=destructive]:focus:bg-destructive/10 pui:data-[variant=destructive]:focus:text-destructive pui:data-disabled:pointer-events-none pui:data-disabled:opacity-50 pui:[&_svg]:pointer-events-none pui:[&_svg]:shrink-0 pui:[&_svg:not(.pagopa-icon)]:size-4 pui:data-[variant=destructive]:*:[svg]:text-destructive",
+        // Forced colors drops the tinted highlight: the system Highlight and
+        // HighlightText carry the pointed row, descendants included, so the
+        // row a keyboard user is on is never invisible there.
+        menuHighlightForcedColors,
         className,
       )}
       {...props}
@@ -124,6 +134,8 @@ function DropdownMenuSubTrigger({
       data-inset={inset}
       className={cn(
         "pui:flex pui:cursor-default pui:items-center pui:gap-1.5 pui:rounded-md pui:px-1.5 pui:py-1 pui:text-label-mini pui:focus:outline-hidden pui:select-none pui:focus:bg-accent pui:focus:text-accent-foreground pui:not-data-[variant=destructive]:focus:**:text-accent-foreground pui:data-inset:pl-7 pui:data-popup-open:bg-accent pui:data-popup-open:text-accent-foreground pui:data-open:bg-accent pui:data-open:text-accent-foreground pui:[&_svg]:pointer-events-none pui:[&_svg]:shrink-0 pui:[&_svg:not(.pagopa-icon)]:size-4",
+        menuHighlightForcedColors,
+        "pui:forced-colors:data-popup-open:bg-[Highlight] pui:forced-colors:data-popup-open:text-[HighlightText] pui:forced-colors:data-popup-open:**:text-[HighlightText]",
         className,
       )}
       {...props}
@@ -174,6 +186,7 @@ function DropdownMenuCheckboxItem({
       data-inset={inset}
       className={cn(
         "pui:relative pui:flex pui:cursor-default pui:items-center pui:gap-1.5 pui:rounded-md pui:py-1 pui:pr-8 pui:pl-1.5 pui:text-label-mini pui:focus:outline-hidden pui:select-none pui:focus:bg-accent pui:focus:text-accent-foreground pui:focus:**:text-accent-foreground pui:data-inset:pl-7 pui:data-disabled:pointer-events-none pui:data-disabled:opacity-50 pui:[&_svg]:pointer-events-none pui:[&_svg]:shrink-0 pui:[&_svg:not(.pagopa-icon)]:size-4",
+        menuHighlightForcedColors,
         className,
       )}
       checked={checked}
@@ -230,6 +243,7 @@ function DropdownMenuRadioItem({
       data-inset={inset}
       className={cn(
         "pui:relative pui:flex pui:cursor-default pui:items-center pui:gap-1.5 pui:rounded-md pui:py-1 pui:pr-8 pui:pl-1.5 pui:text-label-mini pui:focus:outline-hidden pui:select-none pui:focus:bg-accent pui:focus:text-accent-foreground pui:focus:**:text-accent-foreground pui:data-inset:pl-7 pui:data-disabled:pointer-events-none pui:data-disabled:opacity-50 pui:[&_svg]:pointer-events-none pui:[&_svg]:shrink-0 pui:[&_svg:not(.pagopa-icon)]:size-4",
+        menuHighlightForcedColors,
         className,
       )}
       {...props}

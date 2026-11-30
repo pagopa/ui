@@ -44,12 +44,13 @@
         "foundation:check",
         "tokens:public:check",
         "client:check",
+        "env-probes:check",
         "utility-prefix:check",
         "consumer-dx:check",
         "data-slots:check",
         "a11y:conformance:check",
+        "registration:check",
         "pagopa-ui-cli:test:unit",
-        "pagopa-ui-cli:test:contracts",
         "pagopa-ui-tokens:test"
       ],
       "configurations": {
@@ -210,6 +211,11 @@
         "command": "node src/cli.ts check client-directives"
       }
     },
+    "env-probes:check": {
+      "options": {
+        "command": "node src/cli.ts check env-probes"
+      }
+    },
     "utility-prefix:check": {
       "options": {
         "command": "node src/cli.ts check utility-prefix"
@@ -240,6 +246,19 @@
         "tooling",
         "{workspaceRoot}/apps/storybook/src/a11y/conformance.json",
         "{workspaceRoot}/apps/storybook/src/guides/accessibility.md"
+      ]
+    },
+    "registration:check": {
+      "options": {
+        "command": "node src/cli.ts check registration"
+      },
+      "inputs": [
+        "default",
+        "tooling",
+        "{workspaceRoot}/packages/pagopa-ui/src/catalog/figma/api-exceptions.json",
+        "{workspaceRoot}/packages/pagopa-ui/src/consumer-dx-exceptions.json",
+        "{workspaceRoot}/packages/pagopa-ui/src/data-slot-exceptions.json",
+        "{workspaceRoot}/apps/storybook/src/a11y/conformance.json"
       ]
     },
     "library:check": {

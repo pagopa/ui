@@ -3,6 +3,7 @@ import { expect, fn, userEvent, within } from "storybook/test"
 
 import {
   IdentityProviderPicker,
+  IdentityProviderPickerRow,
   type IdentityProviderPickerOption,
 } from "@/components/composites/identity-provider-picker"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
@@ -78,14 +79,11 @@ const meta = {
   component: IdentityProviderPicker,
   args: {
     title: "Scegli il tuo SPID",
-    closeLabel: "Chiudi",
     onClose: fn(),
     providers: providerOptions,
-    device: "mobile",
   },
   argTypes: {
     closeLabel: { control: "text" },
-    device: { control: "inline-radio", options: ["mobile", "desktop"] },
     onClose: { control: false },
     providers: { control: false },
   },
@@ -127,13 +125,64 @@ export const Playground: Story = {
   },
 }
 
-export const Desktop: Story = {
+// The module measures its own box: the same two columns render the two builds
+// with no device prop and no viewport of their own. Each column names its
+// landmark differently, so the two modules stay distinguishable.
+export const ContainerResponsive: Story = {
   parameters: {
     // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
     a11yContract: { reflow: false },
     design: { type: "figma", url: figmaEmbedUrl("731:20386") },
   },
-  args: { device: "desktop" },
+  render: (args) => (
+    <div className="pui:flex pui:flex-col pui:gap-6">
+      <div className="pui:w-(--container-compact)" data-column="narrow">
+        <IdentityProviderPicker {...args} />
+      </div>
+      <div className="pui:w-(--container-narrow)" data-column="wide">
+        <IdentityProviderPicker {...args} title="Scegli un altro SPID" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const build = (column: string) => {
+      const module = canvasElement.querySelector<HTMLElement>(
+        `[data-column="${column}"] [data-id-module]`,
+      )
+      const header = module?.querySelector<HTMLElement>("[data-id-module-header]")
+      const title = module?.querySelector<HTMLElement>("[data-id-module-title]")
+      if (!module || !header || !title) throw new Error(`Expected the ${column} module`)
+      return {
+        width: Math.round(module.getBoundingClientRect().width),
+        header: Math.round(header.getBoundingClientRect().height),
+        titleSize: getComputedStyle(title).fontSize,
+      }
+    }
+
+    // The viewport is wide here and the narrow column is not: the build has to
+    // follow the box, so the module fills the 448 column and keeps the narrow
+    // header instead of taking the 410 desktop width off the viewport.
+    const narrow = build("narrow")
+    const wide = build("wide")
+
+    await expect(narrow.width).toBe(448)
+    await expect(wide.width).toBe(410)
+    await expect(wide.header).toBeGreaterThan(narrow.header)
+    await expect(wide.titleSize).not.toBe(narrow.titleSize)
+
+    // Narrowing the viewport below both columns must not change either build:
+    // the same two boxes land on the same two widths.
+    const page = await viewportController()
+    if (!page) return
+    const previous = { width: window.innerWidth, height: window.innerHeight }
+    try {
+      await applyViewport(400, 900)
+      await expect(build("narrow").width).toBe(448)
+      await expect(build("wide").width).toBe(410)
+    } finally {
+      await applyViewport(previous.width, previous.height)
+    }
+  },
 }
 
 export const SingleProvider: Story = {
@@ -144,7 +193,7 @@ export const SingleProvider: Story = {
   },
   render: () => (
     <div className="pui:w-80 pui:px-1">
-      <IdentityProviderPicker.Provider {...providerOptions[0]} />
+      <IdentityProviderPickerRow {...providerOptions[0]} />
     </div>
   ),
 }
@@ -181,8 +230,8 @@ async function applyViewport(width: number, height: number) {
   )
 }
 
-// The source keeps the module 410px wide from 600 to 1440; below the tablet
-// device step it takes the available width.
+// The module fills its box below the narrow container step and keeps the
+// source's 410px above it, whatever the viewport is.
 export const ResponsiveWidth: Story = {
   parameters: {
     layout: "fullscreen",
@@ -198,11 +247,11 @@ export const ResponsiveWidth: Story = {
     const measured = () => Math.round(module.getBoundingClientRect().width)
     const available = () => Math.round(canvasElement.getBoundingClientRect().width)
     try {
-      for (const width of [320, 599]) {
+      for (const width of [320, 500, 600]) {
         await applyViewport(width, 900)
         await expect(measured()).toBe(available())
       }
-      for (const width of [600, 900, 1200, 1440]) {
+      for (const width of [700, 900, 1200, 1440]) {
         await applyViewport(width, 900)
         await expect(measured()).toBe(410)
       }

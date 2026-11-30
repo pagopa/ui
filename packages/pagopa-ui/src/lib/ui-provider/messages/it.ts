@@ -31,6 +31,9 @@ export const itMessages: Messages = {
     continueLabel: "Continua",
     editLabel: "Modifica",
   },
+  identityProviderPicker: {
+    closeLabel: "Chiudi",
+  },
   paymentModule: {
     downloadLabel: "Scarica",
   },
@@ -95,6 +98,7 @@ export const itMessages: Messages = {
   },
   progressLoader: {
     label: "Avanzamento",
+    indeterminateLabel: "Elaborazione in corso",
   },
   scrollToBottom: {
     label: "Vai in fondo",

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 
-import { figmaTokens, figmaTokenSource, type FigmaToken } from "pagopa-ui-tokens"
+import { figmaTokens, figmaTokenSource, semanticTokens, type FigmaToken } from "pagopa-ui-tokens"
 
 import foundationsGuide from "./guides/foundations.md?raw"
 import tokensGuide from "./guides/tokens.md?raw"
@@ -25,6 +25,16 @@ function Foundations() {
     (token) => token.type === "FLOAT" && token.name.startsWith("Foundations/radius-"),
   )
   const effects = figmaTokens.filter((token) => token.type === "EFFECT")
+
+  // The published contract, not the primitives: the scale half of it is what a
+  // host reads to build a surface of its own.
+  const families = semanticTokens.filter((token) => token.type === "fontFamily")
+  const textSizes = semanticTokens.filter((token) => token.name.endsWith("-size"))
+  const scaleRadii = semanticTokens.filter((token) => /^radius-\d+$/.test(token.name))
+  const scaleSpacing = semanticTokens.filter((token) => /^spacing-\d+$/.test(token.name))
+  const scaleShadows = semanticTokens.filter((token) => token.type === "shadow")
+  const valueOf = (tokenName: string) =>
+    semanticTokens.find((token) => token.name === tokenName)?.value ?? ""
 
   return (
     <main className="pui:w-[min(64rem,calc(100vw-2rem))] pui:space-y-12 pui:p-6">
@@ -127,6 +137,96 @@ function Foundations() {
         <div className="pui:flex pui:flex-wrap pui:gap-8 pui:py-4">
           {effects.map((token) => (
             <div key={token.name} className="pui:space-y-2">
+              <div
+                className="pui:size-32 pui:rounded-16 pui:bg-card"
+                style={{ boxShadow: token.value }}
+                aria-hidden="true"
+              />
+              <p className="pui:text-caption pui:text-muted-foreground">
+                <span className="pui:font-mono">{token.cssName}</span> · {token.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="contract-title" className="pui:space-y-5">
+        <h2 id="contract-title" className="pui:text-h3">
+          Contratto pubblico
+        </h2>
+        <p className="pui:max-w-3xl pui:text-body pui:text-muted-foreground">
+          La scala che i ruoli derivano, pubblicata come token: una voce Figma, un nome, con il solo
+          namespace cambiato. Un host che costruisce una superficie accanto ai componenti legge
+          questi nomi invece delle primitive.
+        </p>
+
+        <div className="pui:space-y-3 pui:rounded-lg pui:border pui:p-6">
+          {families.map((token) => (
+            <div key={token.cssName} className="pui:space-y-1">
+              <p style={{ fontFamily: token.value }}>
+                {token.name} · PagoPA, servizi pubblici digitali
+              </p>
+              <p className="pui:text-caption pui:text-muted-foreground">
+                <span className="pui:font-mono">{token.cssName}</span> · {token.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="pui:space-y-5 pui:rounded-lg pui:border pui:p-6">
+          {textSizes.map((token) => (
+            <div key={token.cssName} className="pui:space-y-1">
+              <p
+                style={{
+                  fontSize: token.value,
+                  lineHeight: valueOf(token.name.replace(/-size$/, "-line-height")),
+                  fontWeight: valueOf(token.name.replace(/-size$/, "-weight")) || undefined,
+                  letterSpacing:
+                    valueOf(token.name.replace(/-size$/, "-letter-spacing")) || undefined,
+                }}
+              >
+                {token.name.replace(/-size$/, "")} · PagoPA, servizi pubblici digitali
+              </p>
+              <p className="pui:text-caption pui:text-muted-foreground">
+                <span className="pui:font-mono">{token.cssName}</span> · {token.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="pui:flex pui:flex-wrap pui:gap-5">
+          {scaleRadii.map((token) => (
+            <div key={token.cssName} className="pui:space-y-2">
+              <div
+                className="pui:size-24 pui:border-2 pui:border-primary pui:bg-accent"
+                style={{ borderRadius: token.value }}
+                aria-hidden="true"
+              />
+              <p className="pui:text-caption pui:text-muted-foreground">
+                <span className="pui:font-mono">{token.cssName}</span> · {token.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="pui:grid pui:gap-3 pui:tablet:grid-cols-2 pui:desktop:grid-cols-3">
+          {scaleSpacing.map((token) => (
+            <div key={token.cssName} className="pui:space-y-1">
+              <div
+                className="pui:h-2 pui:bg-primary"
+                style={{ width: token.value }}
+                aria-hidden="true"
+              />
+              <p className="pui:text-caption pui:text-muted-foreground">
+                <span className="pui:font-mono">{token.cssName}</span> · {token.value}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="pui:flex pui:flex-wrap pui:gap-8 pui:py-4">
+          {scaleShadows.map((token) => (
+            <div key={token.cssName} className="pui:space-y-2">
               <div
                 className="pui:size-32 pui:rounded-16 pui:bg-card"
                 style={{ boxShadow: token.value }}

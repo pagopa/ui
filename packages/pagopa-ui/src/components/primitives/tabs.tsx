@@ -1,7 +1,7 @@
 "use client"
 
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { cn } from "@/lib/cn"
 
 import { type ChangeEventDetails, type ElementProps } from "./props"
@@ -32,6 +32,9 @@ function Tabs({ className, orientation = "horizontal", ...props }: TabsProps) {
   )
 }
 
+/** Tabs list variant: the prop union is the public contract, the class recipe stays internal. */
+export type TabsListVariant = "default" | "line"
+
 const tabsListVariants = cva(
   // `justify-center-safe`: the list stays centred while it fits and falls back to
   // the start when a narrow viewport makes it wider than its container, so the
@@ -42,7 +45,7 @@ const tabsListVariants = cva(
       variant: {
         default: "pui:rounded-lg pui:bg-muted pui:p-1",
         line: "pui:rounded-none pui:bg-transparent",
-      },
+      } satisfies Record<TabsListVariant, string>,
     },
     defaultVariants: {
       variant: "default",
@@ -51,13 +54,14 @@ const tabsListVariants = cva(
 )
 
 /** Props of `TabsList`. */
-export type TabsListProps = ElementProps<"div"> &
-  VariantProps<typeof tabsListVariants> & {
-    /** Whether arrow keys change the active tab as focus moves. @default false */
-    activateOnFocus?: boolean
-    /** Whether arrow keys wrap around at the ends of the list. @default true */
-    loopFocus?: boolean
-  }
+export type TabsListProps = ElementProps<"div"> & {
+  /** Whether arrow keys change the active tab as focus moves. @default false */
+  activateOnFocus?: boolean
+  /** Whether arrow keys wrap around at the ends of the list. @default true */
+  loopFocus?: boolean
+  /** Tabs list variant. @default "default" */
+  variant?: TabsListVariant | null
+}
 
 function TabsList({ className, variant = "default", ...props }: TabsListProps) {
   return (

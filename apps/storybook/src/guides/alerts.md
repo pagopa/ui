@@ -14,8 +14,11 @@ appearance. `direction="vertical"|"horizontal"` selects the two layouts.
 The caller supplies the severity icon in `AlertIcon`, then groups the title and
 description in `AlertCopy` and the optional native action in `AlertContent`. Use
 `report`, `warning`, filled `info` and `check_circle`; `PagoPAIcon` inherits the
-severity foreground. Callers decide the announcement semantics of their update:
-`role="alert"` for errors, `role="status"` otherwise.
+severity foreground. The severity owns the announcement: `destructive` renders
+`role="alert"`, every other variant `role="status"`, so an update is announced
+without the caller wiring the live region. A block that is not an announcement
+passes its own `role`. `AlertTitle` is a heading: `titleAs="h2"` by default,
+overridden to the level the surrounding section owns.
 
 The action is a text line whose accessible target is an expanded hit area, so it
 does not grow the layout. Copy and labels wrap rather than clip, and the

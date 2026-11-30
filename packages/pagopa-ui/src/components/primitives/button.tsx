@@ -1,7 +1,7 @@
 "use client"
 
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
+import { cva } from "class-variance-authority"
 import { cn } from "@/lib/cn"
 
 import { type ElementProps } from "./props"
@@ -10,6 +10,22 @@ import { SpinnerIndicator } from "./spinner-indicator"
 // Outlined strokes are inset rings so they sit inside the padding like the
 // source's inside stroke. Forced colors drops box shadows, so a real border
 // keeps every button's edge visible there.
+/** Button tone and size: the prop union is the public contract, the class recipe stays internal. */
+export type ButtonVariant =
+  | "default"
+  | "outline"
+  | "secondary"
+  | "ghost"
+  | "destructive"
+  | "outline-destructive"
+  | "ghost-destructive"
+  | "contrast"
+  | "outline-contrast"
+  | "ghost-contrast"
+  | "link"
+
+export type ButtonSize = "default" | "xs" | "sm" | "lg" | "icon" | "icon-xs" | "icon-sm" | "icon-lg"
+
 const buttonVariants = cva(
   "group/button pui:inline-flex pui:min-w-0 pui:max-w-full pui:shrink-0 pui:items-center pui:justify-center pui:rounded-lg pui:border-transparent pui:bg-clip-padding pui:text-button pui:whitespace-normal pui:[overflow-wrap:anywhere] pui:transition-[color,background-color,border-color] pui:outline-none pui:select-none pui:focus-visible:outline-2 pui:focus-visible:outline-solid pui:focus-visible:outline-offset-2 pui:focus-visible:outline-ring pui:disabled:pointer-events-none pui:disabled:opacity-50 pui:aria-invalid:border-destructive pui:aria-invalid:inset-ring-destructive pui:forced-colors:border pui:[&_svg]:pointer-events-none pui:[&_svg]:shrink-0 pui:[&_svg:not(.pagopa-icon)]:size-5",
   {
@@ -36,18 +52,22 @@ const buttonVariants = cva(
         "ghost-contrast":
           "pui:border pui:bg-transparent pui:px-4 pui:text-contrast pui:hover:bg-contrast/10 pui:active:bg-contrast/20 pui:focus-visible:outline-contrast",
         link: "pui:border pui:px-4 pui:text-primary pui:underline-offset-4 pui:hover:underline",
-      },
+      } satisfies Record<ButtonVariant, string>,
       size: {
         default: "pui:min-h-12 pui:gap-2 pui:[&_svg:not(.pagopa-icon)]:size-6",
         xs: "pui:min-h-8 pui:gap-1 pui:px-3 pui:text-label-mini-sb",
         sm: "pui:min-h-10 pui:gap-1.5 pui:px-3.5 pui:text-label-mini-sb",
         lg: "pui:min-h-12 pui:gap-2 pui:px-6 pui:text-body-big-sb",
         icon: "pui:size-11 pui:p-0 pui:[&_svg:not(.pagopa-icon)]:size-6",
+        // The two compact icon sizes keep their source box and reach the 44px
+        // pointer target with an invisible expansion, so a dense toolbar does
+        // not grow the row it sits in.
         "icon-xs":
-          "pui:size-6 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg pui:[&_svg:not(.pagopa-icon)]:size-3",
-        "icon-sm": "pui:size-7 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "pui:size-12",
-      },
+          "pui:relative pui:size-6 pui:p-0 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg pui:after:absolute pui:after:-inset-2.5 pui:[&_svg:not(.pagopa-icon)]:size-3",
+        "icon-sm":
+          "pui:relative pui:size-7 pui:p-0 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg pui:after:absolute pui:after:-inset-2",
+        "icon-lg": "pui:size-12 pui:p-0",
+      } satisfies Record<ButtonSize, string>,
     },
     defaultVariants: {
       variant: "default",
@@ -57,23 +77,26 @@ const buttonVariants = cva(
 )
 
 /** Props of the `Button`. */
-export type ButtonProps = ElementProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    /** Shows a spinner and blocks interaction until the action resolves. @default false */
-    loading?: boolean
-    /** Renders the label as a placeholder bar while the content loads. @default false */
-    skeleton?: boolean
-    /**
-     * Whether replacing the element with `render` keeps native `<button>`
-     * behaviour. @default true
-     */
-    nativeButton?: boolean
-    /**
-     * Whether a disabled button stays in the tab order, so a busy action still
-     * announces itself. @default false
-     */
-    focusableWhenDisabled?: boolean
-  }
+export type ButtonProps = ElementProps<"button"> & {
+  /** Shows a spinner and blocks interaction until the action resolves. @default false */
+  loading?: boolean
+  /** Renders the label as a placeholder bar while the content loads. @default false */
+  skeleton?: boolean
+  /**
+   * Whether replacing the element with `render` keeps native `<button>`
+   * behaviour. @default true
+   */
+  nativeButton?: boolean
+  /**
+   * Whether a disabled button stays in the tab order, so a busy action still
+   * announces itself. @default false
+   */
+  focusableWhenDisabled?: boolean
+  /** Button tone. @default "default" */
+  variant?: ButtonVariant | null
+  /** Button size. @default "default" */
+  size?: ButtonSize | null
+}
 
 function Button({
   className,

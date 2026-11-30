@@ -353,10 +353,12 @@ export function verifyArtifactContract(workspace: Workspace): ArtifactContract {
     [],
     "a component imported the whole pictogram catalogue instead of the illustration it draws",
   )
+  // The illustration chunks sit under the public `./pictograms/*` subpath, so the
+  // specifier names the pictogram rather than the artwork source directory.
   const tableModule = path.join("dist", "components", "data-display", "table.js")
   assert.match(
     fs.readFileSync(at(tableModule), "utf8"),
-    /icons\/pictograms\/[a-z-]+\.js/,
+    /pictograms\/[a-z-]+\.js/,
     "the table's built-in illustrations must name the pictograms they draw",
   )
   assert.deepEqual(

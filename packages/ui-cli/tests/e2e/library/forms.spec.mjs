@@ -632,10 +632,18 @@ test("forms: the packed controls accept input, submit and keep their keyboard pe
   const appointmentSubmitted = appointmentForm.getByRole("status", {
     name: "Appuntamento inviato",
   })
+  const appointmentChooser = appointmentForm.getByRole("textbox", {
+    name: "Data appuntamento",
+  })
   assert.equal(
-    await appointmentField.evaluate((element) => element.tagName),
-    "BUTTON",
+    await appointmentChooser.evaluate((element) => element.tagName),
+    "DIV",
     "the chooser replaces the browser picker",
+  )
+  assert.equal(
+    await appointmentChooser.getAttribute("aria-readonly"),
+    "true",
+    "the read-only chooser announces that the committed value cannot be edited",
   )
   assert.equal(
     await appointmentField.textContent(),
@@ -651,7 +659,7 @@ test("forms: the packed controls accept input, submit and keep their keyboard pe
     await calendar
       .getByRole("button", { name: /^venerdì 1 maggio 2026$/i })
       .evaluate((element) => element.closest("td")?.cellIndex),
-    5,
+    4,
     "the illustrative source dates must not override the real Gregorian weekday",
   )
   const day11 = calendar.getByRole("button", { name: /11 maggio 2026/i })
@@ -667,24 +675,24 @@ test("forms: the packed controls accept input, submit and keep their keyboard pe
   await page.keyboard.press("Home")
   await page.waitForFunction(
     (element) => document.activeElement === element,
-    await calendar.getByRole("button", { name: /10 maggio 2026/i }).elementHandle(),
+    await calendar.getByRole("button", { name: /11 maggio 2026/i }).elementHandle(),
   )
   await page.keyboard.press("End")
   await page.waitForFunction(
     (element) => document.activeElement === element,
-    await calendar.getByRole("button", { name: /16 maggio 2026/i }).elementHandle(),
+    await calendar.getByRole("button", { name: /17 maggio 2026/i }).elementHandle(),
   )
   await page.keyboard.press("PageDown")
   await calendar.getByRole("grid", { name: /giugno 2026/i }).waitFor()
   await page.waitForFunction(
     (element) => document.activeElement === element,
-    await calendar.getByRole("button", { name: /16 giugno 2026/i }).elementHandle(),
+    await calendar.getByRole("button", { name: /17 giugno 2026/i }).elementHandle(),
   )
   await page.keyboard.press("PageUp")
   await calendar.getByRole("grid", { name: /maggio 2026/i }).waitFor()
   await page.waitForFunction(
     (element) => document.activeElement === element,
-    await calendar.getByRole("button", { name: /16 maggio 2026/i }).elementHandle(),
+    await calendar.getByRole("button", { name: /17 maggio 2026/i }).elementHandle(),
   )
   await page.keyboard.press("Enter")
   await page.keyboard.press("Tab")
@@ -699,18 +707,18 @@ test("forms: the packed controls accept input, submit and keep their keyboard pe
   const calendarSave = calendar.getByRole("button", { name: "Salva" })
   assert.equal(await calendarSave.evaluate((element) => document.activeElement === element), true)
   await page.keyboard.press("Space")
-  assert.equal(await appointmentValue.inputValue(), "2026-05-16")
-  assert.equal(await appointmentField.textContent(), "16 mag 2026")
+  assert.equal(await appointmentValue.inputValue(), "2026-05-17")
+  assert.equal(await appointmentField.textContent(), "17 mag 2026")
   assert.equal(await calendarSave.evaluate((element) => document.activeElement === element), true)
   assert.equal(await appointmentSubmitted.textContent(), "", "calendar actions submitted the form")
   await appointmentForm.getByRole("button", { name: "Invia appuntamento" }).click()
-  await appointmentSubmitted.filter({ hasText: /2026-05-16/ }).waitFor()
+  await appointmentSubmitted.filter({ hasText: /2026-05-17/ }).waitFor()
   assert.deepEqual(JSON.parse(await appointmentSubmitted.textContent()), {
-    appointmentDate: "2026-05-16",
+    appointmentDate: "2026-05-17",
   })
-  await calendar.getByRole("button", { name: /17 maggio 2026/i }).click()
+  await calendar.getByRole("button", { name: /18 maggio 2026/i }).click()
   await calendar.getByRole("button", { name: "Annulla" }).click()
-  assert.equal(await calendar.getByRole("gridcell", { selected: true }).textContent(), "16")
+  assert.equal(await calendar.getByRole("gridcell", { selected: true }).textContent(), "17")
   assert.equal(
     await page.getByRole("status", { name: "Azione calendario" }).textContent(),
     "Data annullata",

@@ -26,6 +26,9 @@ export const enMessages: Messages = {
     continueLabel: "Continue",
     editLabel: "Edit",
   },
+  identityProviderPicker: {
+    closeLabel: "Close",
+  },
   paymentModule: {
     downloadLabel: "Download",
   },
@@ -90,6 +93,7 @@ export const enMessages: Messages = {
   },
   progressLoader: {
     label: "Progress",
+    indeterminateLabel: "Loading",
   },
   scrollToBottom: {
     label: "Go to bottom",

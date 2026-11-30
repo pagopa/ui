@@ -7,6 +7,7 @@ import { useMessages } from "@/lib/ui-provider"
 import { Default as CloseIcon } from "@/components/icons/generated/close"
 
 import { statusIcons, toneStyles, type Tone } from "./tones"
+import { useDismissFocusRestore } from "./use-dismiss-focus"
 
 /** Props of {@link Snackbar}. */
 interface SnackbarProps extends Omit<React.ComponentProps<"div">, "children" | "title"> {
@@ -37,10 +38,12 @@ function Snackbar({
   tone = "info",
   dismissLabel: dismissLabelProp,
   className,
+  onFocus: onFocusProp,
   ref,
   ...props
 }: SnackbarProps) {
   const t = useMessages("snackbar")
+  const dismissFocus = useDismissFocusRestore()
   const dismissLabel = dismissLabelProp ?? t.dismissLabel
   const ToneIcon = statusIcons[tone]
 
@@ -53,6 +56,10 @@ function Snackbar({
       data-tone={tone}
       ref={ref}
       {...props}
+      onFocus={(event) => {
+        onFocusProp?.(event)
+        dismissFocus.rememberReturnTarget(event)
+      }}
       className={cn(
         "pui:min-h-14 pui:w-(--pui-overlay-width) pui:max-w-[calc(100vw-var(--pui-page-gutter))] pui:items-start pui:rounded-lg pui:border pui:p-4 pui:shadow-32",
         hasFooter
@@ -107,7 +114,10 @@ function Snackbar({
       {onDismiss && (
         <button
           type="button"
-          onClick={onDismiss}
+          onClick={(event) => {
+            dismissFocus.restoreFocus(event.currentTarget)
+            onDismiss()
+          }}
           aria-label={dismissLabel}
           data-slot="snackbar-dismiss"
           className={cn(

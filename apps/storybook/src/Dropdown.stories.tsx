@@ -20,6 +20,7 @@ import {
 } from "@/components/primitives/dropdown-menu"
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
+import { expectHighlightPaint } from "./support/a11y-contract"
 
 const copyMenuItem = fn()
 const deleteMenuItem = fn()
@@ -488,7 +489,38 @@ export const StaticIndicator: Story = {
     const checkbox = within(menu).getByRole("menuitemcheckbox", { name: "Preferito" })
     await userEvent.click(checkbox)
     await expect(checkbox).toHaveAttribute("aria-checked", "false")
+    // The pointed row is the one the pointer and the keyboard land on, and
+    // forced colours drops the tint it paints by default: the row carries the
+    // system Highlight instead, so the row the user is on is never the row that
+    // looks like every other one.
+    expectHighlightPaint(checkbox, menu)
     await waitFor(() => expect(indicator).not.toBeInTheDocument())
     await expect(menu).toBeVisible()
+  },
+}
+
+// The panel announces its sections: the header row is the group's name, not a
+// row of the list, so a screen reader hears "Azioni, group" before the items and
+// never counts the header as something to activate.
+export const SectionHeader: Story = {
+  args: {
+    label: "Azioni",
+    items: [
+      { id: "copy", label: "Copia", onSelect: copyMenuItem },
+      { id: "delete", label: "Elimina", destructive: true, onSelect: deleteMenuItem },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole("button", { name: /Gestisci/ }))
+    const menu = await screen.findByRole("menu")
+    // The label names the group it heads, so a screen reader announces it once
+    // as the group's name rather than as a row the arrow keys land on.
+    const group = within(menu).getByRole("group", { name: "Azioni" })
+    const labelId = group.getAttribute("aria-labelledby")
+    if (!labelId) throw new Error("The group must be named by its header row")
+    await expect(document.getElementById(labelId)).toHaveTextContent("Azioni")
+    await expect(within(group).getAllByRole("menuitem")).toHaveLength(2)
+    await expect(within(group).getByText("Azioni")).not.toHaveAttribute("role", "menuitem")
   },
 }

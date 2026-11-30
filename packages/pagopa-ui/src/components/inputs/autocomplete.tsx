@@ -47,6 +47,12 @@ export interface AutocompleteSharedProps
   /** Ref to the text input, so a consumer can focus it or read it back. */
   ref?: React.Ref<HTMLInputElement>
   id?: string
+  /**
+   * Id of the form the field belongs to, for a field rendered outside it. The
+   * input carries it, not the field's root, so the form's reset reaches the
+   * control.
+   */
+  form?: string
   options: AutocompleteOption[]
   name?: string
   /** Announced and shown text when no option matches. @default messages.autocomplete.emptyLabel */
@@ -75,18 +81,6 @@ export interface AutocompleteSharedProps
   loadingLabel?: string
   /** Invitation to search, shown while the input is empty; the label stays. */
   placeholder?: string
-  /**
-   * Label of the row that toggles every listed option; only the multiple field
-   * draws it, and it is drawn only when this is passed.
-   */
-  selectAllLabel?: string
-  /**
-   * Draws every value as its own removable chip, or collapses two or more into
-   * a count badge that carries the clear control; only the multiple field
-   * draws it.
-   * @default "chips"
-   */
-  multipleDisplay?: "chips" | "counter"
   className?: string
 }
 
@@ -98,6 +92,10 @@ type AutocompleteProps = AutocompleteSharedProps &
         value?: string
         defaultValue?: string
         onValueChange?: (value: string) => void
+        /** Refused: only the multiple field draws a display or a select-all row. */
+        selectAllLabel?: never
+        /** Refused: only the multiple field draws a display or a select-all row. */
+        multipleDisplay?: never
       }
     | {
         /** Keeps several values as chips, the source Multiselect and counter types. */
@@ -105,14 +103,25 @@ type AutocompleteProps = AutocompleteSharedProps &
         value?: string[]
         defaultValue?: string[]
         onValueChange?: (value: string[]) => void
+        /**
+         * Label of the row that toggles every listed option; the row is drawn
+         * only when this is passed.
+         */
+        selectAllLabel?: string
+        /**
+         * Draws every value as its own removable chip, or collapses two or more
+         * into a count badge that carries the clear control.
+         * @default "chips"
+         */
+        multipleDisplay?: "chips" | "counter"
       }
   )
 
 function Autocomplete(props: AutocompleteProps) {
-  // The union stays whole on `props` so `multiple` discriminates the value and
-  // the change callback at the call site; both the callback and
-  // `multipleDisplay` leave the host spread below so only DOM attributes reach
-  // the root.
+  // The union stays whole on `props` so `multiple` discriminates the value, the
+  // change callback and the props only the multiple field draws at the call
+  // site; the callback and the multiple field's own props leave the host spread
+  // below so only DOM attributes reach the root.
   const {
     id,
     label,
@@ -121,7 +130,6 @@ function Autocomplete(props: AutocompleteProps) {
     value,
     defaultValue,
     onValueChange: _onValueChange,
-    multipleDisplay,
     description,
     error,
     success,
@@ -142,10 +150,12 @@ function Autocomplete(props: AutocompleteProps) {
     loading = false,
     loadingLabel: loadingLabelProp,
     placeholder,
-    selectAllLabel,
     "aria-describedby": ariaDescribedBy,
     className,
+    form,
     ref,
+    multipleDisplay,
+    selectAllLabel,
     ...rootProps
   } = props
   const t = useMessages("autocomplete")
@@ -163,15 +173,30 @@ function Autocomplete(props: AutocompleteProps) {
   const ids = useFieldIds(id)
   const portalHost = usePortalHost()
   const { inputRef, mergedInputRef } = useInputRef(ref)
-  const [internalSelection, setInternalSelection] = React.useState(() => toSelection(defaultValue))
-  const [inputValue, setInputValue] = React.useState(
-    typeof defaultValue === "string" ? defaultValue : "",
+  const labelsOf = React.useCallback(
+    (values: string[]) =>
+      values.map((entry) => {
+        const option = options.find((candidate) => candidate.value === entry)
+        return option && typeof option.label === "string" ? option.label : entry
+      }),
+    [options],
   )
+  // The text of the field is a label, never the identifier the consumer stores:
+  // the query of a multiselect, the chosen label of a single one.
+  const textOf = (values: string[]) => (multiple ? "" : (labelsOf(values)[0] ?? ""))
+  const initialSelection = toSelection(value === undefined ? defaultValue : value)
+  const initialInputValue = textOf(initialSelection)
+  const [internalSelection, setInternalSelection] = React.useState(() => toSelection(defaultValue))
+  const [inputValue, setInputValue] = React.useState(initialInputValue)
+  const [settledText, setSettledText] = React.useState(initialInputValue)
   const [open, setOpen] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState("")
   useFormReset(inputRef, () => {
     if (value === undefined) setInternalSelection(toSelection(defaultValue))
+    // The selection alone is not the whole state: a reset form must not keep
+    // the filter text the user left behind.
+    setInputValue(initialInputValue)
   })
   const items = React.useMemo(
     () =>
@@ -182,18 +207,18 @@ function Autocomplete(props: AutocompleteProps) {
     [options],
   )
   const selection = value === undefined ? internalSelection : toSelection(value)
+  // The text follows the selection, so a consumer that changes `value` sees the
+  // label of the new option and a reset sees the default one. The reader's own
+  // query leaves the selection alone, so it is never overwritten as it is typed.
+  const selectionText = textOf(selection)
+  if (selectionText !== settledText) {
+    setSettledText(selectionText)
+    setInputValue(selectionText)
+  }
   const filled = Boolean(selection.length || inputValue)
   const labelText = typeof label === "string" ? label : ""
   const listName = listLabel(labelText)
   const statusText = loading ? loadingLabel : announcement
-  const labelsOf = React.useCallback(
-    (values: string[]) =>
-      values.map((entry) => {
-        const option = options.find((candidate) => candidate.value === entry)
-        return option && typeof option.label === "string" ? option.label : entry
-      }),
-    [options],
-  )
   // One callback feeds both modes; the selection shape is the only difference.
   const commit = (next: string[]) => {
     if (value === undefined) setInternalSelection(next)
@@ -228,6 +253,7 @@ function Autocomplete(props: AutocompleteProps) {
       disabled={disabled}
       autoComplete="off"
       onOpenChange={setOpen}
+      inputValue={inputValue}
       onInputValueChange={(next) => setInputValue(next)}
       onValueChange={(next) => commit(toSelection(next))}
     >
@@ -254,13 +280,20 @@ function Autocomplete(props: AutocompleteProps) {
             // the chips so the cursor sits after the last chip (616:3865).
             <div
               data-slot="autocomplete-multiple"
+              // The chips row is the field's frame. The input inside it carries
+              // the field's state, so the frame reads that state through `:has`
+              // rather than repeating `aria-invalid` and its description on a
+              // generic container.
               className={cn(
-                "pui:flex pui:min-h-12 pui:min-w-0 pui:flex-nowrap pui:items-center pui:gap-2 pui:rounded-lg pui:border pui:border-input pui:bg-background pui:py-2 pui:pr-3 pui:pl-3 pui:transition-[color,background-color,border-color]",
+                "pui:flex pui:min-h-12 pui:min-w-0 pui:flex-nowrap pui:items-center pui:gap-2 pui:rounded-lg pui:border pui:border-input pui:bg-background pui:py-2 pui:pr-3 pui:pl-3 pui:transition-[color,background-color,border-color] pui:has-aria-invalid:border-destructive pui:has-aria-invalid:outline-destructive",
                 leadingIcon && "pui:pl-11",
-                focused &&
-                  !error &&
-                  "pui:border-ring pui:outline-2 pui:outline-offset-1 pui:outline-ring",
-                error && "pui:border-destructive",
+                // Focus keeps its cue on an invalid frame too, as the input
+                // primitive does: the ring paints and the inherited
+                // `aria-invalid` state recolours it, so the row never loses its
+                // focus indicator; only the resting border yields to the
+                // destructive one.
+                focused && "pui:outline-2 pui:outline-solid pui:outline-offset-1 pui:outline-ring",
+                focused && !error && "pui:border-ring",
                 disabled && "pui:bg-muted pui:text-muted-foreground",
               )}
             >
@@ -307,6 +340,7 @@ function Autocomplete(props: AutocompleteProps) {
               <Combobox.Input
                 ref={mergedInputRef}
                 id={ids.controlId}
+                form={form}
                 placeholder={placeholder ?? " "}
                 aria-labelledby={`${ids.controlId}-label`}
                 aria-invalid={Boolean(error) || undefined}
@@ -436,7 +470,7 @@ function Autocomplete(props: AutocompleteProps) {
                 <button
                   type="button"
                   onClick={() =>
-                    commit(allListedSelected ? [] : options.map((option) => option.value))
+                    commit(allListedSelected ? [] : selectableOptions.map((option) => option.value))
                   }
                   className="pui:flex pui:w-full pui:items-center pui:gap-2 pui:rounded-md pui:text-left pui:text-label-sb pui:text-foreground pui:outline-none pui:focus-visible:outline-2 pui:focus-visible:outline-solid pui:focus-visible:outline-offset-2 pui:focus-visible:outline-ring"
                 >

@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/primitives/button"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import alertGuide from "./guides/alerts.md?raw"
+import { expectFocusContrast, focusWithKeyboard } from "./support/a11y-contract"
 import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 type AlertVariant = NonNullable<React.ComponentProps<typeof Alert>["variant"]>
@@ -57,6 +58,7 @@ interface SourceAlertProps {
   description?: string
   actionLabel?: string
   onAction?: React.ComponentProps<typeof Button>["onClick"]
+  titleAs?: React.ComponentProps<typeof AlertTitle>["titleAs"]
 }
 
 function SourceAlert({
@@ -68,24 +70,20 @@ function SourceAlert({
   description = "Aggiungi un messaggio esplicativo sul motivo della segnalazione.",
   actionLabel = "Ok, ho capito!",
   onAction,
+  titleAs,
 }: SourceAlertProps) {
-  const severity = severityByVariant[variant]
-  const SeverityIcon = iconBySeverity[severity]
+  const SeverityIcon = iconBySeverity[severityByVariant[variant]]
 
   return (
-    <Alert
-      variant={variant}
-      direction={direction}
-      role={severity === "error" ? "alert" : "status"}
-      className={className}
-      data-testid={testId}
-    >
+    <Alert variant={variant} direction={direction} className={className} data-testid={testId}>
       <AlertIcon data-testid={testId ? `${testId}-icon` : undefined}>
         <SeverityIcon />
       </AlertIcon>
       <AlertContent>
         <AlertCopy data-testid={testId ? `${testId}-copy` : undefined}>
-          <AlertTitle data-testid={testId ? `${testId}-title` : undefined}>{title}</AlertTitle>
+          <AlertTitle titleAs={titleAs} data-testid={testId ? `${testId}-title` : undefined}>
+            {title}
+          </AlertTitle>
           <AlertDescription data-testid={testId ? `${testId}-description` : undefined}>
             {description}
           </AlertDescription>
@@ -138,7 +136,7 @@ const meta = {
     design: { type: "figma", url: figmaEmbedUrl("212:1899") },
     docs: {
       description: {
-        component: `The four severities are paired with the source icon; error uses \`role="alert"\`, the other updates \`role="status"\`. The caller keeps control of the text and the action.
+        component: `The four severities are paired with the source icon; error announces as \`role="alert"\`, the other updates as \`role="status"\`. The caller keeps control of the text, the action and the title level (\`titleAs\`).
 
 ${alertGuide}`,
       },
@@ -164,7 +162,13 @@ export const Playground: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await expect(canvas.getByRole("status")).toHaveTextContent("Aggiornamento disponibile")
+    const status = canvas.getByRole("status")
+    await expect(status).toHaveTextContent("Aggiornamento disponibile")
+    // The documented contract: the severity announces itself and the title is
+    // a real heading, so it joins the outline the section owns.
+    await expect(
+      canvas.getByRole("heading", { level: 2, name: "Aggiornamento disponibile" }),
+    ).toBeInTheDocument()
   },
 }
 
@@ -201,6 +205,8 @@ export const AllStatuses: Story = {
     await expect(canvas.getAllByRole("alert")).toHaveLength(2)
     await expect(canvas.getAllByRole("status")).toHaveLength(6)
     await expect(canvas.getAllByRole("button", { name: "Ok, ho capito!" })).toHaveLength(8)
+    await expect(canvas.getByTestId("alert-error-vertical")).toHaveAttribute("role", "alert")
+    await expect(canvas.getByTestId("alert-success-horizontal")).toHaveAttribute("role", "status")
     await expect(canvas.getByTestId("alert-error-vertical")).toHaveAttribute(
       "data-direction",
       "vertical",
@@ -236,7 +242,25 @@ export const WithAction: Story = {
     )
     await userEvent.tab()
     await expect(action).toHaveFocus()
+    await focusWithKeyboard(action)
+    await expectFocusContrast(action)
     await userEvent.keyboard("{Enter}")
     await expect(continueSession).toHaveBeenCalledOnce()
+    // The keyboard leaves the card without leaving a trap behind.
+    await userEvent.tab()
+    await expect(action).not.toHaveFocus()
+  },
+}
+
+export const TitleLevel: Story = {
+  render: () => (
+    <div className="pui:grid pui:w-80 pui:max-w-full pui:gap-4">
+      <SourceAlert variant="info" direction="vertical" testId="alert-h3" titleAs="h3" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // A consumer nesting an alert under a section of its own passes its level.
+    await expect(canvas.getByRole("heading", { level: 3 })).toHaveTextContent("Titolo dell’alert")
   },
 }

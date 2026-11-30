@@ -28,6 +28,14 @@
     "./icons/*": {
       "types": "./dist/types/components/icons/generated/*.d.ts",
       "import": "./dist/components/icons/generated/*.js"
+    },
+    "./pictograms": {
+      "types": "./dist/types/pictograms.d.ts",
+      "import": "./dist/pictograms.js"
+    },
+    "./pictograms/*": {
+      "types": "./dist/types/artwork/components/icons/pictograms/*.d.ts",
+      "import": "./dist/pictograms/*.js"
     }
   },
   "bin": {
@@ -56,11 +64,11 @@
   },
   "scripts": {
     "build": "tsc -b && vite build && tsc -p tsconfig.lib.json && node ../ui-cli/src/cli.ts build prepare-types && node ../ui-cli/src/cli.ts check css && node ../ui-cli/src/cli.ts figma map --write",
-    "lint": "oxlint --fix",
-    "lint:check": "oxlint",
+    "lint": "oxlint --fix --deny-warnings",
+    "lint:check": "oxlint --deny-warnings",
     "typecheck": "tsc -b --force",
     "test": "vitest --run",
-    "test:unit": "vitest --run --project unit",
+    "test:unit": "vitest --run --project unit --project unit-dom",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "api:check": "api-extractor run",
@@ -87,6 +95,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^5.0.3",
     "fast-check": "^4.10.2",
+    "jsdom": "^31.0.1",
     "oxfmt": "^0.73.0",
     "oxlint": "^1.81.0",
     "pagopa-ui-artwork": "workspace:*",
