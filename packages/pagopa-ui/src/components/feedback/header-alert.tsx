@@ -12,6 +12,7 @@ import { Default as WarningIcon } from "@/components/icons/generated/warning"
 import { Filled as InfoFilledIcon } from "@/components/icons/generated/info"
 
 import { toneStyles, type Tone } from "./tones"
+import { useDismissFocusRestore } from "./use-dismiss-focus"
 
 type HeaderAlertTone = Tone | "default"
 
@@ -49,10 +50,12 @@ function HeaderAlert({
   onDismiss,
   dismissLabel: dismissLabelProp,
   className,
+  onFocus: onFocusProp,
   ref,
   ...props
 }: HeaderAlertProps) {
   const t = useMessages("headerAlert")
+  const dismissFocus = useDismissFocusRestore()
   const dismissLabel = dismissLabelProp ?? t.dismissLabel
 
   const isDefault = tone === "default"
@@ -67,6 +70,10 @@ function HeaderAlert({
       role={tone === "error" ? "alert" : "status"}
       ref={ref}
       {...props}
+      onFocus={(event) => {
+        onFocusProp?.(event)
+        dismissFocus.rememberReturnTarget(event)
+      }}
       className={cn(
         "pui:text-label-mini-sb",
         isDefault ? "pui:bg-selection-soft pui:text-foreground" : toneStyles[tone],
@@ -111,7 +118,10 @@ function HeaderAlert({
           <button
             type="button"
             aria-label={dismissLabel}
-            onClick={onDismiss}
+            onClick={(event) => {
+              dismissFocus.restoreFocus(event.currentTarget)
+              onDismiss()
+            }}
             className="pui:flex pui:size-10 pui:items-center pui:justify-center pui:rounded-md pui:focus-visible:outline-2 pui:focus-visible:outline-current"
           >
             <CloseIcon className="pui:size-5" />

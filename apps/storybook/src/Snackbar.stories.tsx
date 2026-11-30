@@ -106,6 +106,49 @@ export const Dismissable: Story = {
   },
 }
 
+// The verdict the accessibility guide records: the snackbar is mounted with its
+// message, so the mount is the announcement, focus stays where the user was and
+// a keyboard dismissal returns it to the control that opened the snackbar.
+function AnnouncedSnackbar() {
+  const [visible, setVisible] = React.useState(false)
+  return (
+    <div className="pui:grid pui:justify-items-start pui:gap-4">
+      <Button variant="secondary" size="sm" onClick={() => setVisible(true)}>
+        Salva preferenze
+      </Button>
+      {visible && (
+        <Snackbar
+          title="Preferenze salvate"
+          message="Preferenze salvate correttamente."
+          onDismiss={() => setVisible(false)}
+        />
+      )}
+    </div>
+  )
+}
+
+export const AnnouncementAndDismissFocus: Story = {
+  render: () => <AnnouncedSnackbar />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const save = canvas.getByRole("button", { name: "Salva preferenze" })
+    await userEvent.tab()
+    await expect(save).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    const snackbar = await canvas.findByRole("status")
+    await expect(snackbar).toHaveTextContent("Preferenze salvate correttamente.")
+    // Mounting announces; it never moves focus.
+    await expect(save).toHaveFocus()
+    await userEvent.tab()
+    const dismiss = canvas.getByRole("button", { name: "Chiudi notifica" })
+    await expect(dismiss).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    await expect(canvas.queryByRole("status")).toBeNull()
+    // The dismissal hands focus back to the element it was reached from.
+    await expect(save).toHaveFocus()
+  },
+}
+
 const fidelityVariant = (nodeId: string) => nodeId.replace(":", "-")
 
 const fidelityVariants = [

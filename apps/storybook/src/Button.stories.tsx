@@ -433,6 +433,53 @@ export const FigmaIconButton: Story = {
   },
 }
 
+export const IconHitArea: Story = {
+  render: () => (
+    // The padding leaves room around the compact boxes, so every edge the
+    // invisible expansion reaches is inside the viewport.
+    <div className="pui:flex pui:items-center pui:gap-8 pui:p-12">
+      <Button size="icon-xs" variant="ghost" aria-label="Apri il menu" data-testid="icon-xs">
+        <MenuIcon />
+      </Button>
+      <Button size="icon-sm" variant="ghost" aria-label="Apri le opzioni" data-testid="icon-sm">
+        <MenuIcon />
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // The source box stays compact; the pointer target reaches 44px through an
+    // invisible expansion, so a dense toolbar keeps its rhythm and a touch
+    // pointer still hits the control.
+    for (const [testId, box] of [
+      ["icon-xs", 24],
+      ["icon-sm", 28],
+    ] as const) {
+      const button = canvas.getByTestId(testId)
+      const rect = button.getBoundingClientRect()
+      await expect(rect.width).toBe(box)
+      await expect(rect.height).toBe(box)
+      const reach = (44 - box) / 2
+      await expect(document.elementFromPoint(rect.right - 1 + reach - 1, rect.top + box / 2)).toBe(
+        button,
+      )
+      await expect(document.elementFromPoint(rect.left + 1 - reach + 1, rect.top + box / 2)).toBe(
+        button,
+      )
+      await expect(
+        document.elementFromPoint(rect.left + box / 2, rect.bottom - 1 + reach - 1),
+      ).toBe(button)
+      await expect(document.elementFromPoint(rect.left + box / 2, rect.top + 1 - reach + 1)).toBe(
+        button,
+      )
+      // Outside the expansion the point belongs to the page again.
+      await expect(document.elementFromPoint(rect.right + reach + 1, rect.top + box / 2)).not.toBe(
+        button,
+      )
+    }
+  },
+}
+
 export const Playground: Story = {}
 
 export const LightThemeOnly: Story = {

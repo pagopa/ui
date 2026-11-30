@@ -16,6 +16,14 @@ decorative because the status role and the caller-owned text carry the
 announcement; use the published `report`, `warning`, filled `info` and
 `check_circle` artwork for the four severities.
 
+The snackbar announces when it is mounted with its message — mount it from the
+event that produced it rather than swapping text into a surface already in the
+first paint, which no screen reader announces. It never moves focus: the user
+keeps the keyboard where they were. A dismissal reached by keyboard hands focus
+back to the element it was reached from, so the next Tab does not restart at the
+top of the page; a pointer dismissal leaves focus alone. The verdicts are in the
+[accessibility guide](./accessibility.md).
+
 Width stays viewport- and content-driven. The close action is rendered only when
 the caller supplies `onDismiss`, and `title` is optional for the same
 compatibility reason. Caller-provided actions remain native controls. The close

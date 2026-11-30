@@ -707,6 +707,13 @@ export const CellComposition: Story = {
       "scope",
       "row",
     )
+    // A header cell names the cells it heads: the column headers declare the
+    // column, the row header declares the row, so a screen reader reading a cell
+    // hears its headers instead of guessing from position.
+    await expect(table.getByRole("columnheader", { name: "Importo" })).toHaveAttribute(
+      "scope",
+      "col",
+    )
     await expect(table.getByRole("cell", { name: "42,00 euro" })).toHaveAttribute(
       "headers",
       table.getByRole("columnheader", { name: "Importo" }).id,
