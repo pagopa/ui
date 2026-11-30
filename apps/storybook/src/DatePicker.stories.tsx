@@ -482,8 +482,16 @@ export const FieldStates: Story = {
     await expect(invalid).toHaveAttribute("aria-describedby", error.id)
     await expect(canvas.getByRole("button", { name: "Data non disponibile" })).toBeDisabled()
 
-    // Read-only fields keep the value but never open the panel.
-    const readOnly = canvas.getByRole("button", { name: "Data non modificabile" })
+    // A writable chooser is not read-only, so the state reaches the assistive
+    // layer only when the field carries it.
+    await expect(canvas.getByRole("button", { name: "Data confermata" })).not.toHaveAttribute(
+      "aria-readonly",
+    )
+
+    // Read-only fields keep the value but never open the panel, and say so:
+    // the value sits in a text field that cannot be edited, not in a button.
+    const readOnly = canvas.getByRole("textbox", { name: "Data non modificabile" })
+    await expect(readOnly).toHaveAttribute("aria-readonly", "true")
     await userEvent.click(readOnly)
     await expect(screen.queryByRole("group", { name: "Seleziona data" })).not.toBeInTheDocument()
 
@@ -529,6 +537,9 @@ export const FieldNativeForm: Story = {
         today={new Date(2026, 4, 11)}
         required
       />
+      {/* Nothing carries this chooser to the server, so it is not a form
+          control: it must neither submit nor block the form. */}
+      <DatePickerField label="Data di riferimento" today={new Date(2026, 4, 11)} required />
       <Button type="submit">Fissa appuntamento</Button>
       <Button type="reset">Ripristina data</Button>
     </form>
@@ -539,6 +550,10 @@ export const FieldNativeForm: Story = {
     if (!(form instanceof HTMLFormElement)) throw new Error("Expected a native form")
     submitDate.mockClear()
     const field = canvas.getByRole("button", { name: /Data dell'appuntamento/ })
+    // A control with no name submits nothing, so the only input in the form is
+    // the named one: an unnamed chooser cannot take part in native validation.
+    await expect(form.querySelectorAll("input[name]")).toHaveLength(1)
+    await expect(form.querySelectorAll("input:not([name])")).toHaveLength(0)
     // A required empty chooser blocks native submission.
     await expect(form.checkValidity()).toBe(false)
     await userEvent.click(field)

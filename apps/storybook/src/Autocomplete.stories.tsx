@@ -80,6 +80,50 @@ export const WithValidation: Story = {
   args: { error: "Seleziona un comune per continuare.", required: true },
 }
 
+// The invalid frame is one contract, not one per selector: the single field and
+// the chips row paint the same stroke, so a page that mixes them shows one red.
+// The state matrix is the resting, the invalid and the disabled field in both
+// selectors; `readOnly` is not one of them, because the autocomplete has none.
+export const InvalidFrame: Story = {
+  // It asserts the destructive token itself, which forced colours replaces.
+  tags: ["color-pinned"],
+  args: { error: "Seleziona un valore per continuare." },
+  render: ({ options, error }) => (
+    <div className="pui:grid pui:w-68 pui:max-w-full pui:gap-6">
+      <Autocomplete label="Comune" options={options} />
+      <Autocomplete label="Comune" options={options} error={error} />
+      <Autocomplete label="Comune" options={options} disabled />
+      <Autocomplete multiple label="Erogatori" options={options} defaultValue={["roma"]} />
+      <Autocomplete
+        multiple
+        label="Erogatori"
+        options={options}
+        defaultValue={["roma"]}
+        error={error}
+      />
+      <Autocomplete multiple label="Erogatori" options={options} defaultValue={["roma"]} disabled />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const frame = (selector: string) => {
+      const element = canvasElement.querySelector(selector)
+      if (!(element instanceof HTMLElement)) throw new Error(`Expected ${selector}`)
+      return element
+    }
+    const strokeOf = (element: HTMLElement) => {
+      const style = getComputedStyle(element)
+      return { border: style.borderTopColor, outline: style.outlineColor }
+    }
+    const single = frame('[data-slot="autocomplete"] input[aria-invalid]')
+    const chips = frame('[data-slot="autocomplete-multiple"][aria-invalid]')
+    // Both invalid frames are the destructive stroke, colour and outline alike.
+    await expect(strokeOf(chips)).toEqual(strokeOf(single))
+    await expect(strokeOf(chips).border).not.toBe(
+      strokeOf(frame('[data-slot="autocomplete-multiple"]')).border,
+    )
+  },
+}
+
 // The two filled multiselect types at the source 272x48 frame: `824:8872` keeps
 // a removable pill per value with `[clear][chevron]`, `11073:2423` collapses the
 // row into the count badge, which carries the clear action, beside the arrow.

@@ -599,7 +599,7 @@ export function DatePickerField(input: DatePickerFieldProps): React_2.JSX.Elemen
 
 // @public
 export type DatePickerFieldProps = FieldStateProps & Omit<React_2.ComponentProps<"div">, "children" | "className" | "ref"> & {
-    ref?: React_2.Ref<HTMLButtonElement>;
+    ref?: React_2.Ref<HTMLElement>;
     id?: string;
     readOnly?: boolean;
     name?: string;
@@ -706,11 +706,13 @@ export interface DragAndDropProps extends Omit<FieldStateProps, "label">, Omit<R
     accept?: string;
     cancelLabel?: string;
     className?: string;
+    defaultFiles?: File[];
     disabledText?: string;
     draggingText?: string;
     failed?: boolean;
     failedText?: string;
     fileMeta?: (file: File) => string;
+    files?: File[];
     filesLabel?: string;
     // (undocumented)
     helper?: React_2.ReactNode;
@@ -2617,7 +2619,7 @@ export function Textarea(input: TextareaProps): React_2.JSX.Element;
 export function TextareaField(input: TextareaFieldProps): React_2.JSX.Element;
 
 // @public (undocumented)
-export type TextareaFieldProps = React_2.ComponentProps<typeof Textarea> & FieldStateProps;
+export type TextareaFieldProps = Omit<React_2.ComponentProps<typeof Textarea>, "placeholder"> & FieldStateProps;
 
 // @public (undocumented)
 export type TextareaProps = React_2.ComponentProps<"textarea">;
