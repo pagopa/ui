@@ -126,7 +126,8 @@ export const Playground: Story = {
 }
 
 // The module measures its own box: the same two columns render the two builds
-// with no device prop and no viewport of their own.
+// with no device prop and no viewport of their own. Each column names its
+// landmark differently, so the two modules stay distinguishable.
 export const ContainerResponsive: Story = {
   parameters: {
     // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
@@ -139,7 +140,7 @@ export const ContainerResponsive: Story = {
         <IdentityProviderPicker {...args} />
       </div>
       <div className="pui:w-(--container-narrow)" data-column="wide">
-        <IdentityProviderPicker {...args} />
+        <IdentityProviderPicker {...args} title="Scegli un altro SPID" />
       </div>
     </div>
   ),

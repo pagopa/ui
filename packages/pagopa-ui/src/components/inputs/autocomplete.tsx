@@ -86,6 +86,10 @@ type AutocompleteProps = AutocompleteSharedProps &
         value?: string
         defaultValue?: string
         onValueChange?: (value: string) => void
+        /** Refused: only the multiple field draws a display or a select-all row. */
+        selectAllLabel?: never
+        /** Refused: only the multiple field draws a display or a select-all row. */
+        multipleDisplay?: never
       }
     | {
         /** Keeps several values as chips, the source Multiselect and counter types. */
@@ -110,8 +114,8 @@ type AutocompleteProps = AutocompleteSharedProps &
 function Autocomplete(props: AutocompleteProps) {
   // The union stays whole on `props` so `multiple` discriminates the value, the
   // change callback and the props only the multiple field draws at the call
-  // site; the callback leaves the host spread below so only DOM attributes
-  // reach the root.
+  // site; the callback and the multiple field's own props leave the host spread
+  // below so only DOM attributes reach the root.
   const {
     id,
     label,
@@ -143,11 +147,10 @@ function Autocomplete(props: AutocompleteProps) {
     "aria-describedby": ariaDescribedBy,
     className,
     ref,
+    multipleDisplay,
+    selectAllLabel,
     ...rootProps
   } = props
-  // The multiple field's own props, read through the discriminant so the single
-  // field cannot be passed a display it does not draw.
-  const { multipleDisplay, selectAllLabel } = props.multiple ? props : {}
   const t = useMessages("autocomplete")
   const emptyLabel = emptyLabelProp ?? t.emptyLabel
   const clearLabel = clearLabelProp ?? t.clearLabel

@@ -137,6 +137,8 @@ export type AutocompleteProps = AutocompleteSharedProps & ({
     value?: string;
     defaultValue?: string;
     onValueChange?: (value: string) => void;
+    selectAllLabel?: never;
+    multipleDisplay?: never;
 } | {
     multiple: true;
     value?: string[];

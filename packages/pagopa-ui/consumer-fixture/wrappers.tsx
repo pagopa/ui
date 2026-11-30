@@ -310,8 +310,9 @@ export const multipleDisplay: NonNullable<
 > = "counter"
 
 export const rejectedMultipleDisplay: AutocompleteProps = {
+  multiple: false,
   label: "Erogatori",
   options: [],
-  // @ts-expect-error -- `multipleDisplay` needs `multiple`; the single arm has no such prop.
+  // @ts-expect-error -- the multiple field draws the display; the single arm refuses it.
   multipleDisplay: "counter",
 }
