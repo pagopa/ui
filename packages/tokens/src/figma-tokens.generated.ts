@@ -17,8 +17,8 @@ export type FigmaToken = {
 
 export const figmaTokenSource = {
   fileKey: "pvhsJpPGQbEwNLiyP7BOIw",
-  syncedAt: "2026-10-12",
-  method: "figma-mcp-get_variable_defs",
+  syncedAt: "2026-11-30",
+  method: "figma-mcp-get_variable_defs + rest-variables-local",
 }
 
 export const figmaTokens: FigmaToken[] = [
@@ -88,6 +88,48 @@ export const figmaTokens: FigmaToken[] = [
     lineHeight: "1.3125rem",
     fontWeight: 400,
     letterSpacing: "0.5px",
+  },
+  {
+    id: "51ce40bbb0a77e7e224795e1aa946465f1d4ecd4",
+    name: "Color/Blu Italia/Blu Italia 100",
+    type: "COLOR",
+    cssName: "--figma-color-blu-italia-blu-italia-100",
+    value: "#c4dcf5",
+  },
+  {
+    id: "ed25a7abc4f48fdd54fcdd209b461b563e3dcab8",
+    name: "Color/Blu Italia/Blu Italia 400",
+    type: "COLOR",
+    cssName: "--figma-color-blu-italia-blu-italia-400",
+    value: "#3184d6",
+  },
+  {
+    id: "2a72207b11717fbb44c91887da0080f245ce202a",
+    name: "Color/Blu Italia/Blu Italia 50",
+    type: "COLOR",
+    cssName: "--figma-color-blu-italia-blu-italia-50",
+    value: "#dcebfa",
+  },
+  {
+    id: "7801177dd13540b6f5ce0758f30553083a01d87c",
+    name: "Color/Blu Italia/Blu Italia 500",
+    type: "COLOR",
+    cssName: "--figma-color-blu-italia-blu-italia-500",
+    value: "#0066cc",
+  },
+  {
+    id: "3e712ad1614052f522c9450a4f41fb374d021ae6",
+    name: "Color/Blu Italia/Blu Italia 600",
+    type: "COLOR",
+    cssName: "--figma-color-blu-italia-blu-italia-600",
+    value: "#0052a3",
+  },
+  {
+    id: "0a6da53f4b9bffb48c01a4070552a2bcf6a4f23c",
+    name: "Color/Blu Italia/Blu Italia 850",
+    type: "COLOR",
+    cssName: "--figma-color-blu-italia-blu-italia-850",
+    value: "#001f3d",
   },
   {
     id: "847d2a3058ccec066c50c2bec716caabe3210301",
@@ -160,6 +202,13 @@ export const figmaTokens: FigmaToken[] = [
     value: "#e8ebf1",
   },
   {
+    id: "28771ab91adf0f219b6412f9478ecc10213974b5",
+    name: "Color/Button/Button error pressed",
+    type: "COLOR",
+    cssName: "--figma-color-button-error-pressed",
+    value: "#a82929",
+  },
+  {
     id: "632d2ddac8b6f85d579f55e74c503dbfe767cf48",
     name: "Color/Button/Button primary",
     type: "COLOR",
@@ -174,11 +223,53 @@ export const figmaTokens: FigmaToken[] = [
     value: "#ffffff",
   },
   {
+    id: "667fd588e4270c09856ab55e52024ecf62e0e5a2",
+    name: "Color/Button/Button primary contrast disabled",
+    type: "COLOR",
+    cssName: "--figma-color-button-primary-contrast-disabled",
+    value: "#9db2f4",
+  },
+  {
+    id: "ccb50ecd472ad0864dd4ad073e8ca6e95151fb7c",
+    name: "Color/Button/Button primary contrast pressed",
+    type: "COLOR",
+    cssName: "--figma-color-button-primary-contrast-pressed",
+    value: "#e7ecfc",
+  },
+  {
+    id: "9a39b0cd2d0be27ea1f778cdcb85b890beeafbe0",
+    name: "Color/Button/Button primary disabled",
+    type: "COLOR",
+    cssName: "--figma-color-button-primary-disabled",
+    value: "#d2d6e3",
+  },
+  {
+    id: "546b706b6b1284c5239d3bdf3d74454b9a660cbb",
+    name: "Color/Button/Button primary pressed",
+    type: "COLOR",
+    cssName: "--figma-color-button-primary-pressed",
+    value: "#0932b6",
+  },
+  {
+    id: "6c4b0f02a1107a20e0c51a9e40ea56e0a5fdb066",
+    name: "Color/Button/Button secondary contrast pressed",
+    type: "COLOR",
+    cssName: "--figma-color-button-secondary-contrast-pressed",
+    value: "#0e0f1359",
+  },
+  {
     id: "8cc9863a27d6450f21df3f86eba2fc5823d37863",
     name: "Color/Button/Button tertiary",
     type: "COLOR",
     cssName: "--figma-color-button-tertiary",
     value: "#0b3ee3",
+  },
+  {
+    id: "10714ea7b7adb5aad7a0f5079967f42d78fe0d8f",
+    name: "Color/Button/Text button disabled",
+    type: "COLOR",
+    cssName: "--figma-color-button-text-button-disabled",
+    value: "#555c70",
   },
   {
     id: "7c120ff63f2c857baf45b82dd6a21662dde9f5e3",
@@ -307,6 +398,13 @@ export const figmaTokens: FigmaToken[] = [
     value: "#ddd1f9",
   },
   {
+    id: "0f64d3d465e2f594bbc25dc227b2caa5049c76e4",
+    name: "Color/Han Purple/Han Purple 250",
+    type: "COLOR",
+    cssName: "--figma-color-han-purple-han-purple-250",
+    value: "#ccb9f7",
+  },
+  {
     id: "08e663df965f1c7f36f587cc078c318438a11c15",
     name: "Color/Han Purple/Han Purple 50",
     type: "COLOR",
@@ -319,6 +417,13 @@ export const figmaTokens: FigmaToken[] = [
     type: "COLOR",
     cssName: "--figma-color-han-purple-han-purple-500",
     value: "#5517e3",
+  },
+  {
+    id: "8c8391fdafdb94b1cfc2864c974189542218ff29",
+    name: "Color/Han Purple/Han Purple 850",
+    type: "COLOR",
+    cssName: "--figma-color-han-purple-han-purple-850",
+    value: "#1a0744",
   },
   {
     id: "6cba65fd3dac296807083c2472312182aafe6b1c",
@@ -354,6 +459,13 @@ export const figmaTokens: FigmaToken[] = [
     type: "COLOR",
     cssName: "--figma-color-icon-error-icon",
     value: "#d13333",
+  },
+  {
+    id: "eb7c2af739fd4af1d11168915ad6e7a31814d009",
+    name: "Color/Icon/Icon button icon",
+    type: "COLOR",
+    cssName: "--figma-color-icon-button-icon",
+    value: "#0e0f1399",
   },
   {
     id: "b456b4592b7b66d5a84fb915a30082fdd91762a2",
@@ -475,6 +587,13 @@ export const figmaTokens: FigmaToken[] = [
     value: "#0b3ee3",
   },
   {
+    id: "ec6340d7765ea1348ce24ebe92159fb3c09abeb5",
+    name: "Color/Progress/Total progress",
+    type: "COLOR",
+    cssName: "--figma-color-progress-total-progress",
+    value: "#ffffff",
+  },
+  {
     id: "2063edc6408ff55641c79d4bb78e2ffa805fb634",
     name: "Color/Status Error/Error 100",
     type: "COLOR",
@@ -487,6 +606,13 @@ export const figmaTokens: FigmaToken[] = [
     type: "COLOR",
     cssName: "--figma-color-status-error-400",
     value: "#ff6666",
+  },
+  {
+    id: "c7f9c7f1e093e6482c2d09f38fdf1863e5f3c462",
+    name: "Color/Status Error/Error 500",
+    type: "COLOR",
+    cssName: "--figma-color-status-error-500",
+    value: "#ff4040",
   },
   {
     id: "e763dc46a37c2a3aa4e87dbaf40d76f1d5cd4c61",
@@ -515,6 +641,13 @@ export const figmaTokens: FigmaToken[] = [
     type: "COLOR",
     cssName: "--figma-color-status-info-400",
     value: "#89d9fc",
+  },
+  {
+    id: "9cb32b32ba29e93beda4939bd4d4e6cc737e0248",
+    name: "Color/Status Info/Info 500",
+    type: "COLOR",
+    cssName: "--figma-color-status-info-500",
+    value: "#6bcffb",
   },
   {
     id: "3b885d51875bf73294efcb7cce61d6fd7ff3aad3",
@@ -552,6 +685,13 @@ export const figmaTokens: FigmaToken[] = [
     value: "#89d188",
   },
   {
+    id: "2276ff8718bee98e6fdc6a9a90f4e3dbddfdcbb5",
+    name: "Color/Status Success/Success 500",
+    type: "COLOR",
+    cssName: "--figma-color-status-success-500",
+    value: "#6cc66a",
+  },
+  {
     id: "5367ab72a350b01c0b4a4866d070298ce386ad0f",
     name: "Color/Status Success/Success 700",
     type: "COLOR",
@@ -571,6 +711,13 @@ export const figmaTokens: FigmaToken[] = [
     type: "COLOR",
     cssName: "--figma-color-status-warning-400",
     value: "#ffd56b",
+  },
+  {
+    id: "0dd34a0f20233a259800b6a54b873144a8a266c3",
+    name: "Color/Status Warning/Warning 500",
+    type: "COLOR",
+    cssName: "--figma-color-status-warning-500",
+    value: "#ffcb46",
   },
   {
     id: "4a5596ddb33188db269e9fe3c539ebf1e3a0f50c",
@@ -636,11 +783,53 @@ export const figmaTokens: FigmaToken[] = [
     value: "#0e0f13",
   },
   {
+    id: "2fb9035cb546aeb9a8e555e28b8abb87b5406d9a",
+    name: "Color/Turquoise/Turquoise 100",
+    type: "COLOR",
+    cssName: "--figma-color-turquoise-100",
+    value: "#c2f3f4",
+  },
+  {
+    id: "5599b375014f70269465a39b685acf2ae19c787b",
+    name: "Color/Turquoise/Turquoise 150",
+    type: "COLOR",
+    cssName: "--figma-color-turquoise-150",
+    value: "#aaeeef",
+  },
+  {
+    id: "a7b780d2d2355ececb66bcc723bd94e7bdfd1422",
+    name: "Color/Turquoise/Turquoise 300",
+    type: "COLOR",
+    cssName: "--figma-color-turquoise-300",
+    value: "#61dcdf",
+  },
+  {
+    id: "b502fa9c82de0c03cd621f3bf2b12ff72e4f8f5f",
+    name: "Color/Turquoise/Turquoise 50",
+    type: "COLOR",
+    cssName: "--figma-color-turquoise-50",
+    value: "#dbf9fa",
+  },
+  {
+    id: "27c4d7ee29016f3e94ef2f5284270065f6d78144",
+    name: "Color/Turquoise/Turquoise 500",
+    type: "COLOR",
+    cssName: "--figma-color-turquoise-500",
+    value: "#00c5ca",
+  },
+  {
     id: "b22b38e1f8c9196ec82502c9c0c8a49910461590",
     name: "Color/Turquoise/Turquoise 600",
     type: "COLOR",
     cssName: "--figma-color-turquoise-600",
     value: "#009ea2",
+  },
+  {
+    id: "0d8edc6abe0bfd1781b475418d06d8b82b2e057c",
+    name: "Color/Turquoise/Turquoise 850",
+    type: "COLOR",
+    cssName: "--figma-color-turquoise-850",
+    value: "#003b3d",
   },
   {
     id: "728687c06c4c33691f6d52d55abd324b1c26346a",
