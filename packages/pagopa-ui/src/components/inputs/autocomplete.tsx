@@ -270,13 +270,21 @@ function Autocomplete(props: AutocompleteProps) {
             // the chips so the cursor sits after the last chip (616:3865).
             <div
               data-slot="autocomplete-multiple"
+              // The chips row is the field's frame, so it carries the field's
+              // state: the same `aria-invalid` token the single field reads
+              // paints one destructive stroke in both selectors.
+              aria-invalid={Boolean(error) || undefined}
+              aria-describedby={describedBy(ids, { description, error, success }, ariaDescribedBy)}
               className={cn(
-                "pui:flex pui:min-h-12 pui:min-w-0 pui:flex-nowrap pui:items-center pui:gap-2 pui:rounded-lg pui:border pui:border-input pui:bg-background pui:py-2 pui:pr-3 pui:pl-3 pui:transition-[color,background-color,border-color]",
+                "pui:flex pui:min-h-12 pui:min-w-0 pui:flex-nowrap pui:items-center pui:gap-2 pui:rounded-lg pui:border pui:border-input pui:bg-background pui:py-2 pui:pr-3 pui:pl-3 pui:transition-[color,background-color,border-color] pui:aria-invalid:border-destructive pui:aria-invalid:outline-destructive",
                 leadingIcon && "pui:pl-11",
-                focused &&
-                  !error &&
-                  "pui:border-ring pui:outline-2 pui:outline-offset-1 pui:outline-ring",
-                error && "pui:border-destructive",
+                // Focus keeps its cue on an invalid frame too, as the input
+                // primitive does: the ring paints and the `aria-invalid` token
+                // above recolours it, so the row never loses its focus
+                // indicator; only the resting border yields to the destructive
+                // one.
+                focused && "pui:outline-2 pui:outline-solid pui:outline-offset-1 pui:outline-ring",
+                focused && !error && "pui:border-ring",
                 disabled && "pui:bg-muted pui:text-muted-foreground",
               )}
             >
