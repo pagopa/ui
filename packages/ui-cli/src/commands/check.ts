@@ -13,6 +13,7 @@ import { checkImportLayers } from "../checks/import-layers.ts"
 import { checkLibrary } from "../checks/library.ts"
 import { checkPlugin } from "../checks/plugin.ts"
 import { checkPublicTokens } from "../checks/public-tokens.ts"
+import { checkRegistration } from "../checks/registration.ts"
 import { formatCheck, passed, type CheckReport } from "../checks/report.ts"
 import { checkTextDefaults } from "../checks/text-defaults.ts"
 import { checkUtilityPrefix } from "../checks/utility-prefix.ts"
@@ -79,6 +80,11 @@ export function checkCommands(
       ),
       plugin: gate("plugin", "Check plugin.json, the shipped skills and the published files", () =>
         checkPlugin(ctx.workspace()),
+      ),
+      registration: gate(
+        "registration",
+        "Check the manual lists against the public barrel",
+        () => checkRegistration(ctx.workspace()),
       ),
       "public-tokens": gate(
         "public-tokens",
