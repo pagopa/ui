@@ -4,27 +4,40 @@ import type { SVGProps } from "react"
 import { Icon, type GlyphProps } from "../icon"
 import type { IconVariantComponents } from "./types"
 
-// `SEND` as inline SVG: one component per pinned variant, so a bundle
+// `send` as inline SVG: one component per pinned variant, so a bundle
 // that imports one of them carries no other icon artwork.
-/** The `8717:781` drawing, in the source coordinate space. */
+/** The `9584:66408` drawing, in the source coordinate space. */
 function DefaultGlyph(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" data-figma-node-id="8717:781" {...props}><g transform="matrix(1 0 0 1 0.013040978461503983 0.017012514173984528)" opacity="1"><path d="M20.9347 0L3.04936 0C1.36524 0 0 1.36421 0 3.04706L0 20.9189C0 22.6018 1.36524 23.966 3.04936 23.966L20.9347 23.966C22.6188 23.966 23.9841 22.6018 23.9841 20.9189L23.9841 3.04706C23.9841 1.36421 22.6188 0 20.9347 0Z" fill="#0b3ee3" fillOpacity="1" fillRule="nonzero" /></g><g transform="matrix(1 0 0 1 6.339622497558594 4.470588207244873)" opacity="1"><path d="M5.00124 0L0 0L0 10.1567L2.55396 7.6505L2.55396 2.41484L4.95849 2.41484C8.02288 2.41484 10.2155 4.62299 10.2155 7.55312C10.2155 10.4434 8.02288 12.6516 4.95849 12.6516L3.86264 12.6516L3.86264 10.2398L0.133494 13.8583L3.86264 17.4805L3.86264 15.0657L5.00124 15.0657C9.51306 15.0657 12.7685 11.8259 12.7685 7.55312C12.7685 3.28036 9.51306 0 5.00124 0Z" fill="#ffffff" fillOpacity="1" fillRule="nonzero" /></g></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" data-figma-node-id="9584:66408" {...props}><g transform="matrix(1 0 0 1 2.999999761581421 4.49294900894165)" opacity="1"><path d="M1.4 14.9321C1.06667 15.0654 0.75 15.0362 0.45 14.8446C0.15 14.6529 0 14.3737 0 14.0071L0 9.50705L8 7.50705L0 5.50705L0 1.00705C0 0.640385 0.15 0.361218 0.45 0.169551C0.75 -0.0221154 1.06667 -0.0512821 1.4 0.0820513L16.8 6.58205C17.2167 6.76538 17.425 7.07372 17.425 7.50705C17.425 7.94038 17.2167 8.24872 16.8 8.43205L1.4 14.9321Z" fill="currentColor" fillOpacity="1" fillRule="nonzero" /></g></svg>
   )
 }
 
-/** `SEND`: the default variant, in the shared icon box. */
+/** `send`: the `filled` variant, in the shared icon box. */
 export function Default(props: GlyphProps) {
   return <Icon {...props} source={DefaultGlyph} />
 }
 
+/** The `9584:66411` drawing, in the source coordinate space. */
+function OutlinedGlyph(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" data-figma-node-id="9584:66411" {...props}><g transform="matrix(1 0 0 1 2.999999761581421 4.49294900894165)" opacity="1"><path d="M16.8 8.43205L1.4 14.9321C1.06667 15.0654 0.75 15.0362 0.45 14.8446C0.15 14.6529 0 14.3737 0 14.0071L0 1.00705C0 0.640385 0.15 0.361218 0.45 0.169551C0.75 -0.0221154 1.06667 -0.0512821 1.4 0.0820513L16.8 6.58205C17.2167 6.76538 17.425 7.07372 17.425 7.50705C17.425 7.94038 17.2167 8.24872 16.8 8.43205ZM2 12.5071L13.85 7.50705L2 2.50705L2 6.00705L8 7.50705L2 9.00705L2 12.5071Z" fill="currentColor" fillOpacity="1" fillRule="nonzero" /></g></svg>
+  )
+}
+
+/** `send`: the `outlined` variant, in the shared icon box. */
+export function Outlined(props: GlyphProps) {
+  return <Icon {...props} source={OutlinedGlyph} />
+}
+
 /**
- * Every pinned variant of `SEND`, keyed by source node id. The registry
+ * Every pinned variant of `send`, keyed by source node id. The registry
  * resolves a runtime name to one of these drawings, which `Icon` owns the box
  * for; the exports above are the same drawings with that box already applied.
  */
 export const variants: IconVariantComponents = {
-  "8717:781": DefaultGlyph,
+  "9584:66408": DefaultGlyph,
+  "9584:66411": OutlinedGlyph,
 }
 
 export default Default

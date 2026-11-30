@@ -660,6 +660,69 @@ function uniqueName(base: string, taken: Set<string>): string {
   return candidate
 }
 
+// A slug and an export name are public API, so a collision is a source defect to
+// resolve, not something to paper over with a suffix: the duplicate the suffix
+// left behind (`send2` next to the `SEND` logo) named nothing a consumer could
+// have guessed.
+function publicName(base: string, taken: Set<string>, source: string): string {
+  if (taken.has(base)) {
+    throw new Error(
+      `Icon identity ${source} publishes the public name "${base}", already taken; give it a distinct source name`,
+    )
+  }
+  taken.add(base)
+  return base
+}
+
+/**
+ * Canonical names for the source identities whose own name cannot be public: a
+ * layer named after a language built-in (`error` exports `Error`, which shadows
+ * the global) or a brand mark competing with the glyph of the same word (`SEND`
+ * claimed the `send` slug, pushing the glyph to `send2`). Keyed by node id, so
+ * it survives renames on the Figma side.
+ */
+const ICON_CANONICAL_NAMES: Record<string, string> = {
+  "98:1162": "error_circle",
+  "8717:781": "SEND logo",
+}
+
+function canonicalIconName(nodeId: string, source: string): string {
+  return ICON_CANONICAL_NAMES[nodeId] ?? source
+}
+
+// The language built-ins an export would shadow. A DOM interface (`Event`,
+// `Image`) is a global too, but it is a platform name a component can own
+// without surprising anyone reading `import { Event }`.
+const LANGUAGE_GLOBALS = new Set([
+  "AggregateError",
+  "Array",
+  "BigInt",
+  "Boolean",
+  "Date",
+  "Error",
+  "EvalError",
+  "Function",
+  "JSON",
+  "Map",
+  "Math",
+  "Number",
+  "Object",
+  "Promise",
+  "Proxy",
+  "RangeError",
+  "ReferenceError",
+  "Reflect",
+  "RegExp",
+  "Set",
+  "String",
+  "Symbol",
+  "SyntaxError",
+  "TypeError",
+  "URIError",
+  "WeakMap",
+  "WeakSet",
+])
+
 function iconComponentPlans(expected: Record<string, IconManifestEntry>): IconComponentPlan[] {
   const slugs = new Set<string>()
   const exports = new Set<string>()
@@ -687,9 +750,16 @@ function iconComponentPlans(expected: Record<string, IconManifestEntry>): IconCo
               : uniqueName(pascalName(alias ?? `variant ${nodeId}`), variantNames)
           return { nodeId, exportName: base, alias }
         })
+      const canonical = canonicalIconName(id, entry.name)
+      const exportName = pascalName(canonical)
+      if (LANGUAGE_GLOBALS.has(exportName)) {
+        throw new Error(
+          `Icon identity ${id} would export "${exportName}", which shadows a language built-in; name it in ICON_CANONICAL_NAMES`,
+        )
+      }
       return {
-        slug: uniqueName(kebabName(entry.name), slugs),
-        exportName: uniqueName(pascalName(entry.name), exports),
+        slug: publicName(kebabName(canonical), slugs, id),
+        exportName: publicName(exportName, exports, id),
         name: entry.name,
         variants,
       }
@@ -858,4 +928,4 @@ async function runIcons(
   return `Local icons ${mode}: ${context.nodes.length} roots, ${variants} standalone SVG variants`
 }
 
-export { svg }
+export { generateIconComponents, generateIconModule, iconComponentPlans, svg }
