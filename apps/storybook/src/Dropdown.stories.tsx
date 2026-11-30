@@ -488,6 +488,16 @@ export const StaticIndicator: Story = {
     const checkbox = within(menu).getByRole("menuitemcheckbox", { name: "Preferito" })
     await userEvent.click(checkbox)
     await expect(checkbox).toHaveAttribute("aria-checked", "false")
+    // The pointed row is the one the pointer and the keyboard land on, and
+    // forced colours drops the tint it paints by default: the row carries the
+    // system Highlight instead, so the row the user is on is never the row that
+    // looks like every other one.
+    if (window.matchMedia("(forced-colors: active)").matches) {
+      expect(
+        getComputedStyle(checkbox).backgroundColor,
+        "the pointed row keeps no paint of its own in forced colors",
+      ).not.toBe(getComputedStyle(menu).backgroundColor)
+    }
     await waitFor(() => expect(indicator).not.toBeInTheDocument())
     await expect(menu).toBeVisible()
   },

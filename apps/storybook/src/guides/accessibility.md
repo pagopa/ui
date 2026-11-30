@@ -31,9 +31,17 @@ whatever it renders. Each condition project also declares the state it expects,
 so a project that silently loses its browser context and re-runs as a second
 default pass fails instead of passing twice.
 
+Forced colours make the palette the engine's, so the contrast ratio a component
+computes there is the engine's ratio: the `Highlight`/`HighlightText` pair a
+pointed row or a selected avatar paints is the selection colours of the user's
+theme, not a colour the library chose. Axe measures that pair against itself and
+the forced-colours pass retires its `color-contrast` rule, as `.storybook-conditions`
+records; the two passes that run in the reviewed palette keep it. The cue itself
+is still proven, by the story that paints it — a `menuitem` or `menuitemcheckbox`
+row must compute a background of its own, distinct from its popup's.
+
 Conditions a story cannot satisfy yet are declared on the story itself, with the
-reason beside the flag:
-`a11yContract: { reflow: false }` for source-width fixtures and surfaces whose
+reason beside the flag: `a11yContract: { reflow: false }` for source-width fixtures and surfaces whose
 reflow fix has not landed. The remaining flags are debt, listed in
 [the reflow exemption record](https://github.com/pagopa/ui/issues/192)
 next to the answered request that first recorded them. The exemption is
