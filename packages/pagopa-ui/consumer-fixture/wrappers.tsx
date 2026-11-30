@@ -273,7 +273,9 @@ export const tableList = (props: TableListProps<Row>) => <UI.TableList {...props
 // the union must be readable here without importing `class-variance-authority`.
 export const buttonVariant: NonNullable<ButtonProps["variant"]> = "outline"
 
-export const badgeVariant: NonNullable<BadgeProps["display"]> = "label"
+export const badgeDisplay: NonNullable<BadgeProps["display"]> = "label"
+
+export const badgeVariant: NonNullable<BadgeProps["variant"]> = "secondary"
 
 export const alertVariant: NonNullable<AlertProps["variant"]> = "warning"
 

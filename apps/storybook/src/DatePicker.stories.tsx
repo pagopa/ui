@@ -48,7 +48,7 @@ function SingleDateExample() {
 
 export const SingleDateConfirmation: Story = {
   tags: ["color-pinned"],
-  name: "Conferma data singola",
+  name: "Single date confirmation",
   render: () => <SingleDateExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -145,7 +145,7 @@ function RangeDateExample() {
 
 export const RangeDateConfirmation: Story = {
   tags: ["color-pinned"],
-  name: "Conferma intervallo",
+  name: "Range confirmation",
   render: () => <RangeDateExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -182,7 +182,7 @@ function ControlledDateExample() {
 }
 
 export const ControlledDateLifecycle: Story = {
-  name: "Annullamento e valore controllato",
+  name: "Cancel and controlled value",
   render: () => <ControlledDateExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -227,7 +227,7 @@ const confirmRange = fn()
 const cancelRange = fn()
 
 export const RangeValidation: Story = {
-  name: "Intervallo incompleto e stessa giornata",
+  name: "Incomplete range and the same day",
   render: () => (
     <DatePicker
       mode="range"
@@ -267,7 +267,7 @@ export const RangeValidation: Story = {
 
 export const KeyboardNavigation: Story = {
   tags: ["color-pinned"],
-  name: "Navigazione da tastiera",
+  name: "Keyboard navigation",
   render: () => <SingleDateExample />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -344,7 +344,7 @@ function CalendarStatesExample() {
 
 export const SourceDayStates: Story = {
   tags: ["color-pinned"],
-  name: "Stati dei giorni Figma",
+  name: "Source day states",
   parameters: {
     // The matrix stacks several source-fidelity calendars: the "one name per
     // navigation" rule is a product-surface rule, not a showcase one.
@@ -395,7 +395,7 @@ export const SourceDayStates: Story = {
 
 export const NarrowGrid: Story = {
   tags: ["color-pinned"],
-  name: "Reflow in griglia stretta",
+  name: "Reflow in a narrow grid",
   render: () => (
     <section
       aria-label="Calendario in griglia stretta"
@@ -435,7 +435,7 @@ export const NarrowGrid: Story = {
 // the committed value on cancel.
 export const FieldStates: Story = {
   tags: ["color-pinned"],
-  name: "Campo: stati",
+  name: "Field: states",
   parameters: {
     // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
     a11yContract: { reflow: false },
@@ -523,7 +523,7 @@ const submitDate = fn()
 export const FieldNativeForm: Story = {
   // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
-  name: "Campo: form nativo",
+  name: "Field: native form",
   render: () => (
     <form
       aria-label="Appuntamento"
@@ -592,7 +592,7 @@ function FocusableDatePickerField() {
 }
 
 export const FieldHostAttributes: Story = {
-  name: "Campo: attributi dell'host",
+  name: "Field: host attributes",
   render: () => <FocusableDatePickerField />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -659,7 +659,7 @@ function CalendarWeekStartsExample() {
 }
 
 export const WeekStartsOn: Story = {
-  name: "Primo giorno della settimana",
+  name: "First day of the week",
   tags: ["color-pinned"],
   parameters: {
     // Three calendars stand side by side, so the "one name per navigation"
@@ -688,7 +688,7 @@ function UnpinnedDatePicker() {
 }
 
 export const SettlesToToday: Story = {
-  name: "Mese corrente dopo il montaggio",
+  name: "Current month after mount",
   render: () => <UnpinnedDatePicker />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
