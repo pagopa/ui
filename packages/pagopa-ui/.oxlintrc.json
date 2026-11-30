@@ -208,7 +208,6 @@
         "src/components/data-display/table-list.tsx",
         "src/components/data-display/table.tsx",
         "src/components/feedback/banner.tsx",
-        "src/components/feedback/progress-loader.tsx",
         "src/components/inputs/actions.tsx",
         "src/components/navigation/carousel-stepper.tsx",
         "src/components/overlays/overlay.tsx",
