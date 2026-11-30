@@ -15,16 +15,20 @@ type BundledTypes = { folder: string; root: string; types: string }
 // path: `pagopa-ui-artwork/pictograms/message` ships as
 // `components/icons/pictograms/message.d.ts` under the copy.
 function bundledSubpath(bundled: BundledTypes, subpath: string, copy: string): string | undefined {
-  const manifest = JSON.parse(
-    fs.readFileSync(path.join(bundled.root, "package.json"), "utf8"),
-  ) as { exports?: Record<string, unknown> }
+  const manifest = JSON.parse(fs.readFileSync(path.join(bundled.root, "package.json"), "utf8")) as {
+    exports?: Record<string, unknown>
+  }
   const request = `./${subpath}`
   for (const [key, value] of Object.entries(manifest.exports ?? {})) {
     const [prefix, suffix] = key.split("*")
     // `-suffix.length` would be `-0` for a trailing wildcard, which slices to
     // nothing instead of to the end.
-    const rest = key.includes("*") ? request.slice(prefix.length, suffix ? -suffix.length : undefined) : ""
-    if (key.includes("*") ? !request.startsWith(prefix) || !request.endsWith(suffix) : key !== request)
+    const rest = key.includes("*")
+      ? request.slice(prefix.length, suffix ? -suffix.length : undefined)
+      : ""
+    if (
+      key.includes("*") ? !request.startsWith(prefix) || !request.endsWith(suffix) : key !== request
+    )
       continue
     const target =
       typeof value === "string"
@@ -91,13 +95,14 @@ export function prepareTypes(workspace: Workspace): string {
       ) {
         continue
       }
-      const target = packageRoot
-        ? owner === request.specifier
-          ? path.join(packageRoot, "index.d.ts")
-          : bundledSubpath(BUNDLED[owner], request.specifier.slice(owner.length + 1), packageRoot)
-        : request.specifier.startsWith("@/")
-          ? path.join(root, request.specifier.slice(2))
-          : path.resolve(path.dirname(file), request.specifier)
+      const target =
+        packageRoot && owner
+          ? owner === request.specifier
+            ? path.join(packageRoot, "index.d.ts")
+            : bundledSubpath(BUNDLED[owner], request.specifier.slice(owner.length + 1), packageRoot)
+          : request.specifier.startsWith("@/")
+            ? path.join(root, request.specifier.slice(2))
+            : path.resolve(path.dirname(file), request.specifier)
       if (!target) {
         throw new Error(`${file}: cannot resolve emitted declaration ${request.specifier}`)
       }
