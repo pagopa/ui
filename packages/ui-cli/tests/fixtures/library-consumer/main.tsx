@@ -58,6 +58,12 @@ import {
 } from "__PAGOPA_UI_PACKAGE__"
 import { Feedback as EntryFeedback } from "__PAGOPA_UI_PACKAGE__/icons"
 import Feedback from "__PAGOPA_UI_PACKAGE__/icons/feedback"
+// The illustration subpaths mirror the icon ones: the family entry for a whole
+// page, one module for a single illustration so the rest stays out of the
+// bundle. Reading `name` off the asset is the type-level half of the proof:
+// the consumer has no source access, so the declaration has to resolve.
+import { access as accessIllustration } from "__PAGOPA_UI_PACKAGE__/pictograms/access"
+import * as illustrations from "__PAGOPA_UI_PACKAGE__/pictograms"
 import MailErrorIcon from "__PAGOPA_UI_PACKAGE__/icons/mail-error"
 import "__PAGOPA_UI_PACKAGE__/styles.css"
 
@@ -1229,7 +1235,8 @@ function Consumer() {
       <ConsumerPreferences />
       <ConsumerCalendars />
       <PagoPAIcon name="info" decorative={false} label="Informazioni" />
-      <PagoPAPictogram name="Hourglass" background="light" />
+      <PagoPAPictogram name={illustrations.access.name} background="light" />
+      <img src={accessIllustration.dark.url} alt="" />
       <div style={{ background: "var(--pui-navy)", padding: 16 }}>
         <PagoPAPictogram name="Hourglass" background="dark" />
       </div>

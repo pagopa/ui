@@ -8,16 +8,50 @@ import { createSourceModules } from "../lib/source-modules.ts"
 
 // A bundled package is not a dependency of the published artifact: its
 // declarations travel inside `dist/types/<folder>`.
-type BundledTypes = { folder: string; types: string }
+type BundledTypes = { folder: string; root: string; types: string }
+
+// The subpath a declaration names resolves through the bundled package's own
+// export map, because the published entry and the emitted file are not the same
+// path: `pagopa-ui-artwork/pictograms/message` ships as
+// `components/icons/pictograms/message.d.ts` under the copy.
+function bundledSubpath(bundled: BundledTypes, subpath: string, copy: string): string | undefined {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(bundled.root, "package.json"), "utf8"),
+  ) as { exports?: Record<string, unknown> }
+  const request = `./${subpath}`
+  for (const [key, value] of Object.entries(manifest.exports ?? {})) {
+    const [prefix, suffix] = key.split("*")
+    // `-suffix.length` would be `-0` for a trailing wildcard, which slices to
+    // nothing instead of to the end.
+    const rest = key.includes("*") ? request.slice(prefix.length, suffix ? -suffix.length : undefined) : ""
+    if (key.includes("*") ? !request.startsWith(prefix) || !request.endsWith(suffix) : key !== request)
+      continue
+    const target =
+      typeof value === "string"
+        ? value
+        : typeof value === "object" && value
+          ? (value as Record<string, string>).types
+          : undefined
+    if (!target) continue
+    const emitted = path.resolve(bundled.root, target.replace("*", rest))
+    return path.join(copy, path.relative(path.resolve(bundled.types), emitted))
+  }
+  return undefined
+}
 
 export function prepareTypes(workspace: Workspace): string {
   const { parseSource, sourceDependencies } = createSourceModules(workspace)
   const BUNDLED: Record<string, BundledTypes> = {
     "pagopa-ui-artwork": {
       folder: "artwork",
+      root: workspace.artworkRoot,
       types: path.join(workspace.artworkRoot, "dist/types"),
     },
-    "pagopa-ui-tokens": { folder: "tokens", types: path.join(workspace.tokensRoot, "dist/types") },
+    "pagopa-ui-tokens": {
+      folder: "tokens",
+      root: workspace.tokensRoot,
+      types: path.join(workspace.tokensRoot, "dist/types"),
+    },
   }
   const root = path.join(workspace.root, "dist/types")
 
@@ -44,7 +78,12 @@ export function prepareTypes(workspace: Workspace): string {
     let source = fs.readFileSync(file, "utf8")
     const edits = new Map<number, { end: number; value: string }>()
     for (const request of sourceDependencies(file, parseSource(file))) {
-      const packageRoot = bundled.get(request.specifier)
+      // A bundled package inlined above is reachable by its subpaths too: a
+      // declaration that names one illustration still points at the copy.
+      const owner = [...bundled.keys()].find(
+        (name) => request.specifier === name || request.specifier.startsWith(`${name}/`),
+      )
+      const packageRoot = owner ? bundled.get(owner) : undefined
       if (
         !packageRoot &&
         !request.specifier.startsWith(".") &&
@@ -53,10 +92,15 @@ export function prepareTypes(workspace: Workspace): string {
         continue
       }
       const target = packageRoot
-        ? path.join(packageRoot, "index.d.ts")
+        ? owner === request.specifier
+          ? path.join(packageRoot, "index.d.ts")
+          : bundledSubpath(BUNDLED[owner], request.specifier.slice(owner.length + 1), packageRoot)
         : request.specifier.startsWith("@/")
           ? path.join(root, request.specifier.slice(2))
           : path.resolve(path.dirname(file), request.specifier)
+      if (!target) {
+        throw new Error(`${file}: cannot resolve emitted declaration ${request.specifier}`)
+      }
       const candidates = [
         target.endsWith(".d.ts") ? target : `${target.replace(/\.(?:jsx?|tsx?)$/, "")}.d.ts`,
         path.join(target, "index.d.ts"),

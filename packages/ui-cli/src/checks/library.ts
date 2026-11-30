@@ -154,10 +154,18 @@ function packedImportAssertions(
   packageSpecifier: string,
   tokensSpecifier: string,
   iconsSpecifier: string,
+  expectedPictograms: number,
 ): string {
+  // The family entry names each illustration after its kebab-case slug, the same
+  // shape the icons subpath publishes; `access` is the sample the subpath test
+  // reads.
+  const pictogramsSpecifier = JSON.stringify(`${JSON.parse(packageSpecifier)}/pictograms`)
+  const sampleSpecifier = JSON.stringify(`${JSON.parse(packageSpecifier)}/pictograms/access`)
   return `import * as mod from ${packageSpecifier}
   import * as tokens from ${tokensSpecifier}
   import * as icons from ${iconsSpecifier}
+  import * as pictograms from ${pictogramsSpecifier}
+  import { access as sampleIllustration } from ${sampleSpecifier}
   import * as React from "react"
   import { createRequire } from "node:module"
   import assert from "node:assert/strict"
@@ -201,6 +209,35 @@ function packedImportAssertions(
     "the icons subpath must publish one tree-shakeable component per identity, in the shared icon box",
   )
   assert.match(packedSubpathIcon, /data-figma-node-id="/)
+  assert.equal(
+    sampleIllustration.name,
+    "Access",
+    "a pictogram subpath must publish the illustration, not a name to pass around",
+  )
+  assert.match(sampleIllustration.light.url, /\.svg$/)
+  assert.notEqual(
+    sampleIllustration.light.nodeId,
+    sampleIllustration.dark.nodeId,
+    "an illustration must keep its light and dark source frames apart",
+  )
+  assert.equal(
+    pictograms.access,
+    sampleIllustration,
+    "the family entry must publish the same object the single illustration subpath does",
+  )
+  const illustrations = Object.entries(pictograms).filter(([name]) => name !== "PagoPAPictogram")
+  assert.equal(
+    illustrations.length,
+    ${expectedPictograms},
+    "the pictograms entry must publish every pinned illustration and nothing else",
+  )
+  assert.deepEqual(
+    illustrations.filter(
+      ([, asset]) => typeof asset.name !== "string" || typeof asset.light?.url !== "string",
+    ),
+    [],
+    "every published illustration must carry its source provenance",
+  )
   assert.throws(
     () => renderToString(React.createElement(mod.ProductCard, {
       title: "Conflicting action",
@@ -265,6 +302,16 @@ function readPackedImport(context: ConsumerContext): z.infer<typeof ImportedPack
   const packageSpecifier = JSON.stringify(packageName)
   const tokensSpecifier = JSON.stringify(`${packageName}/tokens`)
   const iconsSpecifier = JSON.stringify(`${packageName}/icons`)
+  // The illustration family is generated from the artwork manifest, so the
+  // consumer asserts the packed subpaths publish every pinned illustration
+  // rather than the number this check happens to remember.
+  const pictograms = JSON.parse(
+    fs.readFileSync(
+      path.join(context.root, "../artwork/src/assets/figma-pictograms/manifest.json"),
+      "utf8",
+    ),
+  ) as { entries: Record<string, { name: string }> }
+  const expectedPictograms = [...new Set(Object.values(pictograms.entries).map((e) => e.name))]
   return parseSchema(
     ImportedPackageSchema,
     JSON.parse(
@@ -273,8 +320,12 @@ function readPackedImport(context: ConsumerContext): z.infer<typeof ImportedPack
         [
           "--input-type=module",
           "-e",
-          packedImportAssertions(packageSpecifier, tokensSpecifier, iconsSpecifier) +
-            packedImportResult,
+          packedImportAssertions(
+            packageSpecifier,
+            tokensSpecifier,
+            iconsSpecifier,
+            expectedPictograms.length,
+          ) + packedImportResult,
         ],
         consumer,
       ),
