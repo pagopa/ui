@@ -632,10 +632,18 @@ test("forms: the packed controls accept input, submit and keep their keyboard pe
   const appointmentSubmitted = appointmentForm.getByRole("status", {
     name: "Appuntamento inviato",
   })
+  const appointmentChooser = appointmentForm.getByRole("textbox", {
+    name: "Data appuntamento",
+  })
   assert.equal(
-    await appointmentField.evaluate((element) => element.tagName),
-    "BUTTON",
+    await appointmentChooser.evaluate((element) => element.tagName),
+    "DIV",
     "the chooser replaces the browser picker",
+  )
+  assert.equal(
+    await appointmentChooser.getAttribute("aria-readonly"),
+    "true",
+    "the read-only chooser announces that the committed value cannot be edited",
   )
   assert.equal(
     await appointmentField.textContent(),

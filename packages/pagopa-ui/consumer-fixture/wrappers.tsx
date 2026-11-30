@@ -299,6 +299,14 @@ export const rejectedAccordionValue: NonNullable<AccordionProps["value"]> = "shi
 // @ts-expect-error -- `TableProps` has no `variant` axis to fall back on.
 export const rejectedTable: TableProps<Row> = { variant: "compact" }
 
+// The field owns its placeholder through the floating label, exactly as
+// `TextField` does: a caller cannot reintroduce one on the textarea.
+export const rejectedTextareaPlaceholder: TextareaFieldProps = {
+  label: "Note",
+  // @ts-expect-error -- `TextareaField` accepts no `placeholder`.
+  placeholder: "Scrivi",
+}
+
 declare const glyph: UI.Glyph
 // The glyph owns its box: it forbids `children`, `height` and `width`, so it
 // never widens back to a raw drawing. That is what keeps a published glyph out

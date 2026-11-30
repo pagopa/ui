@@ -42,6 +42,18 @@ export interface DragAndDropProps
    * the hidden file input the label and the error text point at.
    */
   className?: string
+  /**
+   * Controlled list of selected files. Passing it makes the field render that
+   * list instead of keeping its own: an upload or a removal is reported through
+   * `onFilesChange`, and the field shows only what the caller passes back.
+   */
+  files?: File[]
+  /**
+   * Initial list of an uncontrolled field, seeded into the native input so the
+   * form submits it. Changes to it after mount are ignored.
+   * @default []
+   */
+  defaultFiles?: File[]
   onFilesChange?: (files: File[]) => void
   /** Processing state: the card shows the progress loader and the cancel action. */
   loading?: boolean
@@ -107,6 +119,8 @@ function DragAndDrop({
   name,
   className,
   ref,
+  files: filesProp,
+  defaultFiles,
   onFilesChange,
   loading = false,
   onCancel,
@@ -154,17 +168,34 @@ function DragAndDrop({
 
   const ids = useFieldIds(id)
   const [dragging, setDragging] = React.useState(false)
-  const [files, setFiles] = React.useState<File[]>([])
+  const [internalFiles, setInternalFiles] = React.useState<File[]>(defaultFiles ?? [])
   const [uploadError, setUploadError] = React.useState<string>()
   const inputRef = React.useRef<HTMLInputElement>(null)
+  const files = filesProp ?? internalFiles
   useFormReset(inputRef, () => {
-    setFiles([])
+    setInternalFiles(defaultFiles ?? [])
     setDragging(false)
     setUploadError(undefined)
     inputRef.current?.setCustomValidity("")
-    onFilesChange?.([])
+    onFilesChange?.(defaultFiles ?? [])
   })
+  // The native list is what the form submits, so it follows the rendered one:
+  // a list the caller owns, or one seeded from `defaultFiles`, would otherwise
+  // never reach the submission.
+  React.useEffect(() => {
+    const input = inputRef.current
+    if (!input) return
+    const current = Array.from(input.files ?? [])
+    if (current.length === files.length && current.every((file, index) => file === files[index]))
+      return
+    replaceInputFiles(input, files)
+  }, [files])
   const state = { description, error: error || uploadError, success }
+
+  function commitFiles(next: File[]) {
+    if (filesProp === undefined) setInternalFiles(next)
+    onFilesChange?.(next)
+  }
 
   function updateFiles(input: HTMLInputElement) {
     const next = Array.from(input.files ?? [])
@@ -198,8 +229,7 @@ function DragAndDrop({
     }
     input.setCustomValidity("")
     setUploadError(undefined)
-    setFiles(next)
-    onFilesChange?.(next)
+    commitFiles(next)
   }
 
   function removeFile(target: File) {
@@ -207,8 +237,7 @@ function DragAndDrop({
     if (!input) return
     const next = files.filter((file) => file !== target)
     replaceInputFiles(input, next)
-    setFiles(next)
-    onFilesChange?.(next)
+    commitFiles(next)
   }
 
   const input = (
@@ -354,8 +383,12 @@ function DragAndDrop({
             >
               <CheckCircleIcon size={24} className="pui:shrink-0 pui:text-success" />
               <div className="pui:grid pui:min-w-0 pui:flex-1 pui:gap-1">
-                <p className="pui:truncate pui:text-body-sb pui:break-all">{file.name}</p>
-                <p className="pui:text-label-mini pui:text-muted-foreground">{fileMeta(file)}</p>
+                <p className="pui:min-w-0 pui:truncate pui:text-body-sb pui:break-all">
+                  {file.name}
+                </p>
+                <p className="pui:min-w-0 pui:text-label-mini pui:text-muted-foreground pui:break-all">
+                  {fileMeta(file)}
+                </p>
               </div>
               <button
                 type="button"
