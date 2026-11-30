@@ -260,7 +260,11 @@ and a manual dispatch. A pull request is gated by the browser suites and the
 accessibility contract, which run in minutes; a capture bills per snapshot,
 reports rather than gates, and is read against a history that exists to be read
 later. With no run scoped any more, TurboSnap is not wired at all: `--only-changed`
-is gone, the build no longer passes `--stats-json`, and the checkout is shallow.
+is gone, the build no longer passes `--stats-json`, and the full-history checkout
+stays: the CLI resolves the baseline commit from the history graph in every mode,
+TurboSnap or not, and a one-commit checkout is a hard failure in CI ("Found only
+one commit"). §RD2's reason for `fetch-depth: 0` was TurboSnap; the requirement
+belongs to the CLI.
 What §4 records about TurboSnap staying inert for the first ten CI builds stays
 true and stops mattering.
 

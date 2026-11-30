@@ -18,10 +18,14 @@
 # against a build whose history exists precisely to make that possible. The
 # weekly slot is where a story nothing else compared surfaces, and the release
 # pull request is the last moment to notice before the publish. No run is
-# scoped any more, so TurboSnap is not wired: no `--only-changed`, no stats file, no
-# full-history checkout. The stories that pin their own width (a 1440 px page
-# fixture, its 320 px counterpart) declare the one width they own, so the widths
-# a story cannot vary are not captured three times.
+# scoped any more, so TurboSnap is not wired: no `--only-changed`, no stats file.
+# The stories that pin their own width (a 1440 px page fixture, its 320 px
+# counterpart) declare the one width they own, so the widths a story cannot vary
+# are not captured three times.
+#
+# The full-history checkout outlives TurboSnap, which is why it was added: the CLI
+# resolves the baseline commit from the history graph in every mode, and a
+# one-commit checkout is a hard failure in CI, before anything is uploaded.
 #
 # Chromatic bills per capture. A plan that no longer covers a full catalogue
 # limits the build rather than failing it: the Storybook publishes, no test runs
@@ -98,6 +102,10 @@ jobs:
         if: steps.token.outputs.present == 'true'
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
+          # Every commit, not the one the event names: the CLI walks the branch
+          # history to find the build it compares against, and a shallow clone
+          # makes it exit 255 with "Found only one commit" before uploading.
+          fetch-depth: 0
           # The build runs pull request code: no persisted credentials near it.
           persist-credentials: false
 
