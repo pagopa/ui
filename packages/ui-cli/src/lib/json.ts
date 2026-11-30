@@ -44,18 +44,25 @@ export interface JsonFormatter {
 // of a written file can still parse. A formatter that is present and fails is a
 // defect, not an absence, so it throws instead of writing unformatted output
 // that only the format gate would report, far from the cause.
-export function formatJson(value: unknown, formatter: JsonFormatter = {}): string {
-  const input = `${JSON.stringify(value, null, 2)}\n`
+export function formatText(
+  input: string,
+  filepath: string,
+  formatter: JsonFormatter = {},
+): string {
   const binary =
     formatter.binary ?? fileURLToPath(new URL("../../node_modules/.bin/oxfmt", import.meta.url))
   const config =
     formatter.config ?? fileURLToPath(new URL("../../../../oxfmt.config.ts", import.meta.url))
   if (!fs.existsSync(binary) || !fs.existsSync(config)) return input
-  return execFileSync(binary, ["--config", config, "--stdin-filepath", "data.json"], {
+  return execFileSync(binary, ["--config", config, "--stdin-filepath", filepath], {
     input,
     encoding: "utf8",
     maxBuffer: Math.max(Buffer.byteLength(input) * 2, 1024 * 1024),
   })
+}
+
+export function formatJson(value: unknown, formatter: JsonFormatter = {}): string {
+  return formatText(`${JSON.stringify(value, null, 2)}\n`, "data.json", formatter)
 }
 
 export function writeJson(file: string, value: unknown, formatter?: JsonFormatter): void {

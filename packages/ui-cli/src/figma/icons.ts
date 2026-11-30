@@ -5,7 +5,7 @@ import { z } from "zod"
 import { sha256 } from "../lib/hash.ts"
 import type { Workspace } from "../adapters/workspace.ts"
 import { report, type CheckReport } from "../checks/report.ts"
-import { readJson } from "../lib/json.ts"
+import { formatText, readJson } from "../lib/json.ts"
 import { parseSchema } from "../lib/validate.ts"
 import { IconManifestSchema, type IconManifestEntry } from "../schemas/artwork.ts"
 import type { LocalAsset, Registry } from "../schemas/catalogue.ts"
@@ -912,7 +912,9 @@ async function runIcons(
     version: context.snapshot.version ?? "",
     entries: expected,
   }
-  const source = generateIconModule(expected)
+  // A generated source file is compared byte for byte by the check mode, so it
+  // is written the way the format gate expects it, never as one long line.
+  const source = formatText(generateIconModule(expected), context.sourceFile)
   const components = generateIconComponents(expected, sources)
   if (mode === "check") {
     assertGeneratedModule(context.sourceFile, source, "Generated local icon module")
