@@ -112,8 +112,9 @@ visual-contract reasons are historical and
 require per-node re-measurement — not a re-approval.
 
 - **Current state:** the source file uses Titillio for every text style (29 of
-  the 30 typography variables; `Body/Mono` is DM Mono, mapped to the platform
-  `ui-monospace` stack). The library bundles `@fontsource/titillium-web` (Latin
+  the 30 typography variables; `Body/Mono` is DM Mono, which still ships no file
+  and now resolves through the published `--pui-font-mono`, DM Mono first and the
+  platform `ui-monospace` stack behind it — ADR-0013 RD6). The library bundles `@fontsource/titillium-web` (Latin
   and Latin-ext subsets at 400/600/700) and records the replacement as a global
   adaptation (`scripts/figma-tokens.mjs`, the visual contracts and the registry
   notes). The substitution is not

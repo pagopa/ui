@@ -45,12 +45,14 @@ function Calendar({
   components,
   locale: localeProp,
   showOutsideDays = false,
-  weekStartsOn = 0,
+  weekStartsOn: weekStartsOnProp,
   navLayout = "after",
   ...props
 }: ComponentProps<typeof DayPicker>) {
   const { calendarLocale } = useLocale()
   const locale = localeProp ?? calendarLocale
+  // The first day of the week follows the locale unless the caller states one.
+  const weekStartsOn = weekStartsOnProp ?? locale?.options?.weekStartsOn ?? 0
   return (
     <DayPicker
       locale={locale}

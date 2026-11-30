@@ -1,7 +1,7 @@
 import * as React from "react"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import isChromatic from "chromatic/isChromatic"
-import { expect, fn, screen, userEvent, within } from "storybook/test"
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
 
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 import { Autocomplete } from "@/components/inputs/autocomplete"
@@ -541,5 +541,105 @@ export const HostAttributes: Story = {
     await expect(input).toHaveAttribute("aria-describedby", expect.stringMatching(/comune-note/))
     await userEvent.click(canvas.getByRole("button", { name: "Vai al campo" }))
     await expect(input).toHaveFocus()
+  },
+}
+
+const resetCity = fn()
+
+// The form belongs to the consumer: the field only owns the reset reaction.
+function AutocompleteInConsumerForm() {
+  return (
+    <form
+      aria-label="Ricerca comuni"
+      className="pui:grid pui:w-[min(28rem,calc(100vw-2rem))] pui:gap-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        resetCity(new FormData(event.currentTarget).getAll("comuni"))
+      }}
+    >
+      <Autocomplete label="Comuni" name="comuni" options={municipalities} multiple />
+    </form>
+  )
+}
+
+export const ResetInConsumerForm: Story = {
+  name: "Form del consumatore: reset",
+  render: () => <AutocompleteInConsumerForm />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const form = canvas.getByRole("form", { name: "Ricerca comuni" })
+    if (!(form instanceof HTMLFormElement)) throw new Error("Expected a native form")
+    const city = canvas.getByRole("combobox", { name: /Comuni/ })
+    await userEvent.click(city)
+    await userEvent.keyboard("{ArrowDown}{Enter}")
+    const chips = canvasElement.querySelector('[data-slot="autocomplete-multiple"]')
+    if (!(chips instanceof HTMLElement)) throw new Error("Expected the chips row")
+    await expect(within(chips).getByText("Roma")).toBeVisible()
+    await userEvent.type(city, "mil")
+    await expect(city).toHaveValue("mil")
+    form.reset()
+    // The form goes back to the state it started in: no chip, no filter text.
+    await waitFor(() => expect(within(chips).queryByText("Roma")).not.toBeInTheDocument())
+    await expect(city).toHaveValue("")
+    await userEvent.click(city)
+    await expect(await screen.findByRole("option", { name: "Milano" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    )
+    await userEvent.keyboard("{Escape}")
+  },
+}
+
+const selectAvailableCities = fn()
+
+export const MultiselectSelectAllSkipsDisabled: Story = {
+  name: "Multiselect: seleziona tutti salta i disabilitati",
+  render: () => (
+    <div className="pui:w-68 pui:max-w-full">
+      <Autocomplete
+        multiple
+        multipleDisplay="counter"
+        label="Erogatori disponibili"
+        selectAllLabel="Seleziona tutti"
+        options={[
+          { value: "roma", label: "Roma" },
+          { value: "milano", label: "Milano", disabled: true },
+          { value: "napoli", label: "Napoli" },
+        ]}
+        onValueChange={selectAvailableCities}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await userEvent.click(canvas.getByRole("combobox", { name: /Erogatori disponibili/ }))
+    await userEvent.click(await screen.findByRole("button", { name: "Seleziona tutti" }))
+    const group = canvasElement.querySelector('[data-slot="autocomplete-multiple"]')
+    if (!(group instanceof HTMLElement)) throw new Error("Expected the chips row")
+    // The unavailable option is neither committed nor counted.
+    await expect(selectAvailableCities).toHaveBeenLastCalledWith(["roma", "napoli"])
+    await expect(group.querySelector('[data-slot="autocomplete-counter"]')).toHaveTextContent("2")
+    await userEvent.keyboard("{Escape}")
+  },
+}
+
+export const DefaultValueShowsLabel: Story = {
+  name: "Valore iniziale: etichetta dell'opzione",
+  render: () => (
+    <div className="pui:w-68 pui:max-w-full">
+      <Autocomplete
+        label="Comune"
+        defaultValue="mi"
+        options={[
+          { value: "mi", label: "Milano" },
+          { value: "rm", label: "Roma" },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // The field shows the label of the default value, not the value itself.
+    await expect(canvas.getByRole("combobox", { name: /Comune/ })).toHaveValue("Milano")
   },
 }

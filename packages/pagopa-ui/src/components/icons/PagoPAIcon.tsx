@@ -2,6 +2,8 @@ import type { SVGProps } from "react"
 
 import { type FigmaIconName, iconAssetsByName, type IconVariantsByName } from "pagopa-ui-artwork"
 
+import { isDevelopment } from "@/lib/is-development"
+
 import { Icon } from "./icon"
 import { iconVariantsByName } from "./generated/registry"
 
@@ -10,14 +12,10 @@ import { iconVariantsByName } from "./generated/registry"
 const assetsByName = new Map(Object.entries(iconAssetsByName))
 const componentsByName = new Map(Object.entries(iconVariantsByName))
 
-// The library build folds `import.meta.env.DEV` to `false`, so the published
-// package would resolve a runtime name that misses the catalogue silently.
-// `process.env.NODE_ENV` is the form a consumer bundler still resolves:
-// development keeps the diagnostics, production drops the branch. It is
-// declared here because the package types carry no Node globals.
-declare const process: { env: { NODE_ENV?: string } }
-
-const isDevelopment = process.env.NODE_ENV !== "production"
+// Whether this is a development build is one guarded question, answered in
+// `@/lib/is-development`: a bare probe throws in a browser bundle that carries
+// neither `process` nor a Vite graph, before the diagnostic it guards runs.
+const devEnvironment = isDevelopment()
 
 /**
  * The runtime icon resolver: `name` selects the pinned artwork at render time.
@@ -30,11 +28,11 @@ const isDevelopment = process.env.NODE_ENV !== "production"
  * Its two diagnostics — a `decorative={false}` call with no `label`, and a
  * `name` outside the published catalogue — speak in development only, and the
  * name one renders nothing rather than failing the surface that hosts it. The
- * guard reads `process.env.NODE_ENV` rather than `import.meta.env.DEV`, because
- * the library build folds the latter to `false`: the published package would
- * then never warn, while a consumer bundler still resolves the former and drops
- * the branch it builds for production. An unsupported `variant` is a typed
- * misuse and throws, as `library:check` pins for the packed package.
+ * question is `isDevelopment()` from `@/lib/is-development`, the one probe the
+ * shipped source carries: a bare `process.env` here would throw in a browser
+ * bundle that replaced nothing, taking the surface down instead of warning. An
+ * unsupported `variant` is a typed misuse and throws, as `library:check` pins
+ * for the packed package.
  *
  * It carries the `Icon` surface: `className`, `ref`, `style` and every other
  * `<svg>` attribute reach the rendered element, so a caller can size, style or
@@ -79,7 +77,7 @@ function PagoPAIcon<Name extends FigmaIconName>({
   ...props
 }: PagoPAIconProps<Name>) {
   if (!decorative && !label) {
-    if (isDevelopment) {
+    if (devEnvironment) {
       console.warn(
         "PagoPAIcon: pass `label` when `decorative` is false; falling back to the icon name.",
       )
@@ -91,7 +89,7 @@ function PagoPAIcon<Name extends FigmaIconName>({
   // A name built at runtime may miss the published set: the icon renders
   // nothing rather than failing the whole surface that hosts it.
   if (!asset || !components) {
-    if (isDevelopment) {
+    if (devEnvironment) {
       console.warn(
         `PagoPAIcon: "${String(name)}" has no published source artwork; rendering nothing.`,
       )

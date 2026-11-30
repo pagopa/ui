@@ -69,6 +69,16 @@ const foundationsData = {
   },
 }
 
+// The stylesheet declares the family stacks its theme utilities read; the
+// contract publishes the same stacks, so a host that composes no Tailwind reads
+// the family the components render.
+const themeBlock = [
+  "@theme inline {",
+  '  --font-sans: "Titillio", Arial, sans-serif;',
+  '  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;',
+  "}",
+].join("\n")
+
 const blueId = { kind: "variable", library: "fixture library", key: "key-blue-500" }
 const heroId = { kind: "style", library: "fixture library", key: "key-hero" }
 
@@ -81,6 +91,10 @@ const snapshotData = {
     ...typographyVariables,
     "Headings/Hero":
       'Font(family: "Titillio", style: Semibold, size: 32, weight: 500, lineHeight: 48, letterSpacing: 0)',
+    "Body/Mono":
+      'Font(family: "DM Mono", style: Regular, size: 16, weight: 400, lineHeight: 21, letterSpacing: 0.5)',
+    "Label & Caption/Label overline":
+      'Font(family: "Titillio", style: Semibold, size: 16, weight: 500, lineHeight: 150, letterSpacing: 0)',
     "Color/Blue/Blue 500": "#0b3ee3",
     "Color/Neutrals/Grey 100": "#e8ebf1",
     "Foundations/radius-8": "8",
@@ -99,6 +113,7 @@ function fixture(run, overrides = {}) {
     "src/catalog/figma/file.ts": 'export const FIGMA_FILE_KEY = "fixture"\n',
     "src/index.css": [
       '@import "pagopa-ui-tokens/figma.generated.css";',
+      themeBlock,
       ".pagopa-ui-root {",
       "  --pui-primary: var(--figma-color-blue-500);",
       "  --pui-border: var(--figma-color-neutrals-grey-100);",
@@ -227,7 +242,8 @@ test("the public semantic contract is emitted on :root, typed and as DTCG", () =
     const write = tokens("--write", "--input", "snapshot.json")
     assert.equal(write.status, 0, write.stderr)
     const rootCss = read("src/tokens.generated.css")
-    assert.match(rootCss, /^:root \{\n {2}--pui-primary: #0b3ee3;$/m)
+    assert.match(rootCss, /^:root \{$/m)
+    assert.match(rootCss, /^ {2}--pui-primary: #0b3ee3;$/m)
     assert.match(rootCss, /^ {2}--pui-border: #e8ebf1;$/m)
     assert.match(rootCss, /^ {2}--pui-shadow: 0px 4px 16px 0px #0e0f131a;$/m)
     const contract = rootCss.slice(0, rootCss.indexOf("/* Internal Figma primitives"))
@@ -242,8 +258,115 @@ test("the public semantic contract is emitted on :root, typed and as DTCG", () =
     assert.deepEqual(dtcg.pui.border, { $type: "color", $value: "#e8ebf1" })
     assert.deepEqual(dtcg.pui.gutter, { $type: "dimension", $value: "12px" })
     assert.equal(dtcg.primitives, undefined, "the build-time layer is not published")
-    for (const value of Object.values(dtcg.pui)) assert.doesNotMatch(value.$value, /^\{/)
+    for (const value of Object.values(dtcg.pui)) assert.doesNotMatch(String(value.$value), /^\{/)
     assert.equal(tokens("--check").status, 0)
+  })
+})
+
+test("the public contract publishes the manifest scale, not the colours alone", () => {
+  fixture(({ tokens, read }) => {
+    const write = tokens("--write", "--input", "snapshot.json")
+    assert.equal(write.status, 0, write.stderr)
+    const contract = contractOf(read("src/tokens.generated.css"))
+    // The family stacks the theme utilities read, so a host composes the face
+    // the components render without importing an internal stylesheet.
+    assert.match(contract, /^ {2}--pui-font-sans: "Titillio", Arial, sans-serif;$/m)
+    assert.match(
+      contract,
+      /^ {2}--pui-font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;$/m,
+    )
+    assert.match(contract, /^ {2}--pui-radius-8: 8px;$/m)
+    assert.match(contract, /^ {2}--pui-spacing-12: 12px;$/m)
+    assert.match(contract, /^ {2}--pui-shadow-16: 0px 4px 16px 0px #0e0f131a;$/m)
+    assert.match(contract, /^ {2}--pui-elevation-1: 0px 1px 3px 0px #002b551a;$/m)
+    // The text triplets the theme utilities render, under the same alias.
+    assert.match(contract, /^ {2}--pui-text-hero-size: 2rem;$/m)
+    assert.match(contract, /^ {2}--pui-text-hero-line-height: 3rem;$/m)
+    assert.match(contract, /^ {2}--pui-text-hero-weight: 600;$/m)
+    assert.match(contract, /^ {2}--pui-text-mono-letter-spacing: 0\.5px;$/m)
+    assert.match(contract, /^ {2}--pui-text-label-overline-line-height: 1\.5;$/m)
+    assert.doesNotMatch(
+      contract,
+      /--pui-text-body-letter-spacing/,
+      "a zero tracking adds no token the CSS default already is",
+    )
+    assert.doesNotMatch(contract, /--figma-/, "the scale resolves the primitive layer")
+    const inventory = read("src/pui-tokens.generated.ts")
+    assert.match(inventory, /export type SemanticTokenType =\n {2}\| "color"/)
+    assert.match(inventory, /\n {2}\| "fontWeight"\n {2}\| "number"\n {2}\| "shadow"\n/)
+    assert.match(
+      inventory,
+      /cssName: "--pui-font-mono",\n {4}name: "font-mono",\n {4}type: "fontFamily",/,
+    )
+    assert.match(
+      inventory,
+      /cssName: "--pui-text-hero-weight",\n {4}name: "text-hero-weight",\n {4}type: "fontWeight",/,
+    )
+    const dtcg = JSON.parse(read("src/tokens.dtcg.generated.json"))
+    assert.deepEqual(dtcg.pui["font-mono"], {
+      $type: "fontFamily",
+      $value: '"DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+    })
+    // DTCG types the number, the CSS projection the text.
+    assert.deepEqual(dtcg.pui["text-hero-weight"], { $type: "fontWeight", $value: 600 })
+    assert.deepEqual(dtcg.pui["text-label-overline-line-height"], {
+      $type: "number",
+      $value: 1.5,
+    })
+    assert.equal(tokens("--check").status, 0)
+  })
+})
+
+test("check fails when a typography family has no declared stack", () => {
+  fixture(({ tokens, read, write }) => {
+    assert.equal(tokens("--write", "--input", "snapshot.json").status, 0)
+    const before = read("src/tokens.generated.css")
+    write(
+      "src/index.css",
+      [
+        '@import "pagopa-ui-tokens/figma.generated.css";',
+        "@theme inline {",
+        '  --font-sans: "Titillio", Arial, sans-serif;',
+        "}",
+        ".pagopa-ui-root {",
+        "  --pui-primary: var(--figma-color-blue-500);",
+        "  --pui-border: var(--figma-color-neutrals-grey-100);",
+        "  --pui-shadow: var(--figma-shadow-16);",
+        "  --pui-gutter: var(--figma-spacing-12);",
+        "}",
+        "",
+      ].join("\n"),
+    )
+    const check = tokens("--check")
+    assert.notEqual(check.status, 0)
+    assert.match(check.stderr, /--font-mono/)
+    assert.match(check.stderr, /DM Mono/)
+    assert.equal(read("src/tokens.generated.css"), before, "a failed check writes nothing")
+  })
+})
+
+test("check fails when a role shadows a published scale name", () => {
+  fixture(({ tokens, write }) => {
+    assert.equal(tokens("--write", "--input", "snapshot.json").status, 0)
+    write(
+      "src/index.css",
+      [
+        '@import "pagopa-ui-tokens/figma.generated.css";',
+        themeBlock,
+        ".pagopa-ui-root {",
+        "  --pui-primary: var(--figma-color-blue-500);",
+        "  --pui-border: var(--figma-color-neutrals-grey-100);",
+        "  --pui-shadow: var(--figma-shadow-16);",
+        "  --pui-gutter: var(--figma-spacing-12);",
+        "  --pui-spacing-12: var(--figma-spacing-12);",
+        "}",
+        "",
+      ].join("\n"),
+    )
+    const check = tokens("--check")
+    assert.notEqual(check.status, 0)
+    assert.match(check.stderr, /--pui-spacing-12/)
+    assert.match(check.stderr, /one owner/)
   })
 })
 
@@ -255,6 +378,7 @@ test("the semantic contract is read from the layered, :where()-wrapped root", ()
       "src/index.css",
       [
         '@import "pagopa-ui-tokens/figma.generated.css";',
+        themeBlock,
         "@layer pagopa-ui.base {",
         "  :where(.pagopa-ui-root) {",
         "    --pui-primary: var(--figma-color-blue-500);",
@@ -475,7 +599,13 @@ test("check fails when a foundation reference has no generated variable", () => 
   fixture(({ tokens, write }) => {
     write(
       "src/index.css",
-      '@import "pagopa-ui-tokens/figma.generated.css";\n.pagopa-ui-root { --pui-primary: var(--figma-color-blue-500); }\n:root { --shadow-16: var(--figma-shadow-missing); }\n',
+      [
+        '@import "pagopa-ui-tokens/figma.generated.css";',
+        themeBlock,
+        ".pagopa-ui-root { --pui-primary: var(--figma-color-blue-500); }",
+        ":root { --shadow-16: var(--figma-shadow-missing); }",
+        "",
+      ].join("\n"),
     )
     assert.equal(tokens("--write", "--input", "snapshot.json").status, 0)
     const check = tokens("--check")

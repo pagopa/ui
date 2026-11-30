@@ -58,12 +58,18 @@ the one exception is the collapsed badge, which carries `clearAllLabel`
 a count of `1`, so `counter` keeps its full label until the second value arrives.
 `Backspace` on an empty input removes the last value, the native combobox path next to
 each pill's own control. `selectAllLabel` adds the list's first row, which selects
-every enabled option or clears the selection.
+every enabled option or clears the selection; a disabled option is neither committed
+nor counted.
 
 The pills sit in a one-line strip after the leading icon: when the pills and the caret
 target no longer fit, the strip scrolls instead of wrapping, so the field keeps its
 height and no value is lost. `counter` is the display to use once the values stop
 fitting.
+
+The field is a native form control like the rest: `name` carries the selection,
+`defaultValue` starts it and a value string renders the label of the matching option
+rather than the raw value, and a native `form.reset()` clears both the selection and
+the text the reader typed, so a reset field never keeps a stale query.
 
 ## States
 
