@@ -1,3 +1,113 @@
+## 0.1.14 (2026-11-30)
+
+### 🚀 Features
+
+- fix(inputs): clear the autocomplete text on form reset, start the week from the locale, and render a default value as its label ([#223](https://github.com/pagopa/ui/pull/223), [#230](https://github.com/pagopa/ui/pull/230), [#227](https://github.com/pagopa/ui/issues/227), [#225](https://github.com/pagopa/ui/issues/225), [#228](https://github.com/pagopa/ui/issues/228), [#224](https://github.com/pagopa/ui/issues/224), [#229](https://github.com/pagopa/ui/issues/229), [#226](https://github.com/pagopa/ui/issues/226))
+
+  A control now holds the reset callback a render behind a ref updated in a layout
+  effect instead of `useEffectEvent`, which React 19.0 and 19.1 do not export, so
+  the reset fixes below reach every React 19 minor rather than the newest one.
+  `DatePickerField` keys that effect on a control object memoised on the ref it
+  reads, so the document `reset` listener stays bound across renders instead of
+  being removed and re-attached each time. An `Autocomplete` a consumer renders
+  outside its form is bound by the standard `form` attribute: the input carries
+  it, where before it stopped at the field's root and the reset never reached the
+  control.
+
+  The calendar week follows the calendar locale of the tree — `it-IT` starts on
+  Monday — and `DatePicker` resolves today in a layout effect, before the browser
+  paints its first frame: a client render opens on the current month. A server
+  render has no clock, so the month it paints is the one a `value` (or `today`)
+  pins, and an unpinned calendar appears with the hydration that follows; pass
+  `today` on the server to render the same month in both.
+
+- fix(inputs): tighten the field and input contracts ([#223](https://github.com/pagopa/ui/pull/223), [#230](https://github.com/pagopa/ui/pull/230), [#227](https://github.com/pagopa/ui/issues/227), [#225](https://github.com/pagopa/ui/issues/225), [#228](https://github.com/pagopa/ui/issues/228), [#224](https://github.com/pagopa/ui/issues/224), [#229](https://github.com/pagopa/ui/issues/229), [#226](https://github.com/pagopa/ui/issues/226))
+
+  `TextareaFieldProps` no longer accepts `placeholder`: the property was typed `ReactNode`-free but rendered nothing, so a consumer passing it now fails to typecheck and moves the hint to `label` or `description`. This is a type-level break.
+
+  `DatePickerField` drops the nameless hidden input, and its read-only trigger is a `textbox` frame rather than a dialog button, so the public `ref` widens to `React.Ref<HTMLElement>`.
+
+  `DragAndDrop` gains the controlled `files` / `defaultFiles` pair. The native
+  file list is what the form submits, so it is re-read after every commit: a
+  controlled caller that declines a removal leaves the input holding the list the
+  field renders, rather than an empty input under a file on screen. `Autocomplete`'s
+  multi-select frame paints the invalid state from the same tokens as the single
+  input, and reads it off the input with `:has` instead of repeating the ARIA
+  state on the frame.
+
+- fix(a11y): default alerts to a live role, name heading levels and return dismiss focus ([#223](https://github.com/pagopa/ui/pull/223), [#230](https://github.com/pagopa/ui/pull/230), [#227](https://github.com/pagopa/ui/issues/227), [#225](https://github.com/pagopa/ui/issues/225), [#228](https://github.com/pagopa/ui/issues/228), [#224](https://github.com/pagopa/ui/issues/224), [#229](https://github.com/pagopa/ui/issues/229), [#226](https://github.com/pagopa/ui/issues/226))
+
+  `Alert` now carries a live role by default — `alert` for `destructive`, `status`
+  otherwise — so a plain `Alert` is announced without the consumer wiring ARIA.
+  `AlertTitle` accepts `titleAs` and its ref is a heading, so the title joins the
+  document outline at the level the page needs instead of never. The `icon-xs` and
+  `icon-sm` `Button` sizes fit the 24px hit-area floor, and the dismiss affordances
+  of `Snackbar` and `HeaderAlert` return focus to the element that was focused
+  before the dismissal. Menus, switches, radio groups, OTP fields and the error
+  summary carry their keyboard, focus and announcement contracts, proven in their
+  stories.
+
+  An alert breaks a long word rather than widening the page: at a 320px viewport
+  with 200% text a description outside the compact step used to scroll the page
+  horizontally. `AlertTitleProps` is typed from the `h2` it renders instead of a
+  `div`, so the attributes a title accepts follow its host element.
+
+- feat(api)!: publish the pre-1.0 public surface ([#223](https://github.com/pagopa/ui/pull/223), [#230](https://github.com/pagopa/ui/pull/230), [#227](https://github.com/pagopa/ui/issues/227), [#225](https://github.com/pagopa/ui/issues/225), [#228](https://github.com/pagopa/ui/issues/228), [#224](https://github.com/pagopa/ui/issues/224), [#229](https://github.com/pagopa/ui/issues/229), [#226](https://github.com/pagopa/ui/issues/226))
+
+  The package stops publishing its internal class recipes, its icon names lose
+  their language collisions, the illustrations join the icons on subpath exports,
+  and two props move to the selection model they belong to. Every rename and
+  removal is listed here: there is no deprecation shim, because pre-1.0 the minor
+  is the breaking bump.
+
+  Removed exports: alertVariants, alertContentVariants, badgeVariants,
+  buttonVariants and tabsListVariants left the barrel. The class recipes stay
+  internal; the value unions replace them, so a consumer that typed against a
+  variant writes AlertVariant, BadgeVariant, ButtonVariant, ButtonSize or
+  TabsListVariant instead of deriving it from the recipe.
+
+  IdentityProviderPickerView is removed with the Object.assign wrapper that
+  carried it: IdentityProviderPicker is the section, IdentityProviderPickerRow is
+  the row, and the view alias had no caller that the flattened pair does not
+  serve.
+
+  Renamed icons: the error glyph is now error-circle / ErrorCircle, because Error
+  is a JavaScript built-in the global name shadowed, and the SEND logo is now
+  send-logo / SENDLogo. The send glyph keeps the short name send / Send, and the
+  duplicate module send2 is gone. PagoPAIcon name= is unchanged, so a rendered
+  icon set keeps working.
+
+  New subpaths: pagopa-ui/pictograms publishes the illustration family and
+  pagopa-ui/pictograms/<slug> one illustration, matching pagopa-ui/icons and
+  pagopa-ui/icons/<name>.
+
+  Autocomplete: multipleDisplay and selectAllLabel are refused without multiple.
+  They described a selection model the single field does not have; they now sit on
+  the multiple arm of the union only.
+
+  IdentityProviderPicker: the Object.assign wrapper is gone, so the component is
+  one flat export and the Provider alias no longer exists. device is removed in
+  favour of a container query, which reflows the picker with its column instead of
+  the viewport, and closeLabel moved into the messages dictionary, so a consumer
+  overrides it once through UIProvider. The 410px width reads the module's own
+  container step rather than the `tablet` media step, so a narrow column inside a
+  wide viewport no longer renders at the desktop scale.
+
+  ProgressLoader: it is a wrapper over Progress rather than a second
+  implementation. An indeterminate bar is value={null}, and its text is
+  messages.progressLoader.indeterminateLabel, overridable per instance with
+  indeterminateLabel.
+
+- feat(tokens): publish the shadow, radius, spacing and typography scale beside the roles and drop --pui-artboard-height ([#223](https://github.com/pagopa/ui/pull/223), [#230](https://github.com/pagopa/ui/pull/230), [#227](https://github.com/pagopa/ui/issues/227), [#225](https://github.com/pagopa/ui/issues/225), [#228](https://github.com/pagopa/ui/issues/228), [#224](https://github.com/pagopa/ui/issues/224), [#229](https://github.com/pagopa/ui/issues/229), [#226](https://github.com/pagopa/ui/issues/226))
+
+### 🩹 Fixes
+
+- docs(distribution): document the Tailwind 4 scan a host stylesheet needs ([#223](https://github.com/pagopa/ui/pull/223), [#230](https://github.com/pagopa/ui/pull/230), [#227](https://github.com/pagopa/ui/issues/227), [#225](https://github.com/pagopa/ui/issues/225), [#228](https://github.com/pagopa/ui/issues/228), [#224](https://github.com/pagopa/ui/issues/224), [#229](https://github.com/pagopa/ui/issues/229), [#226](https://github.com/pagopa/ui/issues/226))
+
+### ❤️ Thank You
+
+- Danilo Spinelli @gunzip
+
 ## 0.1.13 (2026-11-29)
 
 ### 🩹 Fixes
