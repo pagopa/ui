@@ -445,6 +445,20 @@ async function expectSettledFocusContrast(element: HTMLElement) {
   ).toBeGreaterThanOrEqual(MINIMUM_FOCUS_CONTRAST)
 }
 
+// WCAG 1.4.11 on the row a popup puts the pointer or the keyboard on: forced
+// colours replaces authored paint with the system palette and drops the tint
+// that marks the row, so the row has to carry the system Highlight instead. The
+// check asserts the row is painted at all and differs from the panel around it;
+// a no-op in the default pass, where the tint is the cue the design documents.
+export function expectHighlightPaint(row: HTMLElement, popup: HTMLElement) {
+  if (!window.matchMedia("(forced-colors: active)").matches) return
+  const own = getComputedStyle(row).backgroundColor
+  expect(own, "the highlighted row keeps no paint of its own in forced colors").not.toBe(
+    getComputedStyle(popup).backgroundColor,
+  )
+  expect(own, "the highlighted row is transparent in forced colors").not.toBe("rgba(0, 0, 0, 0)")
+}
+
 // The elements that push the document wider than the viewport, for reflow
 // failures: elements clipped by a deliberate scroll container are exempt, like
 // the packed artifact test does for its own probes.
