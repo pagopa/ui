@@ -38,7 +38,7 @@ function bundledSubpath(bundled: BundledTypes, subpath: string, copy: string): s
       continue
     const target = typeof value === "string" ? value : value.types
     if (!target) continue
-    const emitted = path.resolve(bundled.root, target.replace("*", rest))
+    const emitted = path.resolve(bundled.root, target.replaceAll("*", rest))
     return path.join(copy, path.relative(path.resolve(bundled.types), emitted))
   }
   return undefined
