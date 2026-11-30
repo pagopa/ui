@@ -12,6 +12,7 @@ import { parseSync } from "oxc-parser"
 
 import type { Workspace } from "../adapters/workspace.ts"
 import { walkRelative } from "../lib/fs.ts"
+import { blankComments } from "../lib/source.ts"
 import { report, type CheckReport } from "./report.ts"
 
 const SOURCE = "src"
@@ -20,18 +21,6 @@ const SOURCE = "src"
 const GUARD = "src/lib/is-development.ts"
 
 const PROBE = /\b(process\.env|import\.meta\.env)\b/g
-
-// Source text without comments: the guard's own documentation quotes both
-// probes, and explaining a rule is not breaking it.
-function codeOnly(source: string, comments: ReadonlyArray<{ start: number; end: number }>): string {
-  const characters = [...source]
-  for (const comment of comments) {
-    for (let index = comment.start; index < comment.end; index += 1) {
-      if (characters[index] !== "\n") characters[index] = " "
-    }
-  }
-  return characters.join("")
-}
 
 // A 1-based line for a character offset in the source.
 function lineOf(source: string): (offset: number) => number {
@@ -63,7 +52,7 @@ export function bareProbes(root: string, file: string): Array<{ line: number; pr
   if (parsed.errors.length) {
     throw new Error(`${file}: ${parsed.errors.map((error) => error.message).join("; ")}`)
   }
-  const code = codeOnly(source, parsed.comments)
+  const code = blankComments(source, parsed.comments)
   const line = lineOf(code)
   const found: Array<{ line: number; probe: string }> = []
   for (const match of code.matchAll(PROBE)) {
