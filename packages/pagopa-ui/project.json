@@ -44,6 +44,7 @@
         "foundation:check",
         "tokens:public:check",
         "client:check",
+        "env-probes:check",
         "utility-prefix:check",
         "consumer-dx:check",
         "data-slots:check",
@@ -207,6 +208,11 @@
     "client:check": {
       "options": {
         "command": "node src/cli.ts check client-directives"
+      }
+    },
+    "env-probes:check": {
+      "options": {
+        "command": "node src/cli.ts check env-probes"
       }
     },
     "utility-prefix:check": {

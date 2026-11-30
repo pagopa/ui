@@ -31,7 +31,10 @@ interactive states (hover/active) and the brand colours.
   `text-caption*` and `text-button`. The App IO heading styles H1, H2, H5 and H6
   stay out of the scale until a published component consumes them.
 - **Font**: Titillio, the source family, shipped unmodified (OFL 1.1) with the
-  library. The bundle has no 500 face: the source style `Titillio/500` is the
+  library. The mono face of the source is DM Mono, which does not ship: the
+  contract publishes `--pui-font-mono` with DM Mono first and the platform's
+  monospace faces behind it, so a host that loads the file gets the design and a
+  host that does not still gets a readable mono (ADR-0013 RD6). The bundle has no 500 face: the source style `Titillio/500` is the
   Semibold face (CSS 600, `font-semibold`, `text-*-sb`) and `Titillio/600` is the
   Bold face (CSS 700, `font-bold`), so `font-medium` renders the Regular face.
 

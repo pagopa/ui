@@ -148,6 +148,18 @@ const CSS_NAME_OVERRIDES: Record<string, string> = {
 // alias in this policy must be assigned to exactly one variable. The alias is
 // stored in the manifest, so it survives a rename.
 // Exported for the CLI regression fixtures, which must mirror the policy.
+// Theme utility names for the families the scale renders (`font-<alias>`). Every
+// family a typography variable names needs an alias, and the stylesheet must
+// declare the stack under `--font-<alias>`: the contract publishes the family the
+// components actually render, with the fallback chain the stylesheet chose, and
+// never invents one. A family is published as a family, not resolved to one face:
+// DM Mono is not bundled and answers with the platform monospace stack (the
+// tokens guide in the Storybook app records the fallback and the open question).
+const FAMILY_ALIASES: Record<string, string> = {
+  Titillio: "sans",
+  "DM Mono": "mono",
+}
+
 export const TYPOGRAPHY_ALIASES: Record<string, string> = {
   "Headings/Hero": "hero",
   "Headings/H3": "h3",
@@ -568,12 +580,28 @@ const atSemanticRoot = (context: string): boolean => {
   return (last.startsWith(":where(") ? last.slice(":where(".length, -1) : last) === SEMANTIC_ROOT
 }
 
-export type SemanticTokenType = "color" | "dimension" | "shadow"
+export type SemanticTokenType =
+  | "color"
+  | "dimension"
+  | "fontFamily"
+  | "fontWeight"
+  | "number"
+  | "shadow"
+
+// Declared once, so the emitted union and the type cannot drift.
+const SEMANTIC_TYPES: SemanticTokenType[] = [
+  "color",
+  "dimension",
+  "fontFamily",
+  "fontWeight",
+  "number",
+  "shadow",
+]
 
 export type SemanticToken = {
-  /** The published custom property: `--pui-<role>`. */
+  /** The published custom property: `--pui-<name>`. */
   cssName: string
-  /** The role the name carries, without the namespace. */
+  /** The name the token carries, without the namespace. */
   name: string
   type: SemanticTokenType
   /**
@@ -581,6 +609,146 @@ export type SemanticToken = {
    * one the DTCG projection carries: the three projections say the same thing.
    */
   value: string
+}
+
+// The published scale: the manifest's own values under stable, readable names,
+// so a host composes a surface that matches the library without importing the
+// primitive layer. The names mirror the Tailwind theme the components render —
+// `--pui-font-mono` for `font-mono`, `--pui-spacing-3` for `p-3` — and, like the
+// roles, they carry no Figma name, so a rename never moves them (ADR-0013).
+//
+// The two halves of the contract answer different questions and stay apart: the
+// scale publishes *what the library draws with* (families, text styles, radii,
+// spacing, elevations), the roles publish *where it draws them* (surface, text,
+// border). A role may not take a scale name: one name, one owner.
+function scaleTokens(manifest: Manifest, stylesheet: string, file: string): SemanticToken[] {
+  const entries = allEntries(manifest)
+  const tokens: SemanticToken[] = [
+    ...familyTokens(manifest, stylesheet, file),
+    ...textTokens(entries),
+    ...scaleOf(entries),
+  ]
+  // Sorted, so the committed file does not churn with the record's key order.
+  return tokens.sort((a, b) => a.cssName.localeCompare(b.cssName))
+}
+
+// The stacks the stylesheet's theme declares, by family alias: the family and
+// its fallback chain are a design decision the stylesheet records once.
+function themeFamilies(stylesheet: string, file: string): Map<string, string> {
+  const declared = new Map<string, string>()
+  for (const rule of cssDeclarations(stylesheet)) {
+    if (!rule.context.includes("@theme") || !rule.property.startsWith("--font-")) continue
+    declared.set(rule.property.slice("--font-".length), normalizeValue(rule.value))
+  }
+  if (!declared.size)
+    throw new Error(`${file}: the theme declares no --font-<alias> stack to publish`)
+  return declared
+}
+
+function familyTokens(manifest: Manifest, stylesheet: string, file: string): SemanticToken[] {
+  const declared = themeFamilies(stylesheet, file)
+  const families = [
+    ...new Set(
+      allEntries(manifest)
+        .filter(isTypographyEntry)
+        .map((entry) => entry.value.family),
+    ),
+  ].sort()
+  return families.map((family) => {
+    const alias = FAMILY_ALIASES[family]
+    if (!alias) {
+      throw new Error(
+        `${file}: the typography scale renders "${family}", so it needs a theme alias — ` +
+          "add it to FAMILY_ALIASES in packages/ui-cli/src/figma/tokens.ts",
+      )
+    }
+    const stack = declared.get(alias)
+    if (!stack) {
+      throw new Error(
+        `${file}: the typography scale renders "${family}" but the @theme block declares no ` +
+          `--font-${alias} stack to publish — declare the family and its fallbacks there`,
+      )
+    }
+    return {
+      cssName: `--pui-font-${alias}`,
+      name: `font-${alias}`,
+      type: "fontFamily",
+      value: stack,
+    }
+  })
+}
+
+// The text styles, under the alias the theme utilities already carry: a host
+// reading `--pui-text-hero-size` and the author of `text-hero` read the same
+// scale.
+function textTokens(entries: ManifestEntry[]): SemanticToken[] {
+  const tokens: SemanticToken[] = []
+  for (const entry of entries.filter(isTypographyEntry)) {
+    const name = `text-${entry.alias}`
+    tokens.push({
+      cssName: `--pui-${name}-size`,
+      name: `${name}-size`,
+      type: "dimension",
+      value: rem(entry.value.size),
+    })
+    tokens.push({
+      cssName: `--pui-${name}-line-height`,
+      name: `${name}-line-height`,
+      // A unitless line height is a ratio, not a length: DTCG and a consumer
+      // both need to know which of the two the value is.
+      type: entry.value.lineHeightUnit === "multiplier" ? "number" : "dimension",
+      value:
+        entry.value.lineHeightUnit === "multiplier"
+          ? trimNumber(entry.value.lineHeight)
+          : rem(entry.value.lineHeight),
+    })
+    tokens.push({
+      cssName: `--pui-${name}-weight`,
+      name: `${name}-weight`,
+      type: "fontWeight",
+      value: String(BUNDLED_WEIGHTS[entry.value.weight]),
+    })
+    if (entry.value.letterSpacing) {
+      tokens.push({
+        cssName: `--pui-${name}-letter-spacing`,
+        name: `${name}-letter-spacing`,
+        type: "dimension",
+        value: `${trimNumber(entry.value.letterSpacing)}px`,
+      })
+    }
+  }
+  return tokens
+}
+
+// The scale the library draws with, published under the manifest's own names:
+// a host reads `--pui-radius-8` and finds `Foundations/radius-8` in Figma, and
+// regeneration is a rename of the namespace rather than an invention beside it.
+const SCALE_CATEGORIES = ["radius", "spacing", "shadow"] as const
+
+type ScaleCategory = (typeof SCALE_CATEGORIES)[number]
+
+function scaleCategory(entry: ManifestEntry): ScaleCategory | null {
+  if (entry.type === "EFFECT") return "shadow"
+  if (isFoundationEntry(entry)) {
+    return entry.category === "radius" || entry.category === "spacing" ? entry.category : null
+  }
+  return /^Foundations\/radius-\d+$/.test(entry.name) ? "radius" : null
+}
+
+function scaleOf(entries: ManifestEntry[]): SemanticToken[] {
+  return SCALE_CATEGORIES.flatMap((category) =>
+    entries
+      .filter((entry) => scaleCategory(entry) === category)
+      .map((entry): SemanticToken => {
+        const name = entryCssName(entry).replace(/^figma-/, "")
+        return {
+          cssName: `--pui-${name}`,
+          name,
+          type: category === "shadow" ? "shadow" : "dimension",
+          value: cssValue(entry),
+        }
+      }),
+  )
 }
 
 export function semanticTokens(
@@ -706,7 +874,18 @@ function tokenContract(
   manifest: Manifest,
   paths: TokenPaths,
 ): { tokens: SemanticToken[]; files: [string, string][] } {
-  const tokens = semanticTokens(manifest, fs.readFileSync(paths.styles, "utf8"), paths.styles)
+  const stylesheet = fs.readFileSync(paths.styles, "utf8")
+  const scale = scaleTokens(manifest, stylesheet, paths.styles)
+  const roles = semanticTokens(manifest, stylesheet, paths.styles)
+  const scaleNames = new Set(scale.map((token) => token.cssName))
+  const clash = roles.find((token) => scaleNames.has(token.cssName))
+  if (clash) {
+    throw new Error(
+      `${paths.styles}: ${clash.cssName} is published from the manifest scale and declared in ` +
+        `${SEMANTIC_ROOT} — a contract name has one owner`,
+    )
+  }
+  const tokens = [...scale, ...roles]
   return {
     tokens,
     files: [
@@ -719,12 +898,14 @@ function tokenContract(
 
 export function emitContractCss(tokens: SemanticToken[]): string {
   const lines = [
-    "/* Generated by packages/ui-cli/src/figma/tokens.ts from the semantic block of",
-    "   packages/pagopa-ui/src/index.css — do not edit. */",
-    "/* The public token contract: the --pui-* values a host reads and overrides.",
-    "   They follow the role, so a Figma variable rename never moves them, and",
-    "   every Figma reference is resolved here: the file stands alone, with no",
-    "   internal primitive layer beside it. */",
+    "/* Generated by packages/ui-cli/src/figma/tokens.ts from the manifest and the",
+    "   semantic block of packages/pagopa-ui/src/index.css — do not edit. */",
+    "/* The public token contract, in two halves: the scale the library draws with",
+    "   (--pui-font-*, --pui-text-*, --pui-radius-*, --pui-spacing-*, --pui-shadow-*)",
+    "   and the --pui-* roles it draws them in. They follow the scale step or the",
+    "   role, so a Figma variable rename never moves them, and every Figma",
+    "   reference is resolved here: the file stands alone, with no internal",
+    "   primitive layer beside it. */",
     ":root {",
     ...tokens.flatMap((token) => declaration(token.cssName.slice(2), token.value)),
     "}",
@@ -732,11 +913,17 @@ export function emitContractCss(tokens: SemanticToken[]): string {
   return `${lines.join("\n")}\n`
 }
 
+// Prettier, which the format gate runs, prefers the quote that needs no escape;
+// emiting the same one keeps the committed projection byte-stable.
+function tsString(value: string): string {
+  return value.includes('"') && !value.includes("'") ? `'${value}'` : JSON.stringify(value)
+}
+
 export function emitSemanticInventory(tokens: SemanticToken[]): string {
   const lines = [
-    "// Generated by packages/ui-cli/src/figma/tokens.ts from the semantic block of",
-    "// packages/pagopa-ui/src/index.css — do not edit.",
-    'export type SemanticTokenType = "color" | "dimension" | "shadow"',
+    "// Generated by packages/ui-cli/src/figma/tokens.ts from the manifest and the",
+    "// semantic block of packages/pagopa-ui/src/index.css — do not edit.",
+    `export type SemanticTokenType =\n${SEMANTIC_TYPES.map((type) => `  | ${JSON.stringify(type)}`).join("\n")}`,
     "",
     // An interface, not a type alias: the workspace linter rewrites the one
     // into the other, and the committed projection must survive `lint --fix`.
@@ -754,27 +941,32 @@ export function emitSemanticInventory(tokens: SemanticToken[]): string {
     lines.push(`    cssName: ${JSON.stringify(token.cssName)},`)
     lines.push(`    name: ${JSON.stringify(token.name)},`)
     lines.push(`    type: ${JSON.stringify(token.type)},`)
-    lines.push(`    value: ${JSON.stringify(token.value)},`)
+    lines.push(`    value: ${tsString(token.value)},`)
     lines.push("  },")
   }
   lines.push("]", "")
   return lines.join("\n")
 }
 
-// The projection carries the semantic contract alone: every `$value` is the
-// value the CSS projection publishes, so a host that reads the file needs no
-// alias resolution and no vocabulary but the role names (ADR-0013 §3, RD1).
+// The projection carries the contract alone: every `$value` is the value the CSS
+// projection publishes, so a host that reads the file needs no alias resolution
+// and no vocabulary but the names (ADR-0013 §3, RD1). A number stays a number:
+// DTCG types a ratio and a weight as JSON numbers, and the CSS projection spells
+// them as text.
 export function emitDtcg(tokens: SemanticToken[]): unknown {
-  const pui: Record<string, { $type: string; $value: string }> = {}
-  for (const token of tokens) pui[token.name] = { $type: token.type, $value: token.value }
+  const pui: Record<string, { $type: string; $value: string | number }> = {}
+  for (const token of tokens) {
+    const numeric = token.type === "number" || token.type === "fontWeight"
+    pui[token.name] = { $type: token.type, $value: numeric ? Number(token.value) : token.value }
+  }
   return { $description: DTCG_DESCRIPTION, pui }
 }
 
 const DTCG_DESCRIPTION =
   "The pagopa/ui token contract in Design Tokens Community Group format. " +
-  "Every entry is a published `--pui-*` role with the value it declares; " +
-  "the primitive layer a role is derived from is build-time only and is not " +
-  "part of this file."
+  "Every entry is a published `--pui-*` token — a scale step the library draws " +
+  "with, or the role it draws it in — with the value it declares; the primitive " +
+  "layer a token is derived from is build-time only and is not part of this file."
 
 function emitCss(manifest: Manifest): string {
   const entries = allEntries(manifest)

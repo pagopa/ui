@@ -187,3 +187,47 @@ test("check and update public-tokens expose their formatted contracts", async ()
     tree.dispose()
   }
 })
+
+// The other half of the contract: a component source reads the custom
+// properties the stylesheet declares, so a name it spells that the contract
+// does not publish resolves to nothing in a consumer's build and the utility it
+// carries drops silently. `PageSurface`'s artboard floor was exactly this.
+test("a component reading a name the contract does not publish fails", async () => {
+  const tree = fixture({
+    "src/components/card.tsx": [
+      'const SURFACE = "pui:min-h-(--pui-artboard-height)"',
+      "",
+      "export function Card() {",
+      "  return <section className={SURFACE} />",
+      "}",
+      "",
+    ].join("\n"),
+  })
+  try {
+    const result = await checkPublicTokens(tree.workspace)
+    assert.deepEqual(result.problems, [
+      "src/components/card.tsx reads --pui-artboard-height, which etc/tokens.txt does not publish",
+    ])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("a component reading a published name, or its own figma primitive, passes", async () => {
+  const tree = fixture({
+    "src/components/card.tsx": [
+      'const SURFACE = "pui:bg-(--pui-primary) pui:gap-(--figma-spacing-4)"',
+      "",
+      "export function Card() {",
+      "  return <section className={SURFACE} />",
+      "}",
+      "",
+    ].join("\n"),
+    "src/components/card.css": ":where([data-slot='card']) { color: var(--pui-border); }\n",
+  })
+  try {
+    assert.deepEqual((await checkPublicTokens(tree.workspace)).problems, [])
+  } finally {
+    tree.dispose()
+  }
+})
