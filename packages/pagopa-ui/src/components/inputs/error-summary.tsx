@@ -18,12 +18,15 @@ interface ErrorSummaryItem {
 
 // A fragment link only lands the focus on a naturally focusable target: a
 // composite target that groups controls (a radio group, the frame of an OTP)
-// gets a tabindex so the navigation genuinely reaches it. No `preventDefault`:
-// the fragment scroll stays native.
+// gets a tabindex so the navigation genuinely reaches it. Focus is moved
+// explicitly because WebKit leaves it on the link, which would strand a keyboard
+// user in the summary; no `preventDefault` — the fragment scroll stays native.
 const FOCUSABLE = "a[href], button, input:not([type='hidden']), select, textarea, [tabindex]"
 function focusFieldTarget(fieldId: string) {
   const target = document.getElementById(fieldId)
-  if (target && !target.matches(FOCUSABLE)) target.tabIndex = -1
+  if (!target) return
+  if (!target.matches(FOCUSABLE)) target.tabIndex = -1
+  target.focus()
 }
 
 // A form reports its errors through one announcement strategy: the summary

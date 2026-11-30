@@ -4,6 +4,8 @@ import * as React from "react"
 import { cva } from "class-variance-authority"
 import { cn } from "@/lib/cn"
 
+import { type HeadingTag } from "./heading"
+
 /** Alert tone: the prop union is the public contract, the class recipe stays internal. */
 export type AlertVariant = "default" | "info" | "success" | "warning" | "destructive"
 
@@ -62,19 +64,33 @@ export type AlertContentProps = React.ComponentProps<"div">
 /** Props of the alert copy slot. */
 export type AlertCopyProps = React.ComponentProps<"div">
 /** Props of the alert title. */
-export type AlertTitleProps = React.ComponentProps<"div">
+export type AlertTitleProps = Omit<React.ComponentProps<"div">, "ref"> & {
+  /**
+   * Heading tag of the title. It joins the page outline at the level the
+   * surrounding section owns.
+   * @default "h2"
+   */
+  titleAs?: HeadingTag
+  ref?: React.Ref<HTMLHeadingElement>
+}
 /** Props of the alert description. */
 export type AlertDescriptionProps = React.ComponentProps<"div">
 /** Props of the alert action slot. */
 export type AlertActionProps = React.ComponentProps<"div">
 
-function Alert({ className, variant, direction = "vertical", ...props }: AlertProps) {
+function Alert({ className, variant, direction = "vertical", role, ...props }: AlertProps) {
+  // The severity owns the announcement: an error interrupts the reader
+  // (`alert`), the other tones wait for a pause (`status`). A caller whose
+  // block is not an announcement — static content, a form summary of its own —
+  // passes the role it owns.
+  const announcement = role ?? (variant === "destructive" ? "alert" : "status")
   return (
     <alertDirectionContext.Provider value={direction}>
       <div
         data-slot="alert"
         data-variant={variant ?? "default"}
         data-direction={direction}
+        role={announcement}
         className={cn(alertVariants({ variant }), className)}
         {...props}
       />
@@ -117,9 +133,9 @@ function AlertCopy({ className, ...props }: AlertCopyProps) {
   )
 }
 
-function AlertTitle({ className, ...props }: AlertTitleProps) {
+function AlertTitle({ className, titleAs: Title = "h2", ...props }: AlertTitleProps) {
   return (
-    <div
+    <Title
       data-slot="alert-title"
       className={cn(
         "pui:min-w-0 pui:text-body-big-sb pui:group-has-[>svg]/alert:col-start-2 pui:[&_a]:underline pui:[&_a]:underline-offset-3",

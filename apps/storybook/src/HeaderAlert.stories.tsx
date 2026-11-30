@@ -24,7 +24,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Full-width notice below the header. Errors use role alert, the other updates role status.",
+          "Full-width notice below the header. Errors use role alert, the other updates role status. Rendered in the first paint it stays silent — a live region announces a change, not a load — and inserted after load it announces once; a keyboard dismissal returns focus to the control that inserted it.",
       },
     },
   },
@@ -104,7 +104,52 @@ export const Dismissable: Story = {
   render: () => <DismissableHeaderAlert />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
+    const band = canvas.getByRole("status")
+    await expect(band).toHaveTextContent(
+      "Manutenzione programmata domenica dalle 02:00 alle 04:00.",
+    )
     await userEvent.click(canvas.getByRole("button", { name: "Chiudi avviso" }))
     await expect(canvas.getByText("Avviso chiuso")).toBeVisible()
+  },
+}
+
+// The band is part of the first paint, where a live region stays silent: the
+// verdict is "does not announce on mount", and the copy is read in the page
+// order instead. Inserted after load, the same status region announces, and a
+// keyboard dismissal returns focus to the control that inserted it.
+function InsertedHeaderAlert() {
+  const [visible, setVisible] = React.useState(false)
+  return (
+    <div className="pui:grid pui:justify-items-start pui:gap-4">
+      <Button variant="secondary" size="sm" onClick={() => setVisible(true)}>
+        Mostra l'avviso
+      </Button>
+      {visible && (
+        <HeaderAlert tone="warning" onDismiss={() => setVisible(false)}>
+          Manutenzione programmata domenica dalle 02:00 alle 04:00.
+        </HeaderAlert>
+      )}
+    </div>
+  )
+}
+
+export const DismissReturnFocus: Story = {
+  render: () => <InsertedHeaderAlert />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const show = canvas.getByRole("button", { name: "Mostra l'avviso" })
+    await userEvent.tab()
+    await expect(show).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    const band = await canvas.findByRole("status")
+    await expect(band).toHaveTextContent("Manutenzione programmata")
+    // Inserting the band announces; it never moves focus.
+    await expect(show).toHaveFocus()
+    await userEvent.tab()
+    const dismiss = canvas.getByRole("button", { name: "Chiudi avviso" })
+    await expect(dismiss).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
+    await expect(canvas.queryByRole("status")).toBeNull()
+    await expect(show).toHaveFocus()
   },
 }

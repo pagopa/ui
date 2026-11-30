@@ -13,7 +13,7 @@ import {
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import radioGuide from "./guides/radio-choices.md?raw"
-import { fieldError } from "./support/a11y-contract"
+import { expectFocusContrast, fieldError, focusWithKeyboard } from "./support/a11y-contract"
 
 const meta = {
   title: "Components/Inputs/RadioField",
@@ -53,6 +53,42 @@ export const Playground: Story = {
       <RadioField value="office" label="Sportello" />
     </RadioGroup>
   ),
+}
+
+// The group is a real fieldset named by its legend, not a div that only claims
+// the role: assistive technology announces the question once, before the radios.
+export const KeyboardOnly: Story = {
+  render: () => (
+    <RadioGroup
+      legend="Metodo di contatto"
+      defaultValue="email"
+      className="pui:w-80 pui:max-w-full"
+    >
+      <RadioField value="email" label="Email" />
+      <RadioField value="office" label="Sportello" />
+    </RadioGroup>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const group = canvas.getByRole("group", { name: "Metodo di contatto" })
+    await expect(group.tagName).toBe("FIELDSET")
+    await expect(group.querySelector("legend")).toHaveTextContent("Metodo di contatto")
+
+    const email = canvas.getByRole("radio", { name: "Email" })
+    const office = canvas.getByRole("radio", { name: "Sportello" })
+    await expect(email).toBeChecked()
+    // Reached, operated and left with the keyboard alone: one tab stop for the
+    // group, the arrows inside it, the next tab out of it.
+    await focusWithKeyboard(email)
+    await expectFocusContrast(email)
+    await userEvent.keyboard("{ArrowDown}")
+    await expect(office).toBeChecked()
+    await expect(office).toHaveFocus()
+    await userEvent.keyboard("{ArrowUp}")
+    await expect(email).toBeChecked()
+    await userEvent.tab()
+    await expect(email).not.toHaveFocus()
+  },
 }
 
 export const RichRadioOptions: Story = {

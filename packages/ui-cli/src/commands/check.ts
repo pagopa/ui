@@ -8,6 +8,7 @@ import { checkConsumerDx } from "../checks/consumer-dx.ts"
 import { checkCssBudget, measureCss } from "../checks/css-budget.ts"
 import { checkDataSlots } from "../checks/data-slots.ts"
 import { checkDocLinks } from "../checks/doc-links.ts"
+import { checkEnvironmentProbes } from "../checks/env-probes.ts"
 import { checkFoundation, measureFoundation } from "../checks/foundation.ts"
 import { checkImportLayers } from "../checks/import-layers.ts"
 import { checkLibrary } from "../checks/library.ts"
@@ -70,6 +71,11 @@ export function checkCommands(
           env: ctx.env,
           cliCommand: (tokens) => unresolvedCliTokens(root(), tokens),
         }),
+      ),
+      "env-probes": gate(
+        "env-probes",
+        "Reject a bare environment probe in the shipped source",
+        () => checkEnvironmentProbes(ctx.workspace()),
       ),
       foundation: foundationCommand(ctx),
       layers: gate("layers", "Enforce the import-layer contract", () =>

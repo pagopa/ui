@@ -9,7 +9,7 @@ import { Switch } from "@/components/primitives/switch"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import switchGuide from "./guides/switch-choices.md?raw"
-import { fieldError } from "./support/a11y-contract"
+import { expectFocusContrast, fieldError, focusWithKeyboard } from "./support/a11y-contract"
 
 const meta = {
   title: "Components/Inputs/SwitchField",
@@ -433,6 +433,39 @@ export const KeyboardFocusStates: Story = {
       await expect(indicator.backgroundColor).toBe(expectedColor)
       await expect(indicator.opacity).toBe("1")
     }
+  },
+}
+
+// The compact size keeps the source 24×14px track inside the 44px target, so a
+// dense row shrinks the artwork and never the pointer or keyboard surface.
+export const CompactSize: Story = {
+  render: () => (
+    <div className="pui:grid pui:w-80 pui:max-w-full">
+      <SwitchField label="Aggiornamenti compatti" size="sm" defaultChecked />
+      <SwitchField label="Promemoria compatti" size="sm" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const active = canvas.getByRole("switch", { name: "Aggiornamenti compatti" })
+    const reminders = canvas.getByRole("switch", { name: "Promemoria compatti" })
+    for (const control of [active, reminders]) {
+      const bounds = control.getBoundingClientRect()
+      await expect(bounds.width).toBe(44)
+      await expect(bounds.height).toBe(44)
+      const track = control.querySelector("[data-slot=switch-track]")
+      if (!(track instanceof HTMLElement)) throw new Error("Expected the compact track")
+      await expect(track.getBoundingClientRect().width).toBe(24)
+      await expect(track.getBoundingClientRect().height).toBe(14)
+    }
+    await expect(active).toBeChecked()
+    await expect(reminders).not.toBeChecked()
+    await focusWithKeyboard(active)
+    await expectFocusContrast(active)
+    await userEvent.keyboard(" ")
+    await expect(active).not.toBeChecked()
+    await userEvent.tab()
+    await expect(active).not.toHaveFocus()
   },
 }
 

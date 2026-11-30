@@ -37,3 +37,9 @@ while keeping at least a pointer-sized target, and its text can wrap. Weekdays a
 Gregorian, headers use the Italian date order, and forced colours retain the
 selected circles and range bands with the system Highlight and HighlightText
 palette.
+
+The week starts on the locale's first day — Monday for the Italian calendar, Sunday
+for `en-US` — and `weekStartsOn` overrides it on the calendar itself. The panel has
+no clock of its own before it mounts: its first render never guesses the current
+month, which settles on mount, so a server-rendered tree hydrates without a
+mismatch.

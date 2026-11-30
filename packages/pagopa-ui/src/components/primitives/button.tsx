@@ -59,10 +59,14 @@ const buttonVariants = cva(
         sm: "pui:min-h-10 pui:gap-1.5 pui:px-3.5 pui:text-label-mini-sb",
         lg: "pui:min-h-12 pui:gap-2 pui:px-6 pui:text-body-big-sb",
         icon: "pui:size-11 pui:p-0 pui:[&_svg:not(.pagopa-icon)]:size-6",
+        // The two compact icon sizes keep their source box and reach the 44px
+        // pointer target with an invisible expansion, so a dense toolbar does
+        // not grow the row it sits in.
         "icon-xs":
-          "pui:size-6 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg pui:[&_svg:not(.pagopa-icon)]:size-3",
-        "icon-sm": "pui:size-7 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "pui:size-12",
+          "pui:relative pui:size-6 pui:p-0 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg pui:after:absolute pui:after:-inset-2.5 pui:[&_svg:not(.pagopa-icon)]:size-3",
+        "icon-sm":
+          "pui:relative pui:size-7 pui:p-0 pui:rounded-md pui:in-data-[slot=button-group]:rounded-lg pui:after:absolute pui:after:-inset-2",
+        "icon-lg": "pui:size-12 pui:p-0",
       } satisfies Record<ButtonSize, string>,
     },
     defaultVariants: {

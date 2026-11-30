@@ -7,6 +7,7 @@ import { DatePicker } from "@/components/inputs/date-picker"
 import { DatePickerField } from "@/components/inputs/text-fields"
 import { Button } from "@/components/primitives/button"
 import { Calendar } from "@/components/primitives/calendar"
+import { enUSCalendarLocale } from "@/components/primitives/calendar-locales"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
 import datesGuide from "./guides/dates-and-ranges.md?raw"
@@ -284,15 +285,16 @@ export const KeyboardNavigation: Story = {
     await expect(canvas.getByRole("status", { name: "Data confermata" })).toHaveTextContent(
       "11/05/2026",
     )
+    // The week starts on the locale's Monday, so `Home` and `End` are its edges.
     await userEvent.keyboard("{Home}")
-    await expect(canvas.getByRole("button", { name: /10 maggio 2026/i })).toHaveFocus()
+    await expect(canvas.getByRole("button", { name: /11 maggio 2026/i })).toHaveFocus()
     await userEvent.keyboard("{End}")
-    await expect(canvas.getByRole("button", { name: /16 maggio 2026/i })).toHaveFocus()
+    await expect(canvas.getByRole("button", { name: /17 maggio 2026/i })).toHaveFocus()
     await userEvent.keyboard("{PageDown}")
     await expect(canvas.getByRole("grid", { name: /giugno 2026/i })).toBeVisible()
-    await expect(canvas.getByRole("button", { name: /16 giugno 2026/i })).toHaveFocus()
+    await expect(canvas.getByRole("button", { name: /17 giugno 2026/i })).toHaveFocus()
     await userEvent.keyboard("{PageUp}{Enter}")
-    await expect(canvas.getByRole("gridcell", { selected: true })).toHaveTextContent("16")
+    await expect(canvas.getByRole("gridcell", { selected: true })).toHaveTextContent("17")
     await userEvent.tab()
     const cancel = canvas.getByRole("button", { name: "Annulla" })
     await expect(cancel).toHaveFocus()
@@ -301,7 +303,7 @@ export const KeyboardNavigation: Story = {
     await expect(save).toHaveFocus()
     await userEvent.keyboard(" ")
     await expect(canvas.getByRole("status", { name: "Data confermata" })).toHaveTextContent(
-      "16/05/2026",
+      "17/05/2026",
     )
     await expect(save).toHaveFocus()
   },
@@ -482,8 +484,16 @@ export const FieldStates: Story = {
     await expect(invalid).toHaveAttribute("aria-describedby", error.id)
     await expect(canvas.getByRole("button", { name: "Data non disponibile" })).toBeDisabled()
 
-    // Read-only fields keep the value but never open the panel.
-    const readOnly = canvas.getByRole("button", { name: "Data non modificabile" })
+    // A writable chooser is not read-only, so the state reaches the assistive
+    // layer only when the field carries it.
+    await expect(canvas.getByRole("button", { name: "Data confermata" })).not.toHaveAttribute(
+      "aria-readonly",
+    )
+
+    // Read-only fields keep the value but never open the panel, and say so:
+    // the value sits in a text field that cannot be edited, not in a button.
+    const readOnly = canvas.getByRole("textbox", { name: "Data non modificabile" })
+    await expect(readOnly).toHaveAttribute("aria-readonly", "true")
     await userEvent.click(readOnly)
     await expect(screen.queryByRole("group", { name: "Seleziona data" })).not.toBeInTheDocument()
 
@@ -529,6 +539,9 @@ export const FieldNativeForm: Story = {
         today={new Date(2026, 4, 11)}
         required
       />
+      {/* Nothing carries this chooser to the server, so it is not a form
+          control: it must neither submit nor block the form. */}
+      <DatePickerField label="Data di riferimento" today={new Date(2026, 4, 11)} required />
       <Button type="submit">Fissa appuntamento</Button>
       <Button type="reset">Ripristina data</Button>
     </form>
@@ -539,6 +552,10 @@ export const FieldNativeForm: Story = {
     if (!(form instanceof HTMLFormElement)) throw new Error("Expected a native form")
     submitDate.mockClear()
     const field = canvas.getByRole("button", { name: /Data dell'appuntamento/ })
+    // A control with no name submits nothing, so the only input in the form is
+    // the named one: an unnamed chooser cannot take part in native validation.
+    await expect(form.querySelectorAll("input[name]")).toHaveLength(1)
+    await expect(form.querySelectorAll("input:not([name])")).toHaveLength(0)
     // A required empty chooser blocks native submission.
     await expect(form.checkValidity()).toBe(false)
     await userEvent.click(field)
@@ -591,5 +608,93 @@ export const FieldHostAttributes: Story = {
     )
     await userEvent.click(canvas.getByRole("button", { name: "Vai al campo" }))
     await expect(trigger).toHaveFocus()
+  },
+}
+
+function weekdaysOf(calendar: HTMLElement) {
+  return [...calendar.querySelectorAll("thead th")].map((cell) => cell.textContent?.toLowerCase())
+}
+
+function CalendarWeekStartsExample() {
+  const [date, setDate] = React.useState(new Date(2026, 4, 14))
+  return (
+    <div className="pui:flex pui:flex-wrap pui:gap-6">
+      <fieldset className="pui:min-w-0 pui:w-85 pui:max-w-full">
+        <legend>Predefinito della locale</legend>
+        <Calendar
+          mode="single"
+          required
+          selected={date}
+          onSelect={setDate}
+          today={new Date(2026, 4, 11)}
+          defaultMonth={date}
+        />
+      </fieldset>
+      <fieldset className="pui:min-w-0 pui:w-85 pui:max-w-full">
+        <legend>Primo giorno dichiarato</legend>
+        <Calendar
+          mode="single"
+          required
+          weekStartsOn={0}
+          selected={date}
+          onSelect={setDate}
+          today={new Date(2026, 4, 11)}
+          defaultMonth={date}
+        />
+      </fieldset>
+      <fieldset className="pui:min-w-0 pui:w-85 pui:max-w-full">
+        <legend>Locale inglese</legend>
+        <Calendar
+          mode="single"
+          required
+          locale={enUSCalendarLocale}
+          selected={date}
+          onSelect={setDate}
+          today={new Date(2026, 4, 11)}
+          defaultMonth={date}
+        />
+      </fieldset>
+    </div>
+  )
+}
+
+export const WeekStartsOn: Story = {
+  name: "Primo giorno della settimana",
+  tags: ["color-pinned"],
+  parameters: {
+    a11yContract: { landmarks: false },
+  },
+  render: () => <CalendarWeekStartsExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const grid = (name: string) => canvas.getByRole("group", { name })
+    // Italian starts the week on Monday, English on Sunday.
+    await expect(weekdaysOf(grid("Predefinito della locale"))[0]).toMatch(/^lun/)
+    // The prop wins over the locale.
+    await expect(weekdaysOf(grid("Primo giorno dichiarato"))[0]).toMatch(/^dom/)
+    await expect(weekdaysOf(grid("Locale inglese"))[0]).toMatch(/^su/)
+  },
+}
+
+function UnpinnedDatePicker() {
+  return (
+    <div className="pui:w-[310px] pui:max-w-full">
+      <DatePicker onConfirm={fn()} onCancel={fn()} />
+    </div>
+  )
+}
+
+export const SettlesToToday: Story = {
+  name: "Mese corrente dopo il montaggio",
+  parameters: {
+    a11yContract: { landmarks: false },
+  },
+  render: () => <UnpinnedDatePicker />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    // The first render is clock-free; the month arrives on mount, and a reader
+    // opening the picker sees the current one.
+    const month = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" })
+    await expect(await canvas.findByRole("grid", { name: new RegExp(month, "i") })).toBeVisible()
   },
 }
