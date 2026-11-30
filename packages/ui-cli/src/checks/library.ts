@@ -8,7 +8,9 @@ import { z } from "zod"
 import { pathToFileURL } from "node:url"
 import type { Workspace } from "../adapters/workspace.ts"
 import { walkFiles } from "../lib/fs.ts"
+import { readJson } from "../lib/json.ts"
 import { parseSchema } from "../lib/validate.ts"
+import { PictogramManifestSchema } from "../schemas/artwork.ts"
 import { FORBIDDEN_EXPORTS, REQUIRED_EXPORTS, verifyArtifactContract } from "./library-artifact.ts"
 import { report, type CheckReport } from "./report.ts"
 import {
@@ -214,7 +216,7 @@ function packedImportAssertions(
     "Access",
     "a pictogram subpath must publish the illustration, not a name to pass around",
   )
-  assert.match(sampleIllustration.light.url, /\.svg$/)
+  assert.ok(sampleIllustration.light.url.endsWith(".svg"))
   assert.notEqual(
     sampleIllustration.light.nodeId,
     sampleIllustration.dark.nodeId,
@@ -305,12 +307,10 @@ function readPackedImport(context: ConsumerContext): z.infer<typeof ImportedPack
   // The illustration family is generated from the artwork manifest, so the
   // consumer asserts the packed subpaths publish every pinned illustration
   // rather than the number this check happens to remember.
-  const pictograms = JSON.parse(
-    fs.readFileSync(
-      path.join(context.root, "../artwork/src/assets/figma-pictograms/manifest.json"),
-      "utf8",
-    ),
-  ) as { entries: Record<string, { name: string }> }
+  const pictograms = readJson(
+    path.join(context.root, "../artwork/src/assets/figma-pictograms/manifest.json"),
+    PictogramManifestSchema,
+  )
   const expectedPictograms = [...new Set(Object.values(pictograms.entries).map((e) => e.name))]
   return parseSchema(
     ImportedPackageSchema,

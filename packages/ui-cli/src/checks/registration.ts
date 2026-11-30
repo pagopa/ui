@@ -29,28 +29,28 @@ const ConformanceSchema = z.strictObject({
 
 interface RegisteredList {
   readonly file: string
-  readonly schema: z.ZodType<unknown>
-  readonly names: (value: never) => string[]
+  readonly names: (absolute: string) => string[]
 }
 
-const list = <T>(
-  file: string,
-  schema: z.ZodType<T>,
-  names: (value: T) => string[],
-): RegisteredList => ({ file, schema, names: (value) => names(value as T) })
+// Each list reads its own file through its own schema, so the name extractor is
+// typed by that schema instead of widening to a shared record.
+const list = (file: string, names: (absolute: string) => string[]): RegisteredList => ({
+  file,
+  names,
+})
 
 const LISTS: readonly RegisteredList[] = [
-  list("src/catalog/figma/api-exceptions.json", ApiExceptionsSchema, (value) =>
-    Object.keys(value.exports),
+  list("src/catalog/figma/api-exceptions.json", (absolute) =>
+    Object.keys(readJson(absolute, ApiExceptionsSchema).exports),
   ),
-  list("apps/storybook/src/a11y/conformance.json", ConformanceSchema, (value) =>
-    Object.keys(value.components),
+  list("apps/storybook/src/a11y/conformance.json", (absolute) =>
+    Object.keys(readJson(absolute, ConformanceSchema).components),
   ),
-  list("src/consumer-dx-exceptions.json", ConsumerDxExceptionsSchema, (value) =>
-    value.exceptions.map((entry) => entry.component),
+  list("src/consumer-dx-exceptions.json", (absolute) =>
+    readJson(absolute, ConsumerDxExceptionsSchema).exceptions.map((entry) => entry.component),
   ),
-  list("src/data-slot-exceptions.json", DataSlotExceptionsSchema, (value) =>
-    value.exceptions.map((entry) => entry.component),
+  list("src/data-slot-exceptions.json", (absolute) =>
+    readJson(absolute, DataSlotExceptionsSchema).exceptions.map((entry) => entry.component),
   ),
 ]
 
@@ -58,13 +58,13 @@ export function checkRegistration(workspace: Workspace): CheckReport {
   const published = new Set(createSourceModules(workspace).runtimeExports(ENTRY).keys())
   const problems: string[] = []
   let recorded = 0
-  for (const { file, schema, names } of LISTS) {
+  for (const { file, names } of LISTS) {
     const absolute = workspace.path(file)
     if (!fs.existsSync(absolute)) {
       problems.push(`${file}: missing`)
       continue
     }
-    for (const name of names(readJson(absolute, schema) as never)) {
+    for (const name of names(absolute)) {
       recorded += 1
       if (!published.has(name)) problems.push(`${file}: "${name}" is not published by ${ENTRY}`)
     }

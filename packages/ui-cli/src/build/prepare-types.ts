@@ -2,8 +2,10 @@
 // the bundled workspace packages inlined so the packed artifact stays standalone.
 import fs from "node:fs"
 import path from "node:path"
+import { z } from "zod"
 
 import type { Workspace } from "../adapters/workspace.ts"
+import { readJson } from "../lib/json.ts"
 import { createSourceModules } from "../lib/source-modules.ts"
 
 // A bundled package is not a dependency of the published artifact: its
@@ -14,10 +16,14 @@ type BundledTypes = { folder: string; root: string; types: string }
 // export map, because the published entry and the emitted file are not the same
 // path: `pagopa-ui-artwork/pictograms/message` ships as
 // `components/icons/pictograms/message.d.ts` under the copy.
+const PackageExportsSchema = z.object({
+  exports: z
+    .record(z.string(), z.union([z.string(), z.object({ types: z.string().optional() })]))
+    .optional(),
+})
+
 function bundledSubpath(bundled: BundledTypes, subpath: string, copy: string): string | undefined {
-  const manifest = JSON.parse(fs.readFileSync(path.join(bundled.root, "package.json"), "utf8")) as {
-    exports?: Record<string, unknown>
-  }
+  const manifest = readJson(path.join(bundled.root, "package.json"), PackageExportsSchema)
   const request = `./${subpath}`
   for (const [key, value] of Object.entries(manifest.exports ?? {})) {
     const [prefix, suffix] = key.split("*")
@@ -30,12 +36,7 @@ function bundledSubpath(bundled: BundledTypes, subpath: string, copy: string): s
       key.includes("*") ? !request.startsWith(prefix) || !request.endsWith(suffix) : key !== request
     )
       continue
-    const target =
-      typeof value === "string"
-        ? value
-        : typeof value === "object" && value
-          ? (value as Record<string, string>).types
-          : undefined
+    const target = typeof value === "string" ? value : value.types
     if (!target) continue
     const emitted = path.resolve(bundled.root, target.replace("*", rest))
     return path.join(copy, path.relative(path.resolve(bundled.types), emitted))
