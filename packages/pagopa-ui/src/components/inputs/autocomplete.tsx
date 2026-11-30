@@ -47,6 +47,12 @@ export interface AutocompleteSharedProps
   /** Ref to the text input, so a consumer can focus it or read it back. */
   ref?: React.Ref<HTMLInputElement>
   id?: string
+  /**
+   * Id of the form the field belongs to, for a field rendered outside it. The
+   * input carries it, not the field's root, so the form's reset reaches the
+   * control.
+   */
+  form?: string
   options: AutocompleteOption[]
   name?: string
   /** Announced and shown text when no option matches. @default messages.autocomplete.emptyLabel */
@@ -146,6 +152,7 @@ function Autocomplete(props: AutocompleteProps) {
     placeholder,
     "aria-describedby": ariaDescribedBy,
     className,
+    form,
     ref,
     multipleDisplay,
     selectAllLabel,
@@ -334,6 +341,7 @@ function Autocomplete(props: AutocompleteProps) {
               <Combobox.Input
                 ref={mergedInputRef}
                 id={ids.controlId}
+                form={form}
                 placeholder={placeholder ?? " "}
                 aria-labelledby={`${ids.controlId}-label`}
                 aria-invalid={Boolean(error) || undefined}

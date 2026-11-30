@@ -160,6 +160,7 @@ export interface AutocompleteSharedProps extends Omit<React_2.ComponentProps<"di
     closeLabel?: string;
     counterLabel?: (count: number) => string;
     emptyLabel?: string;
+    form?: string;
     // (undocumented)
     id?: string;
     leadingIcon?: React_2.ReactNode;

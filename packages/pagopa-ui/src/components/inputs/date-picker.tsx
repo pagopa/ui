@@ -121,7 +121,9 @@ function DatePicker(props: DatePickerProps) {
   const valueKey = `${mode ?? "single"}:${value?.from.getTime()}:${value?.to.getTime()}`
   // The clock is not available on the server: the month starts from what the
   // caller pinned (`value`, `today`) and settles to the current one after
-  // mount, so the server and the first client render agree.
+  // mount, so the server and the first client render agree. An unpinned
+  // calendar is therefore absent from the server's HTML — no `month` resolves
+  // there — and the layout effect of the hydration is what paints it.
   const [mountedMonth, setMountedMonth] = useState<Date>()
   useIsomorphicLayoutEffect(() => {
     setMountedMonth(new Date())

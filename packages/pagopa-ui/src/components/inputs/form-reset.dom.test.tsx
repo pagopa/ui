@@ -121,6 +121,42 @@ test("a form reset clears the field's filter text and restores its default selec
   expect(input.value).toBe("")
 })
 
+test("a field the consumer binds with the form attribute is reset from outside its form", async () => {
+  // The field is not a descendant of the form it belongs to: the `form`
+  // attribute is the whole association, and the reset event it hears arrives
+  // from an ancestor the field never renders inside.
+  render(
+    <>
+      <form id="ricerca-comuni" aria-label="Ricerca comuni" />
+      <Autocomplete
+        form="ricerca-comuni"
+        label="Comuni"
+        name="comuni"
+        multiple
+        defaultValue={["roma"]}
+        options={options}
+      />
+    </>,
+  )
+  const form = container.querySelector("form")
+  if (!(form instanceof HTMLFormElement)) throw new Error("Expected the consumer's form")
+  const input = container.querySelector<HTMLInputElement>("input[role='combobox']")
+  if (!input) throw new Error("Expected the field's input")
+  expect(input.form).toBe(form)
+  const remove = container.querySelector<HTMLButtonElement>("button[aria-label*='Roma']")
+  if (!remove) throw new Error("Expected the chip's remove button")
+
+  act(() => remove.click())
+  type(input, "mil")
+  expect(chipLabels()).toEqual([])
+  expect(input.value).toBe("mil")
+
+  await reset(form)
+
+  expect(chipLabels()).toEqual(["Roma"])
+  expect(input.value).toBe("")
+})
+
 test("a form reset clears a selection the user made when the field had no default", async () => {
   render(
     <form aria-label="Ricerca comuni">
