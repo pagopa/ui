@@ -253,10 +253,8 @@ export const WithAction: Story = {
 }
 
 export const TitleLevel: Story = {
-  // Reflow exemption: fixture pinned at the source width, not a product surface.
-  parameters: { a11yContract: { reflow: false } },
   render: () => (
-    <div className="pui:grid pui:w-fit pui:max-w-full pui:gap-4">
+    <div className="pui:grid pui:w-80 pui:max-w-full pui:gap-4">
       <SourceAlert variant="info" direction="vertical" testId="alert-h3" titleAs="h3" />
     </div>
   ),

@@ -83,6 +83,14 @@ function IdentityProviderPickerRow({
   )
 }
 
+/**
+ * Provider chooser for digital identity sign-in: a labelled section listing the
+ * caller's providers as links, with a close action. The module measures its own
+ * box: below the `narrow` container step it fills the column at the mobile
+ * scale, at or above it takes the source width and the desktop scale.
+ *
+ * Figma: IDModule (node 731:20386)
+ */
 function IdentityProviderPicker({
   title,
   closeLabel: closeLabelProp,
@@ -159,12 +167,4 @@ function IdentityProviderPicker({
   )
 }
 
-/**
- * Provider chooser for digital identity sign-in: a labelled section listing the
- * caller's providers as links, with a close action. The module measures its own
- * box: below the `narrow` container step it fills the column at the mobile
- * scale, at or above it takes the source width and the desktop scale.
- *
- * Figma: IDModule (node 731:20386)
- */
 export { IdentityProviderPicker, IdentityProviderPickerRow }

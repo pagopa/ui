@@ -1,14 +1,8 @@
 "use client"
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useReducer,
-  useRef,
-  type Ref,
-  type RefObject,
-} from "react"
+import { useCallback, useEffect, useReducer, useRef, type Ref, type RefObject } from "react"
+
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect"
 
 /**
  * Merges the consumer's `ref` with the ref of the control the field owns, so
@@ -41,7 +35,7 @@ function useFormReset(
   // one and the reset listener attaches once for the life of the control. This
   // also works on React 19.0 and 19.1, where `useEffectEvent` does not exist.
   const resetRef = useRef(reset)
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     resetRef.current = reset
   })
   const [, render] = useReducer((revision: number) => revision + 1, 0)

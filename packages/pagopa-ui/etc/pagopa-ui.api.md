@@ -91,7 +91,7 @@ export type AlertProps = React_2.ComponentProps<"div"> & {
 export function AlertTitle(input: AlertTitleProps): React_2.JSX.Element;
 
 // @public
-export type AlertTitleProps = Omit<React_2.ComponentProps<"div">, "ref"> & {
+export type AlertTitleProps = Omit<React_2.ComponentProps<"h2">, "ref"> & {
     titleAs?: HeadingTag;
     ref?: React_2.Ref<HTMLHeadingElement>;
 };
@@ -1198,7 +1198,7 @@ export type IconVariantsByName = {
     warning: never;
 };
 
-// @public (undocumented)
+// @public
 export function IdentityProviderPicker(input: IdentityProviderPickerProps): JSX.Element;
 
 // @public (undocumented)

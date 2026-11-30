@@ -5,6 +5,7 @@ import path from "node:path"
 import { z } from "zod"
 
 import type { Workspace } from "../adapters/workspace.ts"
+import { exportTarget } from "../lib/export-map.ts"
 import { readJson } from "../lib/json.ts"
 import { createSourceModules } from "../lib/source-modules.ts"
 
@@ -24,24 +25,10 @@ const PackageExportsSchema = z.object({
 
 function bundledSubpath(bundled: BundledTypes, subpath: string, copy: string): string | undefined {
   const manifest = readJson(path.join(bundled.root, "package.json"), PackageExportsSchema)
-  const request = `./${subpath}`
-  for (const [key, value] of Object.entries(manifest.exports ?? {})) {
-    const [prefix, suffix] = key.split("*")
-    // `-suffix.length` would be `-0` for a trailing wildcard, which slices to
-    // nothing instead of to the end.
-    const rest = key.includes("*")
-      ? request.slice(prefix.length, suffix ? -suffix.length : undefined)
-      : ""
-    if (
-      key.includes("*") ? !request.startsWith(prefix) || !request.endsWith(suffix) : key !== request
-    )
-      continue
-    const target = typeof value === "string" ? value : value.types
-    if (!target) continue
-    const emitted = path.resolve(bundled.root, target.replaceAll("*", rest))
-    return path.join(copy, path.relative(path.resolve(bundled.types), emitted))
-  }
-  return undefined
+  const target = exportTarget(manifest.exports, subpath)
+  if (!target) return undefined
+  const emitted = path.resolve(bundled.root, target)
+  return path.join(copy, path.relative(path.resolve(bundled.types), emitted))
 }
 
 export function prepareTypes(workspace: Workspace): string {

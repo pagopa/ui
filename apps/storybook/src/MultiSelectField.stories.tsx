@@ -74,8 +74,6 @@ const keyboardSelect = fn()
 // selection from the trigger instead: the source has one button per field and a
 // nested button would not be reachable by assistive technology anyway.
 export const ChipKeyboardRemoval: Story = {
-  // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
-  parameters: { a11yContract: { reflow: false } },
   args: {
     defaultValue: ["tributi", "scuola", "mobilita"],
     onValueChange: keyboardSelect,
@@ -106,6 +104,43 @@ export const ChipKeyboardRemoval: Story = {
     await expect(keyboardSelect).toHaveBeenLastCalledWith(["tributi"])
     await userEvent.tab()
     await expect(trigger).not.toHaveFocus()
+  },
+}
+
+// The field's three frame states. The invalid one is the destructive stroke,
+// and opening the listbox thickens the frame without taking the error's colour
+// away: the reader keeps seeing what is wrong while choosing the value that
+// clears it.
+export const InvalidFrame: Story = {
+  // It asserts the destructive stroke itself, which forced colours replaces.
+  tags: ["color-pinned"],
+  args: { defaultValue: [], description: undefined },
+  render: ({ label, options }) => (
+    <div className="pui:grid pui:w-68 pui:max-w-full pui:gap-6">
+      <MultiSelectField label={label} options={options} />
+      <MultiSelectField
+        label={label}
+        options={options}
+        error="Seleziona almeno un servizio per continuare."
+      />
+      <MultiSelectField label={label} options={options} disabled />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const [plain, invalid] = canvas.getAllByRole("combobox", { name: /Servizi di interesse/ })
+    const stroke = (element: HTMLElement) => getComputedStyle(element).borderTopColor
+    const invalidStroke = stroke(invalid)
+    await expect(invalidStroke).not.toBe(stroke(plain))
+
+    await userEvent.click(invalid)
+    await screen.findByRole("listbox", { name: "Servizi di interesse" })
+    const open = getComputedStyle(invalid)
+    // The error survives the open state, which only states the width.
+    await expect(open.borderTopColor).toBe(invalidStroke)
+    await expect(open.borderTopWidth).toBe("2px")
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument())
   },
 }
 

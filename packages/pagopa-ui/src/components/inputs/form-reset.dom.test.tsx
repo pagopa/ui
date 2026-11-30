@@ -1,9 +1,10 @@
 // The form belongs to the consumer, so a field's reaction to its reset is a
 // listener on the document — which a static render never registers and a story
 // only reaches inside a browser. This is a `dom` test: it mounts the field in
-// the document the `unit` project does not provide, and asserts the two halves
-// of the contract the story showed alone: the field goes back to its default,
-// and the listener that does it is registered once, not once per render.
+// the document the `unit` project does not provide, and asserts the halves of
+// the contract the story showed alone: the field goes back to its default and
+// drops what the reader left behind, and the listener that does it is
+// registered once, not once per render.
 import * as React from "react"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
@@ -117,6 +118,38 @@ test("a form reset clears the field's filter text and restores its default selec
   await reset(form)
 
   expect(chipLabels()).toEqual(["Roma"])
+  expect(input.value).toBe("")
+})
+
+test("a form reset clears a selection the user made when the field had no default", async () => {
+  render(
+    <form aria-label="Ricerca comuni">
+      <Autocomplete label="Comuni" name="comuni" multiple options={options} />
+    </form>,
+  )
+  const form = container.querySelector("form")
+  if (!(form instanceof HTMLFormElement)) throw new Error("Expected the consumer's form")
+  const input = container.querySelector<HTMLInputElement>("input[role='combobox']")
+  if (!input) throw new Error("Expected the field's input")
+  expect(chipLabels()).toEqual([])
+
+  // The listbox opens on the press a reader makes, not on a synthetic click.
+  act(() => {
+    input.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))
+  })
+  const option = document.querySelector<HTMLElement>("[role='option']")
+  if (!option) throw new Error("Expected the listbox to open")
+  act(() => {
+    option.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }))
+    option.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+  })
+  expect(chipLabels()).toEqual(["Roma"])
+
+  await reset(form)
+
+  // Nothing was chosen when the form was built, so the reset goes back to
+  // empty instead of keeping the reader's own choice.
+  expect(chipLabels()).toEqual([])
   expect(input.value).toBe("")
 })
 

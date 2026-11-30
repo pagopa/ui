@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react"
+import { useRef, useState, type ComponentProps } from "react"
 import { cn } from "@/lib/cn"
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect"
 import { useLocale, useMessages } from "@/lib/ui-provider"
 import type { CalendarLocale, DateRange } from "@/components/primitives/calendar"
 
@@ -10,8 +11,6 @@ import { Calendar } from "@/components/primitives/calendar"
 import { Separator } from "@/components/primitives/separator"
 import { FieldMessages } from "./field"
 import { useFieldIds } from "./field-utils"
-
-const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect
 
 interface DatePickerRange {
   from: Date

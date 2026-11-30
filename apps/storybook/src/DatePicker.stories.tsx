@@ -662,6 +662,9 @@ export const WeekStartsOn: Story = {
   name: "Primo giorno della settimana",
   tags: ["color-pinned"],
   parameters: {
+    // Three calendars stand side by side, so the "one name per navigation"
+    // rule meets three paging widgets: it is a product-surface rule, not a
+    // showcase one.
     a11yContract: { landmarks: false },
   },
   render: () => <CalendarWeekStartsExample />,
@@ -686,9 +689,6 @@ function UnpinnedDatePicker() {
 
 export const SettlesToToday: Story = {
   name: "Mese corrente dopo il montaggio",
-  parameters: {
-    a11yContract: { landmarks: false },
-  },
   render: () => <UnpinnedDatePicker />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)

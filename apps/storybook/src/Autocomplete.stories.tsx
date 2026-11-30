@@ -563,7 +563,7 @@ function AutocompleteInConsumerForm() {
 }
 
 export const ResetInConsumerForm: Story = {
-  name: "Form del consumatore: reset",
+  name: "Consumer form: reset",
   render: () => <AutocompleteInConsumerForm />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
@@ -593,7 +593,7 @@ export const ResetInConsumerForm: Story = {
 const selectAvailableCities = fn()
 
 export const MultiselectSelectAllSkipsDisabled: Story = {
-  name: "Multiselect: seleziona tutti salta i disabilitati",
+  name: "Multiselect: select all skips the disabled options",
   render: () => (
     <div className="pui:w-68 pui:max-w-full">
       <Autocomplete
@@ -624,7 +624,7 @@ export const MultiselectSelectAllSkipsDisabled: Story = {
 }
 
 export const DefaultValueShowsLabel: Story = {
-  name: "Valore iniziale: etichetta dell'opzione",
+  name: "Default value: the option label",
   render: () => (
     <div className="pui:w-68 pui:max-w-full">
       <Autocomplete
