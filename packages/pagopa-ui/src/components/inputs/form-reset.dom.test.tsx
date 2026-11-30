@@ -119,3 +119,34 @@ test("a form reset clears the field's filter text and restores its default selec
   expect(chipLabels()).toEqual(["Roma"])
   expect(input.value).toBe("")
 })
+
+test("the reset listener stays registered across renders of a date field", () => {
+  const added = vi.spyOn(document, "addEventListener")
+  const removed = vi.spyOn(document, "removeEventListener")
+  const registrations = () => added.mock.calls.filter(([type]) => type === "reset").length
+  const removals = () => removed.mock.calls.filter(([type]) => type === "reset").length
+
+  function Harness() {
+    const [step, setStep] = React.useState(0)
+    return (
+      <form aria-label="Prenotazione">
+        <DatePickerField label="Data" name="data" defaultValue="2024-05-01" />
+        <button type="button" aria-label="Ridisegna" onClick={() => setStep(step + 1)}>
+          Passo {step}
+        </button>
+      </form>
+    )
+  }
+
+  render(<Harness />)
+  const redraw = container.querySelector<HTMLButtonElement>("button[aria-label='Ridisegna']")
+  if (!redraw) throw new Error("Expected the harness button")
+  expect(registrations()).toBe(1)
+
+  for (let render = 0; render < 3; render += 1) act(() => redraw.click())
+
+  // A listener torn down and re-attached on every render is the dependency bug
+  // #227 names: the control keeps one binding for the life of the field.
+  expect(registrations()).toBe(1)
+  expect(removals()).toBe(0)
+})
