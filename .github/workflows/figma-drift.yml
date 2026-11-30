@@ -202,7 +202,11 @@ jobs:
           branch="figma-drift/$(date -u +%Y-%m-%d)"
           git config user.name "figma-drift[bot]"
           git config user.email "figma-drift[bot]@users.noreply.github.com"
+          # The branch guard reads the remote branch before anything is
+          # committed: a head that is not the bot's own commit carries a
+          # reviewer's work, and the force-push would drop it.
           if git "${auth[@]}" ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            existing=1
             git "${auth[@]}" fetch origin "+refs/heads/$branch:refs/remotes/origin/$branch"
             last_author="$(git log -1 --format='%an' "origin/$branch")"
             last_subject="$(git log -1 --format='%s' "origin/$branch")"
@@ -211,9 +215,8 @@ jobs:
               echo "::error::branch $branch has commits that are not the bot's; refusing to force-push"
               exit 1
             fi
-            git checkout -B "$branch" "origin/$branch"
           else
-            git checkout -b "$branch"
+            existing=0
           fi
           git add \
             packages/pagopa-ui/src/catalog/figma/inventory.json \
@@ -232,17 +235,50 @@ jobs:
             echo "no change to commit"
             exit 0
           fi
+          # The commit is made where the payloads already are, on the checked-out
+          # default branch, and the drift branch is moved onto it afterwards.
+          # Checking the branch out first asked git to replace the files this run
+          # had just written, so a second run on the same date — the recovery of
+          # a run that pushed the branch but failed to open the pull request —
+          # aborted with "Your local changes would be overwritten by checkout"
+          # and never reached the push. Moving the branch after the commit leaves
+          # the worktree untouched, so the branch carries this run's payload in
+          # one commit on today's `main`.
           git commit -m "chore(figma): refresh the drift inventory and queue the review"
-          git "${auth[@]}" push --force-with-lease origin "$branch"
-          gh pr create \
-            --title "Figma drift — $(date -u +%Y-%m-%d)" \
-            --body-file packages/pagopa-ui/.figma/pr-body.md \
-            --base "${{ github.event.repository.default_branch }}" \
-            --head "$branch" ||
-            gh pr edit "$branch" --body-file packages/pagopa-ui/.figma/pr-body.md
-          pr_number="$(gh pr view "$branch" --json number --jq .number)"
-          pr_url="$(gh pr view "$branch" --json url --jq .url)"
-          handoff_at="$(gh pr view "$branch" --json createdAt --jq .createdAt)"
+          git checkout -B "$branch"
+          if [ "$existing" = 1 ]; then
+            git "${auth[@]}" push --force-with-lease origin "$branch"
+          else
+            git "${auth[@]}" push origin "$branch"
+          fi
+          # GitHub answered a 502 to the pull-request lookup once, and the run
+          # failed after it had already pushed the branch, leaving a branch with
+          # no pull request. The retry is what keeps a transient API error from
+          # stranding a run that did all of its work.
+          retry() {
+            local attempt
+            for attempt in 1 2 3; do
+              if "$@"; then
+                return 0
+              fi
+              echo "attempt $attempt failed: $*" >&2
+              sleep $((attempt * 5))
+            done
+            return 1
+          }
+          if pr_number="$(retry gh pr list --head "$branch" --json number --jq '.[0].number // empty')" &&
+             [ -n "$pr_number" ]; then
+            retry gh pr edit "$branch" --body-file packages/pagopa-ui/.figma/pr-body.md
+          else
+            retry gh pr create \
+              --title "Figma drift — $(date -u +%Y-%m-%d)" \
+              --body-file packages/pagopa-ui/.figma/pr-body.md \
+              --base "${{ github.event.repository.default_branch }}" \
+              --head "$branch"
+          fi
+          pr_number="$(retry gh pr view "$branch" --json number --jq .number)"
+          pr_url="$(retry gh pr view "$branch" --json url --jq .url)"
+          handoff_at="$(retry gh pr view "$branch" --json createdAt --jq .createdAt)"
           jq -n \
             --arg runId "$GITHUB_RUN_ID" \
             --arg branch "$branch" \
