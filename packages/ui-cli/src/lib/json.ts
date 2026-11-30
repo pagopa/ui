@@ -44,11 +44,7 @@ export interface JsonFormatter {
 // of a written file can still parse. A formatter that is present and fails is a
 // defect, not an absence, so it throws instead of writing unformatted output
 // that only the format gate would report, far from the cause.
-export function formatText(
-  input: string,
-  filepath: string,
-  formatter: JsonFormatter = {},
-): string {
+export function formatText(input: string, filepath: string, formatter: JsonFormatter = {}): string {
   const binary =
     formatter.binary ?? fileURLToPath(new URL("../../node_modules/.bin/oxfmt", import.meta.url))
   const config =
