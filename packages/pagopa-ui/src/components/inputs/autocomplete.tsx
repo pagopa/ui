@@ -75,18 +75,6 @@ export interface AutocompleteSharedProps
   loadingLabel?: string
   /** Invitation to search, shown while the input is empty; the label stays. */
   placeholder?: string
-  /**
-   * Label of the row that toggles every listed option; only the multiple field
-   * draws it, and it is drawn only when this is passed.
-   */
-  selectAllLabel?: string
-  /**
-   * Draws every value as its own removable chip, or collapses two or more into
-   * a count badge that carries the clear control; only the multiple field
-   * draws it.
-   * @default "chips"
-   */
-  multipleDisplay?: "chips" | "counter"
   className?: string
 }
 
@@ -105,14 +93,25 @@ type AutocompleteProps = AutocompleteSharedProps &
         value?: string[]
         defaultValue?: string[]
         onValueChange?: (value: string[]) => void
+        /**
+         * Label of the row that toggles every listed option; the row is drawn
+         * only when this is passed.
+         */
+        selectAllLabel?: string
+        /**
+         * Draws every value as its own removable chip, or collapses two or more
+         * into a count badge that carries the clear control.
+         * @default "chips"
+         */
+        multipleDisplay?: "chips" | "counter"
       }
   )
 
 function Autocomplete(props: AutocompleteProps) {
-  // The union stays whole on `props` so `multiple` discriminates the value and
-  // the change callback at the call site; both the callback and
-  // `multipleDisplay` leave the host spread below so only DOM attributes reach
-  // the root.
+  // The union stays whole on `props` so `multiple` discriminates the value, the
+  // change callback and the props only the multiple field draws at the call
+  // site; the callback leaves the host spread below so only DOM attributes
+  // reach the root.
   const {
     id,
     label,
@@ -121,7 +120,6 @@ function Autocomplete(props: AutocompleteProps) {
     value,
     defaultValue,
     onValueChange: _onValueChange,
-    multipleDisplay,
     description,
     error,
     success,
@@ -142,12 +140,14 @@ function Autocomplete(props: AutocompleteProps) {
     loading = false,
     loadingLabel: loadingLabelProp,
     placeholder,
-    selectAllLabel,
     "aria-describedby": ariaDescribedBy,
     className,
     ref,
     ...rootProps
   } = props
+  // The multiple field's own props, read through the discriminant so the single
+  // field cannot be passed a display it does not draw.
+  const { multipleDisplay, selectAllLabel } = props.multiple ? props : {}
   const t = useMessages("autocomplete")
   const emptyLabel = emptyLabelProp ?? t.emptyLabel
   const clearLabel = clearLabelProp ?? t.clearLabel

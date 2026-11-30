@@ -302,3 +302,16 @@ declare const glyph: UI.Glyph
 // of `Icon source`, where the shell would override the caller's `size` and name.
 // @ts-expect-error -- a `Glyph` is not a raw `SVGProps` drawing.
 export const rejectedGlyphAsDrawing: ComponentType<SVGProps<SVGSVGElement>> = glyph
+
+// The multiple display belongs to the multiple selection model, so a single
+// field cannot be told to collapse values it will never hold.
+export const multipleDisplay: NonNullable<
+  Extract<AutocompleteProps, { multiple: true }>["multipleDisplay"]
+> = "counter"
+
+export const rejectedMultipleDisplay: AutocompleteProps = {
+  label: "Erogatori",
+  options: [],
+  // @ts-expect-error -- `multipleDisplay` needs `multiple`; the single arm has no such prop.
+  multipleDisplay: "counter",
+}
