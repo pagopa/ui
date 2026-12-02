@@ -245,6 +245,65 @@ function renderDriftNode(
   return [...lines, ""]
 }
 
+/**
+ * GitHub refuses a pull request body over 65,536 characters, and the drift run
+ * must not fail on the size of its own handoff: a page renamed as a whole — an
+ * emoji dropped from the page name — renames every node under it, and that is a
+ * run the review needs. The body is capped below the limit and the cards the cap
+ * drops are named by class; `delta.json`, uploaded with the run, carries all of
+ * them, so the review keeps its record and the pull request opens.
+ */
+const PR_BODY_LIMIT = 60_000
+
+interface CardSection {
+  label: string
+  /** One rendered node card per node, the heading already decided by the class. */
+  cards: string[]
+}
+
+/** One card's text, closing with the blank line that separates it from the next. */
+const cardText = (lines: string[]): string => `${lines.join("\n")}\n`
+
+const omissionNotice = (omitted: number): string =>
+  `- ${omitted} more node(s) not shown — \`delta.json\` in the run artifacts carries them.`
+
+/**
+ * A class rendering at most `shown` cards. Reading it at zero is the section's
+ * longest possible self — its heading and its notice with the whole count
+ * omitted — so the budget can reserve it before a single card is chosen.
+ */
+const sectionText = (section: CardSection, shown: number): string =>
+  [
+    `## ${section.label}`,
+    "",
+    ...section.cards.slice(0, shown),
+    ...(section.cards.length > shown ? [omissionNotice(section.cards.length - shown), ""] : []),
+  ].join("\n")
+
+/**
+ * Water-filling: each class takes a fair share of what the classes before it
+ * left, so a wide class cannot crowd out a narrow one, and a class whose cards
+ * all fit gives its remainder to the next. A card never overflows the pool, so
+ * the sum of what the cards cost stays inside the budget even when a single
+ * card is taller than a share.
+ */
+function cardsUnderBudget(sections: readonly CardSection[], budget: number): number[] {
+  const shown = sections.map(() => 0)
+  let pool = budget
+  sections.forEach((section, index) => {
+    const share = Math.floor(pool / (sections.length - index))
+    let spent = 0
+    while (shown[index] < section.cards.length) {
+      const cost = section.cards[shown[index]].length
+      if (spent + cost > share || spent + cost > pool) break
+      spent += cost
+      shown[index] += 1
+    }
+    pool -= spent
+  })
+  return shown
+}
+
 export function renderCataloguePrBody(context: CatalogueRenderContext): string {
   const { inventory, delta } = context
   const date = new Date().toISOString().slice(0, 10)
@@ -255,7 +314,7 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
   for (const [key] of classes) {
     for (const node of delta[key]) pages.set(node.pageName, (pages.get(node.pageName) ?? 0) + 1)
   }
-  const lines = [
+  const head = [
     `# Figma drift — ${date}`,
     "",
     `Live snapshot compared with \`src/catalog/figma/inventory.json\` (file \`${inventory.fileKey}\`).`,
@@ -267,25 +326,14 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
     ...tokenSummary(context.tokenDrift),
   ]
   if (pages.size)
-    lines.push(
-      "",
-      `By page: ${[...pages].map(([page, count]) => `${page} (${count})`).join(" · ")}`,
-    )
-  lines.push(...reviewInstructions())
-  for (const [key, label] of classes) {
-    const nodes = delta[key]
-    if (!nodes.length) continue
-    lines.push(`## ${label}`, "")
-    for (const node of nodes) {
-      lines.push(...renderDriftNode(context, node, key, changedVariants))
-    }
-  }
-  lines.push(...renderTokenDrift(context.tokenDrift))
-  lines.push(...renderRulesAndComments(context.rulesDrift, context.commentDrift))
-  lines.push(
+    head.push("", `By page: ${[...pages].map(([page, count]) => `${page} (${count})`).join(" · ")}`)
+  head.push(...reviewInstructions())
+  const tail = [
+    ...renderTokenDrift(context.tokenDrift),
+    ...renderRulesAndComments(context.rulesDrift, context.commentDrift),
     "## Artifacts",
     "",
-    "- `delta.json`: the machine-readable delta of this run.",
+    "- `delta.json`: the machine-readable delta of this run, with every node card the body cap leaves out.",
     "- `run.json`: the run metrics (`figmaChangeAt`, `handoffPrAt`, the counts).",
     "- `rules-plan.txt`: the rules ledger compared with the snapshot, as the job log prints it.",
     "- `comments.txt`: the comment threads the same run read.",
@@ -297,8 +345,29 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
     "- `handoffPrAt − figmaChangeAt`: recorded in `run.json`.",
     "- `mergedAt − handoffPrAt`: read after the merge with `gh pr view <number> --json mergedAt`.",
     "",
-  )
-  return lines.join("\n")
+  ]
+  const sections: CardSection[] = classes
+    .filter(([key]) => delta[key].length > 0)
+    .map(([key, label]) => ({
+      label,
+      cards: delta[key].map((node) =>
+        cardText(renderDriftNode(context, node, key, changedVariants)),
+      ),
+    }))
+  const headText = head.join("\n")
+  const tailText = tail.join("\n")
+  const fixed =
+    headText.length +
+    tailText.length +
+    sections.reduce((total, section) => total + sectionText(section, 0).length, 0) +
+    sections.length +
+    1
+  const shown = cardsUnderBudget(sections, PR_BODY_LIMIT - fixed)
+  return [
+    headText,
+    ...sections.map((section, index) => sectionText(section, shown[index])),
+    tailText,
+  ].join("\n")
 }
 
 export function renderCatalogueDelta(context: CatalogueRenderContext) {

@@ -12,8 +12,12 @@ and the delivery.
 
 The workflow uploads `delta.json`, `run.json` and `pr-body.md` as artifacts
 (retention 14 days). The pull request body carries the classes, nodes, devices,
-work order and summaries. The person pushes, reviews and merges; the merge is
-the review record.
+work order and summaries. GitHub refuses a body over 65,536 characters, so the
+body is capped below that: a class whose cards do not fit is cut with a line
+naming how many were left out, and `delta.json` carries them whole — a page
+renamed as a whole, the emoji dropped from its name, renames every node under it
+and is exactly the run that needs the cap. The person pushes, reviews and merges;
+the merge is the review record.
 
 A second run on the same date — the recovery of a run that pushed the branch but
 failed to open the pull request — replaces that branch's commit with its own,
