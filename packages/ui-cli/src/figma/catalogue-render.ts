@@ -291,8 +291,12 @@ interface CardSection {
   cards: string[]
 }
 
-/** One card's text, closing with the blank line that separates it from the next. */
-const cardText = (lines: string[]): string => `${lines.join("\n")}\n`
+/**
+ * One card's text, closing with the blank line that separates it from the next.
+ * The lines may already end on an empty one (`renderDriftNode` closes with it),
+ * and a second blank line would only be paid for, never rendered.
+ */
+const cardText = (lines: string[]): string => `${lines.join("\n").replace(/\n+$/, "")}\n`
 
 const omissionNotice = (omitted: number): string =>
   `- ${omitted} more card(s) not shown — \`delta.json\` in the run artifacts carries them.`

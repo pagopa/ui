@@ -85,6 +85,7 @@ test("a delta that fits renders every card and no notice", () => {
   assert.match(text, /### Card 0\n/)
   assert.match(text, /### Card 1\n/)
   assert.doesNotMatch(text, /more card\(s\) not shown/)
+  assert.doesNotMatch(text, /\n{3,}/, "each card closes with one blank line, not two")
 })
 
 test("a renamed page is one card, and no node card repeats it", () => {
