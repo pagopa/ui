@@ -19,13 +19,16 @@ guard, not the usual path; a drift wide enough to reach it is a class of a few
 hundred nodes. The person pushes, reviews and merges; the merge is the review
 record.
 
-A page name ends with the design owner's status marker, so a page can change
-status while every node on it stays put. That reaches the body as one
-`## Changed pages` card per page — the old name, the new one, the Figma link and
-how many nodes the page holds — and it renames no node: a marker says what the
-design owner decided, not what the drawing did. A node is in `renamed` when its
-own name changed. The page card is drift like every other class, so a status
-change alone opens the pull request; the registry keeps what the review approved.
+A page name ends with the design owner's marker — 🟢 ready for implementation,
+🟠 in progress, 🚧 design work running, ❓ an open question — so a page can change
+marker while every node on it stays put. That reaches the body as one
+`## Renamed pages` card per page: the old name, the new one, the Figma link and
+how many nodes the page holds, changed or not. It renames no node, because a
+marker says what the design owner decided, not what the drawing did; a node is in
+`renamed` when its own name changed. The page card is drift like every other
+class, so a marker change alone opens the pull request, and the instructions say
+the card owes no node decision. The registry keeps what the review approved, and
+the inventory and the page's census follow the new name.
 
 A second run on the same date — the recovery of a run that pushed the branch but
 failed to open the pull request — replaces that branch's commit with its own,

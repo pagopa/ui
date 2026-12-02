@@ -509,7 +509,8 @@ The flag `--plan` prints JSON. Use these keys:
 
 - `added`, `removed`, `changed`, `renamed` and `moved`: the identity delta.
   `renamed` means a node's own name changed; a page whose name changed is one
-  entry in `pageRenames` — `pageId`, `from`, `to` and how many nodes it holds.
+  entry in `pageRenames` — `pageId`, `from`, `to` and `nodesOnPage`, the number of
+  nodes the live page holds.
 - `baseline`: a node without a full design baseline. A new snapshot must give
   the design evidence.
 - `affected`: a node that depends on a changed node.

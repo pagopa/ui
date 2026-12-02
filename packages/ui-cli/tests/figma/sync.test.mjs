@@ -1748,9 +1748,10 @@ test("a renamed identity follows its node instead of failing the census", () => 
   )
 })
 
-// A page name ends with the design owner's status marker, so a page can change
-// status while every node on it stays put. That is one card about the page: the
-// registry keeps what the review approved and no node is queued again.
+// A page name ends with the design owner's marker, so a page can change marker
+// while every node on it stays put. That is one card about the page, and the
+// census follows the name: the registry keeps what the review approved and no
+// node is queued again.
 test("a page whose name changed opens the review with one page card", () => {
   fixture(
     ({ check, read }) => {
@@ -1759,18 +1760,23 @@ test("a page whose name changed opens the review with one page card", () => {
       const inventory = JSON.parse(read("src/catalog/figma/inventory.json"))
       assert.equal(inventory.components[0].pageName, "Controls 🟢")
       assert.equal(
+        JSON.parse(read("src/catalog/figma/page-surface.json")).pages[0].pageName,
+        "Controls 🟢",
+      )
+      assert.equal(
         JSON.parse(read("src/catalog/figma/registry.json")).entries["1:1"].status,
         "implemented",
       )
       const body = read("pr-body.md")
       assert.match(body, /- Renamed identities: 0/)
-      assert.match(body, /- Changed pages: 1/)
-      assert.match(body, /## Changed pages\n/)
+      assert.match(body, /- Renamed pages: 1/)
+      assert.match(body, /## Renamed pages\n/)
       assert.match(body, /- name: `Controls` → `Controls 🟢`/)
       assert.doesNotMatch(body, /## Renamed identities/)
     },
     {
       ...implementedControlFiles,
+      "src/catalog/figma/page-surface.json": shippedCensus([shippedControl]),
       "live.json": JSON.stringify([{ ...node, pageName: "Controls 🟢" }]),
     },
   )

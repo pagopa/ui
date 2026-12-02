@@ -149,10 +149,12 @@ export interface RegistryItem {
 
 const GITHUB_BLOB = "https://github.com/pagopa/ui/blob/main"
 
+// The marker vocabulary is the design owner's, and `pageMarkerLegend` in
+// `packages/ui-cli/src/figma/catalogue-render.ts` is where it is explained.
 function cleanPageName(value: string) {
   return value
     .replace(/^[•◆]\s*/, "")
-    .replace(/\s*[🟢🟠🚧]\s*$/u, "")
+    .replace(/\s*[🟢🟠🚧❓]\s*$/u, "")
     .trim()
 }
 

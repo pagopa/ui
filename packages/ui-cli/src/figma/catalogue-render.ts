@@ -101,14 +101,14 @@ function renderDevices(
   return lines
 }
 
-function reviewInstructions(pageRenames: boolean): string[] {
+function reviewInstructions(delta: SnapshotDelta): string[] {
   return [
     "",
     "## Instructions — review",
     "",
-    ...(pageRenames
+    ...(delta.pageRenames.length
       ? [
-          "A changed page asks for no node decision: its name records the design owner's status. Read the card, then carry on with the nodes below.",
+          "A renamed page asks for no node decision: the marker in its name is the design owner's, not a change to the drawing. Read the page card, then carry on with the nodes below.",
           "",
         ]
       : []),
@@ -256,29 +256,30 @@ function renderDriftNode(
   return [...lines, ""]
 }
 
-const pageStatusLegend =
-  "A page name ends with the design owner's status marker: 🟢 ready for implementation, " +
-  "🟠 in progress, 🚧 design work running, ❓ an open question. The marker moved, the " +
-  "drawing did not: no component card below belongs to these pages."
+const pageMarkerLegend =
+  "A page name ends with the design owner's marker: 🟢 ready for implementation, " +
+  "🟠 in progress, 🚧 design work running, ❓ an open question. A marker change draws " +
+  "nothing new, so the page itself owes no decision; a node card still appears below " +
+  "whenever a node on that page changed."
 
-/** One card per page: the page changed status, not the nodes it holds. */
+/** One card per page: the name moved, and the node cards report the drawing. */
 function renderPageRename(context: CatalogueRenderContext, page: PageRename): string[] {
   return [
     `### ${page.to}`,
     "",
     `- page: \`${page.pageId}\` · [open in Figma](${nodeLink(context.inventory.fileKey, page.pageId)})`,
     `- name: \`${page.from}\` → \`${page.to}\``,
-    `- nodes on the page: ${page.nodes} · none of them changed`,
+    `- nodes on the page: ${page.nodesOnPage}`,
   ]
 }
 
 /**
  * GitHub refuses a pull request body over 65,536 characters, and the drift run
- * must not fail on the size of its own handoff: a page renamed as a whole — an
- * emoji dropped from the page name — renames every node under it, and that is a
- * run the review needs. The body is capped below the limit and the cards the cap
- * drops are named by class; `delta.json`, uploaded with the run, carries all of
- * them, so the review keeps its record and the pull request opens.
+ * must not fail on the size of its own handoff: a first census of a large library
+ * carries hundreds of cards, and that is a run the review needs. The body is
+ * capped below the limit and the cards the cap drops are named by class;
+ * `delta.json`, uploaded with the run, carries all of them, so the review keeps
+ * its record and the pull request opens.
  */
 const PR_BODY_LIMIT = 60_000
 
@@ -286,7 +287,7 @@ interface CardSection {
   label: string
   /** Lines between the heading and the first card, each with its blank line. */
   intro?: string[]
-  /** One rendered node card per node, the heading already decided by the class. */
+  /** One rendered card per item of the class, its heading already inside it. */
   cards: string[]
 }
 
@@ -294,7 +295,7 @@ interface CardSection {
 const cardText = (lines: string[]): string => `${lines.join("\n")}\n`
 
 const omissionNotice = (omitted: number): string =>
-  `- ${omitted} more node(s) not shown — \`delta.json\` in the run artifacts carries them.`
+  `- ${omitted} more card(s) not shown — \`delta.json\` in the run artifacts carries them.`
 
 /**
  * A class rendering at most `shown` cards. Reading it at zero is the section's
@@ -324,7 +325,11 @@ function cardsUnderBudget(sections: readonly CardSection[], budget: number): num
     const share = Math.floor(pool / (sections.length - index))
     let spent = 0
     while (shown[index] < section.cards.length) {
-      const cost = section.cards[shown[index]].length
+      // `sectionText` joins the cards with a newline, so a shown card costs its
+      // own text plus the separator before it. The budget was reserved against
+      // the section's zero-card self, so charging the separator keeps the sum of
+      // the cards under it and the body under `PR_BODY_LIMIT`.
+      const cost = section.cards[shown[index]].length + 1
       if (spent + cost > share || spent + cost > pool) break
       spent += cost
       shown[index] += 1
@@ -353,12 +358,12 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
     "## Summary",
     "",
     ...classes.map(([key, label]) => `- ${label}: ${delta[key].length}`),
-    `- Changed pages: ${delta.pageRenames.length}`,
+    `- Renamed pages: ${delta.pageRenames.length}`,
     ...tokenSummary(context.tokenDrift),
   ]
   if (pages.size)
     head.push("", `By page: ${[...pages].map(([page, count]) => `${page} (${count})`).join(" · ")}`)
-  head.push(...reviewInstructions(delta.pageRenames.length > 0))
+  head.push(...reviewInstructions(delta))
   const tail = [
     ...renderTokenDrift(context.tokenDrift),
     ...renderRulesAndComments(context.rulesDrift, context.commentDrift),
@@ -380,8 +385,8 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
   const pageSections: CardSection[] = delta.pageRenames.length
     ? [
         {
-          label: "Changed pages",
-          intro: [pageStatusLegend, ""],
+          label: "Renamed pages",
+          intro: [pageMarkerLegend, ""],
           cards: delta.pageRenames.map((page) => cardText(renderPageRename(context, page))),
         },
       ]

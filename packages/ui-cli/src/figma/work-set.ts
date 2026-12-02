@@ -15,10 +15,11 @@ import type { SnapshotDelta } from "./snapshot.ts"
 // still carries their device target, but they cost no new review.
 const CHANGED_KEYS = ["added", "changed", "affected"] as const
 
-// Every key that makes the committed inventory stale. `baseline` and
-// `changedVariants` carry no node of their own (`baseline` says the inventory
-// predates the variant baseline, `changedVariants` names variants inside a set
-// whose parent is already in `changed`) but both mean the file moved on.
+// Every key that makes the committed inventory stale. `baseline`,
+// `changedVariants` and `pageRenames` carry no node of their own (`baseline` says
+// the inventory predates the variant baseline, `changedVariants` names variants
+// inside a set whose parent is already in `changed`, `pageRenames` names pages
+// whose nodes are all unchanged) but each means the file moved on.
 const FILE_KEYS = [
   "added",
   "removed",
@@ -28,6 +29,7 @@ const FILE_KEYS = [
   "baseline",
   "affected",
   "changedVariants",
+  "pageRenames",
 ] as const
 
 /** The nodes the delta reopened, in the order the keys declare them. */
@@ -48,9 +50,7 @@ export function deltaChangedNodes(delta: SnapshotDelta): string[] {
 
 /** Whether the committed inventory is stale with respect to the live file. */
 export function deltaHasChange(delta: SnapshotDelta): boolean {
-  // `pageRenames` carries no node and no drawing: only the committed page names
-  // and the page's status, so it is checked here instead of joining `FILE_KEYS`.
-  return delta.pageRenames.length > 0 || FILE_KEYS.some((key) => delta[key].length > 0)
+  return FILE_KEYS.some((key) => delta[key].length > 0)
 }
 
 /**
