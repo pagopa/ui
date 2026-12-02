@@ -72,6 +72,7 @@ function renewNote(files, entry, prefix) {
         moved: [],
         baseline: [],
         affected: [],
+        pageRenames: [],
       },
       evidenceExceptions: {},
     })
@@ -171,6 +172,7 @@ test("inventory refresh queues changed implementations and returns proposed writ
         moved: [],
         baseline: [],
         affected: [],
+        pageRenames: [],
       },
       evidenceExceptions: { "1:1": "Temporary exception" },
     })

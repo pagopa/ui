@@ -518,6 +518,20 @@ function variantDelta(old: InventoryNode | undefined, node: InventoryNode): Vari
 
 export type DeltaNode = InventoryNode & { change?: string }
 
+/**
+ * A page whose name changed while its `pageId` did not. The name carries the
+ * design owner's marker — 🟢, 🟠, 🚧 or ❓ — so a page can change marker with
+ * no node on it changing: that is one record about the page, never one record
+ * per node. `nodesOnPage` counts every node the live page holds, whether or not
+ * that node changed.
+ */
+export type PageRename = {
+  pageId: string
+  from: string
+  to: string
+  nodesOnPage: number
+}
+
 export type SnapshotDelta = {
   added: DeltaNode[]
   removed: DeltaNode[]
@@ -527,6 +541,7 @@ export type SnapshotDelta = {
   moved: DeltaNode[]
   baseline: DeltaNode[]
   affected: DeltaNode[]
+  pageRenames: PageRename[]
 }
 
 export function compareSnapshots(
@@ -544,15 +559,28 @@ export function compareSnapshots(
     moved: [],
     baseline: [],
     affected: [],
+    pageRenames: [],
   }
+  // A node's identity is its `nodeId` and its own name. The page name is not part
+  // of it: it is collected once per page below, so a marker the design owner adds
+  // to a page title stays one record instead of renaming every node the page holds.
+  const pageRenames = new Map<string, Omit<PageRename, "nodesOnPage">>()
+  const nodesOnPage = new Map<string, number>()
   for (const node of current) {
+    nodesOnPage.set(node.pageId, (nodesOnPage.get(node.pageId) ?? 0) + 1)
     const old = before.get(node.nodeId)
     if (!old) {
       delta.added.push(node)
       continue
     }
-    if (old.name !== node.name || old.pageName !== node.pageName) delta.renamed.push(node)
+    if (old.name !== node.name) delta.renamed.push(node)
     if (old.pageId !== node.pageId) delta.moved.push(node)
+    else if (old.pageName !== node.pageName)
+      pageRenames.set(node.pageId, {
+        pageId: node.pageId,
+        from: old.pageName,
+        to: node.pageName,
+      })
     const variants = variantDelta(old, node)
     delta.changedVariants.push(...variants)
     const changes: string[] = []
@@ -571,6 +599,10 @@ export function compareSnapshots(
       delta.baseline.push(node)
   }
   delta.removed = previous.filter((node) => !after.has(node.nodeId))
+  delta.pageRenames = [...pageRenames.values()].map((rename) => ({
+    ...rename,
+    nodesOnPage: nodesOnPage.get(rename.pageId) ?? 0,
+  }))
   const reverse = new Map<string, Set<string>>()
   for (const node of [...previous, ...current]) {
     for (const dependency of node.dependencies ?? []) {

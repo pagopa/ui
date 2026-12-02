@@ -10,6 +10,7 @@ test("a variant-only delta is still reported as drift", () => {
     renamed: [],
     moved: [],
     affected: [],
+    pageRenames: [],
     baseline: [],
     changedVariants: [{ nodeId: "4:5", device: "mobile", class: "renamed" }],
   }

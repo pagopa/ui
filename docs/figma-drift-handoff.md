@@ -12,8 +12,26 @@ and the delivery.
 
 The workflow uploads `delta.json`, `run.json` and `pr-body.md` as artifacts
 (retention 14 days). The pull request body carries the classes, nodes, devices,
-work order and summaries. The person pushes, reviews and merges; the merge is
-the review record.
+work order and summaries. GitHub refuses a body over 65,536 characters, so the
+body is capped below that: a class whose cards do not fit is cut with a line
+naming how many were left out, and `delta.json` carries them whole. The token
+drift entries are budgeted the same way, and the line that cuts them names
+`docs/figma-drift/token-drift.json` instead. The page summary names at most forty
+pages and counts the rest, because it is the one head line that grows with the
+library. The cap is a guard, not the usual path; a drift wide enough to reach it
+is a class of a few hundred nodes. The person pushes, reviews and merges; the
+merge is the review record.
+
+A page name ends with the design owner's marker — 🟢 ready for implementation,
+🟠 in progress, 🚧 design work running, ❓ an open question — so a page can change
+marker while every node on it stays put. That reaches the body as one
+`## Renamed pages` card per page: the old name, the new one, the Figma link and
+how many nodes the page holds, changed or not. It renames no node, because a
+marker says what the design owner decided, not what the drawing did; a node is in
+`renamed` when its own name changed. The page card is drift like every other
+class, so a marker change alone opens the pull request, and the instructions say
+the card owes no node decision. The registry keeps what the review approved, and
+the inventory and the page's census follow the new name.
 
 A second run on the same date — the recovery of a run that pushed the branch but
 failed to open the pull request — replaces that branch's commit with its own,

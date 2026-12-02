@@ -1,4 +1,5 @@
 import type { SnapshotDelta } from "../snapshot.ts"
+import { deltaHasChange } from "../work-set.ts"
 import type { InventoryNode } from "../../schemas/catalogue.ts"
 
 type DeltaKey = "added" | "changed" | "renamed" | "moved" | "removed" | "affected" | "baseline"
@@ -52,6 +53,14 @@ export function formatCatalogueDrift(
           .join("\n"),
     )
   }
+  if (delta.pageRenames.length) {
+    errors.push(
+      `RENAMED pages (${delta.pageRenames.length}):\n` +
+        delta.pageRenames
+          .map((page) => `  ${page.pageId}  ${page.from} → ${page.to}  (${page.nodesOnPage} nodes)`)
+          .join("\n"),
+    )
+  }
   if (delta.changedVariants.length) {
     errors.push(
       `CHANGED variants (${delta.changedVariants.length}):\n` +
@@ -60,7 +69,7 @@ export function formatCatalogueDrift(
           .join("\n"),
     )
   }
-  if (!Object.values(delta).some((nodes) => nodes.length) && !plan) {
+  if (!deltaHasChange(delta) && !plan) {
     lines.push(`drift: none (${live.length} live nodes, contracts and design fingerprints match)`)
   }
   return { errors, lines }

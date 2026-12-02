@@ -72,12 +72,20 @@ The one module a committed record is read through: it owns the default path, the
 _Avoid_: loader, repository, catalogue store
 
 **Status**:
-The review state of a node: implemented, pending, excluded, or mocked.
+The review state of a node: implemented, pending, excluded, or mocked. The marker a page name ends with is the design owner's, not a status: see page rename.
 _Avoid_: state (for the review state)
 
 **Identity**:
 One drawing of the census: what the page shows of it, its library state and the decision it got. An identity outside the library is not a node.
 _Avoid_: entry, item, element
+
+**Renamed**:
+A node whose own name changed. The page it sits on is not part of its identity, so a page whose name moved is not a rename of the nodes under it.
+_Avoid_: updated, retitled
+
+**Page rename**:
+One page whose name changed while its `pageId` did not, recorded with the name it had, the name it took and how many nodes the page holds. The name ends with the design owner's marker — 🟢 ready for implementation, 🟠 in progress, 🚧 design work running, ❓ an open question — so a page rename is one record about the page, never one record per node. It owes no node decision.
+_Avoid_: changed page, page status, page move
 
 **Census**:
 The committed record of the pages a session read: the identities on each page and the decision each one got. For a node it carries the registry's decision, seen from the page side.

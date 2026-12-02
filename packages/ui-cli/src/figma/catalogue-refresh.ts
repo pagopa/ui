@@ -141,6 +141,11 @@ function reconcilePublishedIdentities(
         reconciled = true
         if (!destination) continue
         destination.identities.push(identity)
+      } else if (page.pageName !== node.pageName) {
+        // The page name carries the design owner's marker, and a marker change
+        // renames no node: the record still has to follow it.
+        page.pageName = node.pageName
+        reconciled = true
       }
       if (identity.name !== node.name) {
         identity.name = node.name
