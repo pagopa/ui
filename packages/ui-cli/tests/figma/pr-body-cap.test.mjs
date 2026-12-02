@@ -32,34 +32,37 @@ const card = (index) => ({
   ],
 })
 
-const body = (renamed) => {
-  const nodes = renamed.map((_, index) => card(index))
-  return renderCataloguePrBody({
-    workspace: { root: "/tmp" },
-    inventory: { fileKey: "fixture" },
-    registry: { bulkRules: [], entries: {} },
-    delta: {
+const context = (delta) => ({
+  workspace: { root: "/tmp" },
+  inventory: { fileKey: "fixture" },
+  registry: { bulkRules: [], entries: {} },
+  delta,
+  live: null,
+  committed: [],
+  devicePolicy: null,
+  deviceStats: null,
+  bulkByNode: new Map(),
+  bulkByPage: new Map(),
+  entries: {},
+  tokenDrift: null,
+  rulesDrift: null,
+  commentDrift: null,
+})
+
+const body = (renamed) =>
+  renderCataloguePrBody(
+    context({
       added: [],
       changed: [],
       changedVariants: [],
-      renamed: nodes,
+      renamed: renamed.map((_, index) => card(index)),
       moved: [],
       removed: [],
       affected: [],
       baseline: [],
-    },
-    live: null,
-    committed: nodes,
-    devicePolicy: null,
-    deviceStats: null,
-    bulkByNode: new Map(),
-    bulkByPage: new Map(),
-    entries: {},
-    tokenDrift: null,
-    rulesDrift: null,
-    commentDrift: null,
-  })
-}
+      pageRenames: [],
+    }),
+  )
 
 test("the body stays under the GitHub limit and names what the cap dropped", () => {
   const total = 400
@@ -83,4 +86,27 @@ test("a delta that fits renders every card and no notice", () => {
   assert.match(text, /### Card 0\n/)
   assert.match(text, /### Card 1\n/)
   assert.doesNotMatch(text, /more node\(s\) not shown/)
+})
+
+test("a renamed page is one card, and no node card repeats it", () => {
+  const text = renderCataloguePrBody(
+    context({
+      added: [],
+      changed: [],
+      changedVariants: [],
+      renamed: [],
+      moved: [],
+      removed: [],
+      affected: [],
+      baseline: [],
+      pageRenames: [{ pageId: "1:1", from: "• Divider", to: "• Divider 🟢", nodes: 1 }],
+    }),
+  )
+  assert.match(text, /- Renamed identities: 0/)
+  assert.match(text, /- Changed pages: 1/)
+  assert.match(text, /## Changed pages\n/)
+  assert.match(text, /### • Divider 🟢\n/)
+  assert.match(text, /- name: `• Divider` → `• Divider 🟢`/)
+  assert.match(text, /ready for implementation/)
+  assert.equal((text.match(/^### /gm) ?? []).length, 1)
 })

@@ -1,5 +1,10 @@
 import { declaredDevices, deviceAxes, type DeviceStats } from "./devices.ts"
-import { implementationOrder, type DeltaNode, type SnapshotDelta } from "./snapshot.ts"
+import {
+  implementationOrder,
+  type DeltaNode,
+  type PageRename,
+  type SnapshotDelta,
+} from "./snapshot.ts"
 import { deltaWorkSet } from "./work-set.ts"
 import type { Workspace } from "../adapters/workspace.ts"
 import type { DevicePolicy } from "../schemas/devices.ts"
@@ -96,11 +101,17 @@ function renderDevices(
   return lines
 }
 
-function reviewInstructions(): string[] {
+function reviewInstructions(pageRenames: boolean): string[] {
   return [
     "",
     "## Instructions — review",
     "",
+    ...(pageRenames
+      ? [
+          "A changed page asks for no node decision: its name records the design owner's status. Read the card, then carry on with the nodes below.",
+          "",
+        ]
+      : []),
     "For every node below, record one decision in `src/catalog/figma/registry.json`:",
     "",
     '1. still matches the source → set `status: "implemented"`;',
@@ -245,6 +256,22 @@ function renderDriftNode(
   return [...lines, ""]
 }
 
+const pageStatusLegend =
+  "A page name ends with the design owner's status marker: 🟢 ready for implementation, " +
+  "🟠 in progress, 🚧 design work running, ❓ an open question. The marker moved, the " +
+  "drawing did not: no component card below belongs to these pages."
+
+/** One card per page: the page changed status, not the nodes it holds. */
+function renderPageRename(context: CatalogueRenderContext, page: PageRename): string[] {
+  return [
+    `### ${page.to}`,
+    "",
+    `- page: \`${page.pageId}\` · [open in Figma](${nodeLink(context.inventory.fileKey, page.pageId)})`,
+    `- name: \`${page.from}\` → \`${page.to}\``,
+    `- nodes on the page: ${page.nodes} · none of them changed`,
+  ]
+}
+
 /**
  * GitHub refuses a pull request body over 65,536 characters, and the drift run
  * must not fail on the size of its own handoff: a page renamed as a whole — an
@@ -257,6 +284,8 @@ const PR_BODY_LIMIT = 60_000
 
 interface CardSection {
   label: string
+  /** Lines between the heading and the first card, each with its blank line. */
+  intro?: string[]
   /** One rendered node card per node, the heading already decided by the class. */
   cards: string[]
 }
@@ -276,6 +305,7 @@ const sectionText = (section: CardSection, shown: number): string =>
   [
     `## ${section.label}`,
     "",
+    ...(section.intro ?? []),
     ...section.cards.slice(0, shown),
     ...(section.cards.length > shown ? [omissionNotice(section.cards.length - shown), ""] : []),
   ].join("\n")
@@ -323,11 +353,12 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
     "## Summary",
     "",
     ...classes.map(([key, label]) => `- ${label}: ${delta[key].length}`),
+    `- Changed pages: ${delta.pageRenames.length}`,
     ...tokenSummary(context.tokenDrift),
   ]
   if (pages.size)
     head.push("", `By page: ${[...pages].map(([page, count]) => `${page} (${count})`).join(" · ")}`)
-  head.push(...reviewInstructions())
+  head.push(...reviewInstructions(delta.pageRenames.length > 0))
   const tail = [
     ...renderTokenDrift(context.tokenDrift),
     ...renderRulesAndComments(context.rulesDrift, context.commentDrift),
@@ -346,14 +377,26 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
     "- `mergedAt − handoffPrAt`: read after the merge with `gh pr view <number> --json mergedAt`.",
     "",
   ]
-  const sections: CardSection[] = classes
-    .filter(([key]) => delta[key].length > 0)
-    .map(([key, label]) => ({
-      label,
-      cards: delta[key].map((node) =>
-        cardText(renderDriftNode(context, node, key, changedVariants)),
-      ),
-    }))
+  const pageSections: CardSection[] = delta.pageRenames.length
+    ? [
+        {
+          label: "Changed pages",
+          intro: [pageStatusLegend, ""],
+          cards: delta.pageRenames.map((page) => cardText(renderPageRename(context, page))),
+        },
+      ]
+    : []
+  const sections: CardSection[] = [
+    ...pageSections,
+    ...classes
+      .filter(([key]) => delta[key].length > 0)
+      .map(([key, label]) => ({
+        label,
+        cards: delta[key].map((node) =>
+          cardText(renderDriftNode(context, node, key, changedVariants)),
+        ),
+      })),
+  ]
   const headText = head.join("\n")
   const tailText = tail.join("\n")
   const fixed =
@@ -383,6 +426,7 @@ export function renderCatalogueDelta(context: CatalogueRenderContext) {
     fileKey: inventory.fileKey,
     liveVersion: context.liveVersion ?? null,
     counts: Object.fromEntries(classes.map(([key]) => [key, delta[key].length])),
+    pageRenames: delta.pageRenames,
     nodes: Object.fromEntries(
       classes.map(([key]) => [
         key,

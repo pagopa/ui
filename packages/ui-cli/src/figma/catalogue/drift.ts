@@ -52,6 +52,14 @@ export function formatCatalogueDrift(
           .join("\n"),
     )
   }
+  if (delta.pageRenames.length) {
+    errors.push(
+      `RENAMED pages (${delta.pageRenames.length}):\n` +
+        delta.pageRenames
+          .map((page) => `  ${page.pageId}  ${page.from} → ${page.to}  (${page.nodes} nodes)`)
+          .join("\n"),
+    )
+  }
   if (delta.changedVariants.length) {
     errors.push(
       `CHANGED variants (${delta.changedVariants.length}):\n` +

@@ -48,7 +48,9 @@ export function deltaChangedNodes(delta: SnapshotDelta): string[] {
 
 /** Whether the committed inventory is stale with respect to the live file. */
 export function deltaHasChange(delta: SnapshotDelta): boolean {
-  return FILE_KEYS.some((key) => delta[key].length > 0)
+  // `pageRenames` carries no node and no drawing: only the committed page names
+  // and the page's status, so it is checked here instead of joining `FILE_KEYS`.
+  return delta.pageRenames.length > 0 || FILE_KEYS.some((key) => delta[key].length > 0)
 }
 
 /**

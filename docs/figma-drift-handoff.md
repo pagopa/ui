@@ -14,10 +14,18 @@ The workflow uploads `delta.json`, `run.json` and `pr-body.md` as artifacts
 (retention 14 days). The pull request body carries the classes, nodes, devices,
 work order and summaries. GitHub refuses a body over 65,536 characters, so the
 body is capped below that: a class whose cards do not fit is cut with a line
-naming how many were left out, and `delta.json` carries them whole — a page
-renamed as a whole, the emoji dropped from its name, renames every node under it
-and is exactly the run that needs the cap. The person pushes, reviews and merges;
-the merge is the review record.
+naming how many were left out, and `delta.json` carries them whole. The cap is a
+guard, not the usual path; a drift wide enough to reach it is a class of a few
+hundred nodes. The person pushes, reviews and merges; the merge is the review
+record.
+
+A page name ends with the design owner's status marker, so a page can change
+status while every node on it stays put. That reaches the body as one
+`## Changed pages` card per page — the old name, the new one, the Figma link and
+how many nodes the page holds — and it renames no node: a marker says what the
+design owner decided, not what the drawing did. A node is in `renamed` when its
+own name changed. The page card is drift like every other class, so a status
+change alone opens the pull request; the registry keeps what the review approved.
 
 A second run on the same date — the recovery of a run that pushed the branch but
 failed to open the pull request — replaces that branch's commit with its own,
