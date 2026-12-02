@@ -181,10 +181,12 @@ function renderRulesAndComments(
   return [...lines, ""]
 }
 
-function renderTokenDrift(drift: TokenDrift | null | undefined): string[] {
-  if (!drift) return []
-  const lines: string[] = ["## Token drift", ""]
-  const entries = [
+const tokenDriftIntro =
+  "Compared with `packages/tokens/src/manifest.json`; `update tokens` pins the values once the review accepts them."
+
+/** One line per variable that moved; a rename-heavy run produces thousands. */
+function tokenDriftEntries(drift: TokenDrift): string[] {
+  return [
     ...drift.added.map(
       (entry) => `- added: \`${entry.name}\` (\`${entry.id}\`) = ${valueOf(entry.value)}`,
     ),
@@ -197,14 +199,6 @@ function renderTokenDrift(drift: TokenDrift | null | undefined): string[] {
     ...drift.removed.map((entry) => `- removed: \`${entry.name}\` (id \`${entry.id}\`)`),
     ...drift.unmapped.map((name) => `- unmapped: \`${name}\` — outside every curated namespace`),
     ...drift.unreadable.map((line) => `- unreadable: ${line}`),
-  ]
-  if (!entries.length) return [...lines, "None: the variables match the committed manifest.", ""]
-  return [
-    ...lines,
-    "Compared with `packages/tokens/src/manifest.json`; `update tokens` pins the values once the review accepts them.",
-    "",
-    ...entries,
-    "",
   ]
 }
 
@@ -283,12 +277,21 @@ function renderPageRename(context: CatalogueRenderContext, page: PageRename): st
  */
 const PR_BODY_LIMIT = 60_000
 
+/**
+ * The page summary names at most this many pages: it is the one line of the
+ * head that grows with the library, and every line outside the budgeted
+ * sections needs a bounded self for the cap to hold.
+ */
+const PAGE_SUMMARY_LIMIT = 40
+
 interface CardSection {
   label: string
   /** Lines between the heading and the first card, each with its blank line. */
   intro?: string[]
   /** One rendered card per item of the class, its heading already inside it. */
   cards: string[]
+  /** What closes a section the budget cut, with the count of what it left out. */
+  notice?: (omitted: number) => string
 }
 
 /**
@@ -301,19 +304,49 @@ const cardText = (lines: string[]): string => `${lines.join("\n").replace(/\n+$/
 const omissionNotice = (omitted: number): string =>
   `- ${omitted} more card(s) not shown — \`delta.json\` in the run artifacts carries them.`
 
+const tokenOmissionNotice = (omitted: number): string =>
+  `- ${omitted} more token drift entries not shown — \`docs/figma-drift/token-drift.json\` carries the whole record.`
+
 /**
  * A class rendering at most `shown` cards. Reading it at zero is the section's
  * longest possible self — its heading and its notice with the whole count
  * omitted — so the budget can reserve it before a single card is chosen.
  */
-const sectionText = (section: CardSection, shown: number): string =>
-  [
+function sectionText(section: CardSection, shown: number): string {
+  const text = [
     `## ${section.label}`,
     "",
     ...(section.intro ?? []),
     ...section.cards.slice(0, shown),
-    ...(section.cards.length > shown ? [omissionNotice(section.cards.length - shown), ""] : []),
+    ...(section.cards.length > shown
+      ? [(section.notice ?? omissionNotice)(section.cards.length - shown), ""]
+      : []),
   ].join("\n")
+  return text.endsWith("\n") ? text : `${text}\n`
+}
+
+/**
+ * How many of a class's cards fit in `allowance`, counting each as its own text
+ * plus the newline that separates it from the one before. `sectionText` joins
+ * the cards with a newline and the budget was reserved against the section's
+ * zero-card self, so charging that separator keeps the sum of the cards under
+ * the reservation and the body under `PR_BODY_LIMIT`.
+ */
+function fitCards(
+  section: CardSection,
+  from: number,
+  allowance: number,
+): { shown: number; spent: number } {
+  let shown = from
+  let spent = 0
+  while (shown < section.cards.length) {
+    const cost = section.cards[shown].length + 1
+    if (spent + cost > allowance) break
+    spent += cost
+    shown += 1
+  }
+  return { shown, spent }
+}
 
 /**
  * Water-filling: each class takes a fair share of what the classes before it
@@ -326,19 +359,16 @@ function cardsUnderBudget(sections: readonly CardSection[], budget: number): num
   const shown = sections.map(() => 0)
   let pool = budget
   sections.forEach((section, index) => {
-    const share = Math.floor(pool / (sections.length - index))
-    let spent = 0
-    while (shown[index] < section.cards.length) {
-      // `sectionText` joins the cards with a newline, so a shown card costs its
-      // own text plus the separator before it. The budget was reserved against
-      // the section's zero-card self, so charging the separator keeps the sum of
-      // the cards under it and the body under `PR_BODY_LIMIT`.
-      const cost = section.cards[shown[index]].length + 1
-      if (spent + cost > share || spent + cost > pool) break
-      spent += cost
-      shown[index] += 1
-    }
-    pool -= spent
+    const fitted = fitCards(section, 0, Math.floor(pool / (sections.length - index)))
+    shown[index] = fitted.shown
+    pool -= fitted.spent
+  })
+  // A narrow class returns most of its share, so the pool can still hold cards a
+  // wide class was cut for. Spend it on their omitted prefixes, in body order.
+  sections.forEach((section, index) => {
+    const fitted = fitCards(section, shown[index], pool)
+    shown[index] = fitted.shown
+    pool -= fitted.spent
   })
   return shown
 }
@@ -365,11 +395,21 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
     `- Renamed pages: ${delta.pageRenames.length}`,
     ...tokenSummary(context.tokenDrift),
   ]
-  if (pages.size)
-    head.push("", `By page: ${[...pages].map(([page, count]) => `${page} (${count})`).join(" · ")}`)
+  if (pages.size) {
+    const listed = [...pages].slice(0, PAGE_SUMMARY_LIMIT)
+    const more = pages.size - listed.length
+    head.push(
+      "",
+      `By page: ${listed.map(([page, count]) => `${page} (${count})`).join(" · ")}` +
+        (more ? ` · + ${more} more pages` : ""),
+    )
+  }
   head.push(...reviewInstructions(delta))
+  const tokenEntries = context.tokenDrift ? tokenDriftEntries(context.tokenDrift) : []
   const tail = [
-    ...renderTokenDrift(context.tokenDrift),
+    ...(context.tokenDrift && !tokenEntries.length
+      ? ["## Token drift", "", "None: the variables match the committed manifest.", ""]
+      : []),
     ...renderRulesAndComments(context.rulesDrift, context.commentDrift),
     "## Artifacts",
     "",
@@ -405,6 +445,17 @@ export function renderCataloguePrBody(context: CatalogueRenderContext): string {
           cardText(renderDriftNode(context, node, key, changedVariants)),
         ),
       })),
+    ...(tokenEntries.length
+      ? [
+          {
+            label: "Token drift",
+            intro: [tokenDriftIntro, ""],
+            // Entries stay adjacent lines, so they carry no closing blank line.
+            cards: tokenEntries,
+            notice: tokenOmissionNotice,
+          },
+        ]
+      : []),
   ]
   const headText = head.join("\n")
   const tailText = tail.join("\n")

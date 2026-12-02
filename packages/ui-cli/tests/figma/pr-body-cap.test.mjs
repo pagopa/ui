@@ -31,7 +31,7 @@ const card = (index) => ({
   ],
 })
 
-const context = (delta) => ({
+const context = (delta, tokenDrift = null) => ({
   workspace: { root: "/tmp" },
   inventory: { fileKey: "fixture" },
   registry: { bulkRules: [], entries: {} },
@@ -43,10 +43,22 @@ const context = (delta) => ({
   bulkByNode: new Map(),
   bulkByPage: new Map(),
   entries: {},
-  tokenDrift: null,
+  tokenDrift,
   rulesDrift: null,
   commentDrift: null,
 })
+
+const empty = {
+  added: [],
+  changed: [],
+  changedVariants: [],
+  renamed: [],
+  moved: [],
+  removed: [],
+  affected: [],
+  baseline: [],
+  pageRenames: [],
+}
 
 const body = (renamed) =>
   renderCataloguePrBody(
@@ -110,4 +122,69 @@ test("a renamed page is one card, and no node card repeats it", () => {
   assert.match(text, /- nodes on the page: 1/)
   assert.match(text, /ready for implementation/)
   assert.equal((text.match(/^### /gm) ?? []).length, 1)
+})
+
+/** A card too tall for a fair share once two classes compete for the budget. */
+const wideCard = (index) => ({ ...card(index), name: `Card ${index} ${"x".repeat(1_200)}` })
+
+const tokenDrift = (count) => ({
+  added: Array.from({ length: count }, (_, index) => ({
+    id: `VariableID:${index}`,
+    name: `Color/Icon/Entry${index}`,
+    type: "COLOR",
+    value: "#0033ff",
+  })),
+  changed: [],
+  renamed: [],
+  removed: [],
+  unmapped: [],
+  unreadable: [],
+})
+
+test("a class whose share went unspent gives it back to the wide class before it", () => {
+  const added = Array.from({ length: 33 }, (_, index) => wideCard(index))
+  const text = renderCataloguePrBody(context({ ...empty, added, changed: [card(999)] }))
+  assert.doesNotMatch(
+    text,
+    /more card\(s\) not shown/,
+    "the whole delta fits the budget, so the cap drops nothing",
+  )
+  assert.equal((text.match(/^### /gm) ?? []).length, added.length + 1)
+  assert.ok(
+    text.length <= GITHUB_BODY_LIMIT,
+    `body is ${text.length} characters, over the ${GITHUB_BODY_LIMIT} GitHub allows`,
+  )
+})
+
+test("the token drift entries are budgeted with the cards, and the cut names the record", () => {
+  const text = renderCataloguePrBody(context({ ...empty }, tokenDrift(3_000)))
+  assert.ok(
+    text.length <= GITHUB_BODY_LIMIT,
+    `body is ${text.length} characters, over the ${GITHUB_BODY_LIMIT} GitHub allows`,
+  )
+  assert.match(text, /## Token drift\n\nCompared with/)
+  assert.match(text, /- added: `Color\/Icon\/Entry0`[^\n]*\n- added: `Color\/Icon\/Entry1`/)
+  const omitted = Number(
+    text.match(
+      /- (\d+) more token drift entries not shown — `docs\/figma-drift\/token-drift\.json`/,
+    )?.[1],
+  )
+  assert.ok(omitted > 0, "the cap dropped entries, so the body has to say how many")
+  assert.match(text, /## Artifacts/)
+  assert.doesNotMatch(text, /\n{3,}/)
+})
+
+test("an empty token drift keeps the line that says so", () => {
+  const text = renderCataloguePrBody(context({ ...empty }, tokenDrift(0)))
+  assert.match(text, /## Token drift\n\nNone: the variables match the committed manifest\.\n/)
+})
+
+test("the page summary names forty pages and counts the rest", () => {
+  const added = Array.from({ length: 45 }, (_, index) => ({
+    ...card(index),
+    pageName: `• Page ${index}`,
+  }))
+  const text = renderCataloguePrBody(context({ ...empty, added }))
+  assert.match(text, /By page: [^\n]*· \+ 5 more pages/)
+  assert.doesNotMatch(text, /• Page 40 \(1\)/)
 })
