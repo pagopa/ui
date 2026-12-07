@@ -5,7 +5,7 @@
   "pages": [
     {
       "pageId": "1326:5181",
-      "pageName": "• Timeline",
+      "pageName": "• Timeline 🟠",
       "identities": [
         {
           "nodeId": "1326:5597",
@@ -363,7 +363,7 @@
     },
     {
       "pageId": "61:2777",
-      "pageName": "• Divider",
+      "pageName": "• Divider 🟢",
       "identities": [
         {
           "nodeId": "61:2786",
@@ -406,7 +406,7 @@
     },
     {
       "pageId": "1:24",
-      "pageName": "• Icon",
+      "pageName": "• Icon 🟢",
       "identities": [
         {
           "nodeId": "94:1982",
@@ -1590,7 +1590,7 @@
     },
     {
       "pageId": "1:21",
-      "pageName": "• Breadcrumb 🟠",
+      "pageName": "• Breadcrumb 🟢",
       "identities": [
         {
           "nodeId": "123:7768",
@@ -1620,7 +1620,7 @@
     },
     {
       "pageId": "1:25",
-      "pageName": "• Pagination",
+      "pageName": "• Pagination 🟢",
       "identities": [
         {
           "nodeId": "10169:11956",
@@ -1753,7 +1753,7 @@
     },
     {
       "pageId": "157:1196",
-      "pageName": "• Checkbox and Radio Button",
+      "pageName": "• Checkbox and Radio Button 🟠",
       "identities": [
         {
           "nodeId": "194:3654",
@@ -1922,7 +1922,7 @@
     },
     {
       "pageId": "295:1358",
-      "pageName": "• Switch",
+      "pageName": "• Switch 🟢",
       "identities": [
         {
           "nodeId": "295:1360",
@@ -2007,7 +2007,7 @@
     },
     {
       "pageId": "158:1199",
-      "pageName": "• Boxed Module",
+      "pageName": "• Boxed Module 🟠",
       "identities": [
         {
           "nodeId": "382:7813",
@@ -2042,7 +2042,7 @@
     },
     {
       "pageId": "369:5497",
-      "pageName": "• Text Field",
+      "pageName": "• Text Field 🟢",
       "identities": [
         {
           "nodeId": "417:11954",
@@ -2079,7 +2079,7 @@
     },
     {
       "pageId": "602:7181",
-      "pageName": "• Select",
+      "pageName": "• Select 🟢",
       "identities": [
         {
           "nodeId": "602:9417",
@@ -2101,7 +2101,7 @@
     },
     {
       "pageId": "617:19227",
-      "pageName": "• Drop Down",
+      "pageName": "• Drop Down 🟢",
       "identities": [
         {
           "nodeId": "610:33732",
@@ -2116,7 +2116,8 @@
           "name": "DropDown",
           "kind": "COMPONENT_SET",
           "inLibrary": true,
-          "decision": "shipped"
+          "decision": "pending",
+          "reason": "Figma delta 2026-12-07: queued by the drift refresh, the review decides"
         },
         {
           "nodeId": "3262:40787",
@@ -2130,7 +2131,7 @@
     },
     {
       "pageId": "604:10959",
-      "pageName": "• Identity Provider Module 🟠",
+      "pageName": "• Identity Provider Module 🟢",
       "identities": [
         {
           "nodeId": "604:22542",
@@ -2341,7 +2342,7 @@
     },
     {
       "pageId": "758:8859",
-      "pageName": "• Accordion 🟠",
+      "pageName": "• Accordion 🟢",
       "identities": [
         {
           "nodeId": "759:6399",
@@ -2355,7 +2356,7 @@
     },
     {
       "pageId": "759:7440",
-      "pageName": "• Drag & Drop",
+      "pageName": "• Drag & Drop 🟠",
       "identities": [
         {
           "nodeId": "760:7432",
@@ -2442,7 +2443,7 @@
     },
     {
       "pageId": "1042:14217",
-      "pageName": "• Dialog",
+      "pageName": "• Dialog 🟠",
       "identities": [
         {
           "nodeId": "1042:18133",
@@ -2545,7 +2546,7 @@
     },
     {
       "pageId": "1262:6072",
-      "pageName": "• Drawer",
+      "pageName": "• Drawer 🟠",
       "identities": [
         {
           "nodeId": "1278:6527",
@@ -2607,7 +2608,7 @@
     },
     {
       "pageId": "1298:4696",
-      "pageName": "• Header, Preheader",
+      "pageName": "• Header, Preheader ",
       "identities": [
         {
           "nodeId": "1298:5209",
@@ -2721,7 +2722,7 @@
     },
     {
       "pageId": "1137:25092",
-      "pageName": "• Stepper",
+      "pageName": "• Stepper ",
       "identities": [
         {
           "nodeId": "1137:26377",
@@ -2782,7 +2783,7 @@
     },
     {
       "pageId": "1322:6627",
-      "pageName": "• Table",
+      "pageName": "• Table 🟠",
       "identities": [
         {
           "nodeId": "1337:73971",
@@ -2956,7 +2957,7 @@
     },
     {
       "pageId": "8049:39180",
-      "pageName": "• Date picker",
+      "pageName": "• Date picker ",
       "identities": [
         {
           "nodeId": "8049:39452",
@@ -2999,7 +3000,7 @@
     },
     {
       "pageId": "9927:36949",
-      "pageName": "• Popover 🚧",
+      "pageName": "• Popover ❓",
       "identities": [
         {
           "nodeId": "9927:36954",
