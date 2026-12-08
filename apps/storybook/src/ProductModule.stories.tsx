@@ -13,14 +13,20 @@ import { SourceFrame } from "./support/source-frame"
 import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const callerAction = fn()
+const sourceAction = { label: "Aggiorna documenti", onClick: fn() }
 
 const meta = {
   title: "Components/Composites/ProductModule",
   component: ProductModule,
   args: {
-    name: "Product title",
+    title: "Product title",
     description: "Descrizione",
-    status: "Predefinito",
+    avatar: <Avatar alt="" size="small" aria-hidden="true" />,
+    chips: (
+      <Chip size="compact" className="pui:max-w-full pui:min-w-0">
+        <span className="pui:min-w-0 pui:break-words">Predefinito</span>
+      </Chip>
+    ),
     value: "product",
     variant: "radio",
   },
@@ -30,9 +36,6 @@ const meta = {
     selected: { control: "boolean" },
     onSelect: { control: false },
     action: { control: false },
-    onOpen: { control: false },
-    status: { control: "text" },
-    actionLabel: { control: "text" },
     variant: { control: "radio", options: ["radio", "action"] },
   },
   parameters: {
@@ -45,7 +48,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Product row with caller-owned `title`, `avatar`, `chips` and `action`. A title-only row stays inert; `selected`/`onSelect` retain the standalone controlled radio and `selectName` its native form name. The existing `name`/`status` composition keeps its default artwork and participates in a caller-owned RadioGroup, or uses `variant="action"`/`onOpen`. Both forms preserve native labels, source radio/cached artwork and content-driven reflow.',
+          'Product row with caller-owned `title`, `avatar`, `chips` and `action`. A title-only row stays inert. Use `selected` and `onSelect` for a standalone controlled radio, with `selectName` as its native form name. Inside a caller-owned RadioGroup, set `variant="radio"` and give each row a distinct `value`. To migrate an older row, pass `title` in place of `name`, compose status in `chips`, and move the action label and `onOpen` handler into `action`.',
       },
     },
   },
@@ -83,11 +86,12 @@ export const Playground: Story = {
 }
 
 export const WithAction: Story = {
-  args: { variant: "action", onOpen: fn() },
+  args: { variant: "action", action: sourceAction },
   play: async ({ args, canvasElement }) => {
+    sourceAction.onClick.mockClear()
     const action = within(canvasElement).getByRole("button", { name: "Aggiorna documenti" })
     await userEvent.click(action)
-    await expect(args.onOpen).toHaveBeenCalledTimes(1)
+    await expect(args.action?.onClick).toHaveBeenCalledTimes(1)
     action.blur()
   },
   render: renderAction("desktop"),
@@ -99,7 +103,7 @@ export const RadioMobile: Story = {
 }
 
 export const ActionMobile: Story = {
-  args: { variant: "action", onOpen: fn() },
+  args: { variant: "action", action: sourceAction },
   render: renderAction("mobile"),
 }
 
@@ -109,7 +113,7 @@ export const RadioFormBehavior: Story = {
       <form aria-label="Selezione prodotto" className="pui:grid pui:w-full pui:min-w-0 pui:gap-3">
         <RadioGroup className="pui:min-w-0" legend="Prodotti" name="products" defaultValue="first">
           <ProductModule {...args} value="first" />
-          <ProductModule {...args} title={undefined} name="Second product" value="second" />
+          <ProductModule {...args} title="Second product" value="second" />
         </RadioGroup>
         <div className="pui:flex pui:flex-wrap pui:gap-2">
           <Button type="submit" size="sm">

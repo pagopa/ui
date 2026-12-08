@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { cn } from "@/lib/cn"
-import { Default as AccountBalanceIcon } from "@/components/icons/generated/account-balance"
 import { Down as ChevronDownIcon, Up as ChevronUpIcon } from "@/components/icons/generated/chevron"
 import {
   Select,
@@ -53,7 +52,7 @@ export interface MultiSelectFieldProps
   name?: string
   /** Source header command of the chooser (e.g. "Nuovo"). */
   action?: ChoiceAction
-  /** Icon shown with the value; pass `null` to remove the default icon. */
+  /** Optional decorative icon shown with the value. */
   leadingIcon?: React.ReactNode
   /** ClassName applied to the field's root grid. */
   className?: string
@@ -74,7 +73,7 @@ function MultiSelectField({
   disabled,
   name,
   action,
-  leadingIcon = <AccountBalanceIcon size={24} />,
+  leadingIcon,
   "aria-describedby": ariaDescribedBy,
   className,
   ref,

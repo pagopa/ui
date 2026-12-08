@@ -90,6 +90,28 @@ function chipLabels() {
     .filter((label) => label.length > 0)
 }
 
+test("a controlled autocomplete replaces a stale query without remounting the input", () => {
+  const field = (value: string) => (
+    <React.StrictMode>
+      <Autocomplete label="Comune" value={value} options={options} />
+    </React.StrictMode>
+  )
+  render(field("roma"))
+  const input = container.querySelector<HTMLInputElement>("input[role='combobox']")
+  if (!input) throw new Error("Expected the field's input")
+  expect(input.value).toBe("Roma")
+
+  type(input, "rom")
+  render(field("roma"))
+  expect(input.value).toBe("rom")
+
+  render(field("milano"))
+  expect(input.value).toBe("Milano")
+  render(field("roma"))
+  expect(input.value).toBe("Roma")
+  expect(container.querySelector("input[role='combobox']")).toBe(input)
+})
+
 test("a form reset clears the field's filter text and restores its default selection", async () => {
   render(
     <form aria-label="Ricerca comuni">

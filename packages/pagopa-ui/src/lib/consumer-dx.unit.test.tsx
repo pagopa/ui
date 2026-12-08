@@ -127,7 +127,7 @@ test("lands the caller's className on the product module root in every variant",
   const variants = [
     <ProductModule key="action" title="Carta" action={{ label: "Attiva" }} className="probe" />,
     <ProductModule key="radio" title="Carta" onSelect={() => undefined} className="probe" />,
-    <ProductModule key="legacy" name="Carta" className="probe" />,
+    <ProductModule key="read-only" title="Carta" className="probe" />,
   ]
 
   for (const element of variants) {

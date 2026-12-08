@@ -1,36 +1,23 @@
-## Text
-
-The row renders two shapes. With a `title` it is the payment-method row: the
-caller supplies `title`, `description`, an optional `suggestion` and
-`actionLabel`, and the trailing control comes from `onAction`. Without a `title`
-it is the compatibility payment-data composition, whose labels are the
-dictionary keys of `messages.checkoutModule`:
-
-| Prop                | Default key                        | Rendered as                                                  |
-| ------------------- | ---------------------------------- | ------------------------------------------------------------ |
-| `legacyTitle`       | `checkoutModule.legacyTitle`       | Heading of the payment-data block                            |
-| `legacyDescription` | `checkoutModule.legacyDescription` | Supporting copy, when `description` and `creditor` are unset |
-| `legacySuggestion`  | `checkoutModule.legacySuggestion`  | Recommendation line                                          |
-| `amountLabel`       | `checkoutModule.amountLabel`       | Label of the amount row                                      |
-| `noticeCodeLabel`   | `checkoutModule.noticeCodeLabel`   | Label of the notice-code row                                 |
-| `continueLabel`     | `checkoutModule.continueLabel`     | Text of the legacy continue action                           |
-| `editLabel`         | `checkoutModule.editLabel`         | Accessible name of the legacy edit action                    |
+`CheckoutModule` is a payment-method row. Pass a `title` and, if needed, a
+`brand`, `description`, or `suggestion`. To render an action, supply both its
+visible `actionLabel` and its `onAction` handler. `loading` replaces the row
+with placeholders and keeps the region named after the title.
 
 ```tsx
 <CheckoutModule
-  amount="45,00 €"
-  creditor="Comune di Roma"
-  noticeCode="3020 1234 5678 9012 34"
-  amountLabel="Totale dovuto"
-  noticeCodeLabel="Codice avviso pagoPA"
-  continueLabel="Prosegui"
-  editLabel="Correggi i dati"
-  onEdit={edit}
-  onContinue={pay}
+  title="Dati di pagamento"
+  brand={<PaymentProviderLogos brand="paypal" />}
+  description="Comune di Roma"
+  suggestion="Suggerito perché sei già cliente"
+  actionLabel="Prosegui"
+  onAction={pay}
 />
 ```
 
-Each prop replaces its default rather than joining it, so an app that already
-localizes its own labels passes all of them and needs no message override. The
-labelled rows stay associated with their values: the label is a definition term,
-not a placeholder that disappears once the value is filled.
+When migrating an older row, move `legacyTitle`, `legacyDescription` (or
+`creditor`), and `legacySuggestion` to the corresponding props above. Move
+`onContinue` or `onEdit` and its label to `onAction` and `actionLabel`. Supply the
+brand explicitly if needed. Render the amount and notice code as adjacent
+payment details, for example in a `<dl>` with caller-owned labels. The old
+`messages.checkoutModule` overrides become text props on the row or copy in
+those adjacent details.

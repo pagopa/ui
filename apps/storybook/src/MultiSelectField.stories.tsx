@@ -5,6 +5,7 @@ import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
 import { expectFocusContrast, focusWithKeyboard } from "./support/a11y-contract"
 
 import { MultiSelectField } from "@/components/inputs/multi-select-field"
+import { Default as AccountBalanceIcon } from "@/components/icons/generated/account-balance"
 
 const serviceOptions = [
   { value: "tributi", label: "Tributi locali" },
@@ -45,6 +46,7 @@ type Story = StoryObj<typeof meta>
 
 // Source frame: 274x48 (`617:19990`). The story carries the source width.
 export const Playground: Story = {
+  args: { leadingIcon: <AccountBalanceIcon size={24} /> },
   // Reflow exemption debt, tracked in https://github.com/pagopa/ui/issues/192.
   parameters: { a11yContract: { reflow: false } },
   render: (args) => (

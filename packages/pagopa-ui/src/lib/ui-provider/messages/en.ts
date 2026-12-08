@@ -17,24 +17,11 @@ export const enMessages: Messages = {
   attachmentModule: {
     downloadLabel: "Download",
   },
-  checkoutModule: {
-    legacyTitle: "Payment data",
-    legacyDescription: "Description",
-    legacySuggestion: "Suggested because you are already a customer",
-    noticeCodeLabel: "Notice code",
-    amountLabel: "Amount",
-    continueLabel: "Continue",
-    editLabel: "Edit",
-  },
   identityProviderPicker: {
     closeLabel: "Close",
   },
   paymentModule: {
     downloadLabel: "Download",
-  },
-  productModule: {
-    actionLabel: "Update documents",
-    legacyStatusLabel: "Default",
   },
   avatar: {
     statusLabel: (status) => `Status: ${avatarStatusLabels[status]}`,

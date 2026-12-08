@@ -29,8 +29,8 @@ reads them once, and the native `required` attribute still carries the constrain
 
 ## Autocomplete
 
-`leadingIcon` keeps the default decorative `account_balance` artwork and accepts a
-caller's node (pass `null` to remove it). A filled enabled field shows the clear
+The field has no leading icon by default. Pass `leadingIcon` to add decorative
+artwork. A filled enabled field shows the clear
 control and a disabled filled field keeps the arrow. The clear control keeps focus on
 the input after it empties the field. `ref` points at the input, and `className` and
 the standard attributes of a `div` land on the field's root, so the caller can focus,
