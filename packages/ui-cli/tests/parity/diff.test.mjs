@@ -567,6 +567,29 @@ test("spacing deltas classify against the space scale and color deltas resolve t
   const bg = result.deltas.find((item) => item.path === "field.background")
   assert.equal(bg?.token?.kind, "token")
   assert.match(bg?.token?.name ?? "", /^Color\//)
+
+  // A paint the designer bound to a variable says so on the delta and on the
+  // note, next to the hex the value-only comparison would have stopped at.
+  assert.equal(bg?.bound, undefined)
+
+  const boundField = {
+    type: "FRAME",
+    box: { width: 200, height: 48 },
+    layout: { mode: "HORIZONTAL", gap: 8, padding: [16, 16, 16, 16] },
+    fills: ["#0b3ee3"],
+    bound: { fills: ["Color/Icon/Action"] },
+  }
+  const boundResult = compare({ index, sources: { field: boundField }, probe })
+  const boundBg = boundResult.deltas.find((item) => item.path === "field.background")
+  assert.equal(boundBg?.token?.kind, "token")
+  assert.equal(boundBg?.bound, "Color/Icon/Action")
+
+  const matchingProbe = {
+    subjects: { field: { box: { width: 200, height: 48 }, background: "rgb(11, 62, 227)" } },
+  }
+  const matching = compare({ index, sources: { field: boundField }, probe: matchingProbe })
+  const paintedNote = matching.notes.find((item) => item.path === "field.background")
+  assert.equal(paintedNote?.note, "#0b3ee3 (bound: Color/Icon/Action)")
   assert.equal(classify(index, "color", "#123456").kind, "inline")
 
   // Translucent 8-digit tokens (e.g. overlays and opacity ramps) match rgba()

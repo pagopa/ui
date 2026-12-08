@@ -25,11 +25,16 @@ export const SNAPSHOT_PATH = ".figma/live-rest.json"
 export const SCHEMA_VERSION = 1
 export type SourceOrigin = "input" | "snapshot"
 
+type VariableAlias = { type?: string; id?: string }
+
 type Paint = {
   type?: string
   visible?: boolean
   opacity?: number
   color?: { r: number; g: number; b: number; a?: number }
+  // The variable the paint's colour is bound to. Figma writes it on the paint,
+  // next to the value it produced.
+  boundVariables?: { color?: VariableAlias }
 }
 
 type TextStyle = {
@@ -64,6 +69,13 @@ export type RawNode = {
   layoutSizingVertical?: string
   characters?: string
   style?: TextStyle
+  // The node-level form: `fills`, `strokes` and `textRangeFills` as arrays of
+  // aliases, used when a paint carries no binding of its own.
+  boundVariables?: {
+    fills?: Array<VariableAlias | null>
+    strokes?: Array<VariableAlias | null>
+    textRangeFills?: Array<VariableAlias | null>
+  }
 }
 
 // Figma REST writes `null` for an optional style, layout or paint field it has
@@ -87,6 +99,11 @@ const optionalBox = z
   .nullish()
   .transform((value) => value ?? undefined)
 
+const VariableAliasSchema = z.looseObject({
+  type: optionalString,
+  id: optionalString,
+})
+
 const PaintSchema = z.looseObject({
   type: optionalString,
   visible: optionalBoolean,
@@ -94,6 +111,7 @@ const PaintSchema = z.looseObject({
     .looseObject({ r: z.number(), g: z.number(), b: z.number() })
     .nullish()
     .transform((value) => value ?? undefined),
+  boundVariables: z.looseObject({ color: VariableAliasSchema.optional() }).optional(),
 })
 
 const RawNodeSchema: z.ZodType<RawNode> = z.lazy(() =>
@@ -119,6 +137,13 @@ const RawNodeSchema: z.ZodType<RawNode> = z.lazy(() =>
     layoutSizingHorizontal: optionalString,
     layoutSizingVertical: optionalString,
     characters: optionalString,
+    boundVariables: z
+      .looseObject({
+        fills: z.array(VariableAliasSchema.nullable()).optional(),
+        strokes: z.array(VariableAliasSchema.nullable()).optional(),
+        textRangeFills: z.array(VariableAliasSchema.nullable()).optional(),
+      })
+      .optional(),
     style: z
       .looseObject({
         fontSize: optionalNumber,
@@ -169,6 +194,19 @@ export type SpecNode = {
     | undefined
   strokes: Array<{ width: number; color: string | undefined }> | undefined
   fills: Array<string | undefined> | undefined
+  /**
+   * The Figma variable each comparable paint is bound to, named through the
+   * token snapshot and aligned with the `fills` / `strokes` indexes. Absent when
+   * no paint is bound: a spec read without a token snapshot is the same spec the
+   * value-only comparison always produced.
+   */
+  bound?:
+    | {
+        fills?: Array<string | undefined>
+        strokes?: Array<string | undefined>
+        color?: string
+      }
+    | undefined
   text:
     | {
         characters: string | undefined
@@ -297,40 +335,95 @@ function layoutOf(node: RawNode): SpecNode["layout"] {
   return layout
 }
 
-function strokesOf(node: RawNode): SpecNode["strokes"] {
-  const strokes = (node.strokes ?? []).filter((paint) => paint.visible !== false)
-  if (!strokes.length) return undefined
-  return strokes.map((paint) => ({
-    width: node.strokeWeight ?? 1,
-    color: paint.type === "SOLID" ? hexOf(paint) : paint.type,
-  }))
+// The variable a paint is bound to, as the node writes it: on the paint itself
+// where Figma recorded it there, and on the node's list by position otherwise.
+// `textRangeFills` is read only as a text colour's fallback, never by index.
+type PaintList = "fills" | "strokes"
+
+function boundId(node: RawNode, list: PaintList, index: number): string | undefined {
+  const paint = (list === "strokes" ? node.strokes : node.fills)?.[index]
+  return paint?.boundVariables?.color?.id ?? node.boundVariables?.[list]?.[index]?.id
 }
 
-function fillsOf(node: RawNode): SpecNode["fills"] {
-  const fills = (node.fills ?? []).filter(
-    (paint) => paint.visible !== false && paint.type === "SOLID",
+// The indices of the paints the spec keeps, so a binding stays aligned with the
+// array the comparison reads (`fills[0]`, `strokes[0]`).
+function keptBounds(
+  node: RawNode,
+  list: PaintList,
+  indices: number[],
+  name: (id: string) => string | undefined,
+): Array<string | undefined> | undefined {
+  const named = indices.map((index) => {
+    const id = boundId(node, list, index)
+    return id ? name(id) : undefined
+  })
+  return named.some(Boolean) ? named : undefined
+}
+
+function strokesOf(
+  node: RawNode,
+  name?: (id: string) => string | undefined,
+): { strokes: SpecNode["strokes"]; bound: Array<string | undefined> | undefined } {
+  const all = node.strokes ?? []
+  const indices = all.flatMap((paint, index) => (paint.visible !== false ? [index] : []))
+  if (!indices.length) return { strokes: undefined, bound: undefined }
+  return {
+    strokes: indices.map((index) => {
+      const paint: Paint = all[index] ?? {}
+      return {
+        width: node.strokeWeight ?? 1,
+        color: paint.type === "SOLID" ? hexOf(paint) : paint.type,
+      }
+    }),
+    bound: name ? keptBounds(node, "strokes", indices, name) : undefined,
+  }
+}
+
+function fillsOf(
+  node: RawNode,
+  name?: (id: string) => string | undefined,
+): { fills: SpecNode["fills"]; bound: Array<string | undefined> | undefined } {
+  const all = node.fills ?? []
+  const indices = all.flatMap((paint, index) =>
+    paint.visible !== false && paint.type === "SOLID" ? [index] : [],
   )
-  return fills.length ? fills.map(hexOf) : undefined
+  if (!indices.length) return { fills: undefined, bound: undefined }
+  return {
+    fills: indices.map((index) => hexOf(all[index])),
+    bound: name ? keptBounds(node, "fills", indices, name) : undefined,
+  }
 }
 
-function textOf(node: RawNode): SpecNode["text"] {
-  if (node.type !== "TEXT") return undefined
+function textOf(
+  node: RawNode,
+  name?: (id: string) => string | undefined,
+): { text: SpecNode["text"]; bound: string | undefined } {
+  if (node.type !== "TEXT") return { text: undefined, bound: undefined }
   const style = node.style ?? {}
   const lineHeight =
     style.lineHeightPx ??
     (style.lineHeightPercentFontSize != null && style.fontSize != null
       ? round2((style.lineHeightPercentFontSize / 100) * style.fontSize)
       : undefined)
+  const fills = node.fills ?? []
+  // The face the text draws with is the first visible solid fill, which is the
+  // same index its binding is recorded at.
+  const face = fills.findIndex((paint) => paint.visible !== false && paint.type === "SOLID")
+  const id =
+    face < 0
+      ? undefined
+      : (boundId(node, "fills", face) ?? node.boundVariables?.textRangeFills?.[0]?.id)
   return {
-    characters: node.characters,
-    fontSize: style.fontSize,
-    lineHeight,
-    weight: style.fontWeight,
-    cssWeight: cssWeight(style.fontWeight),
-    styleName: style.fontPostScriptName ?? style.fontStyle,
-    color: hexOf(
-      (node.fills ?? []).find((paint) => paint.visible !== false && paint.type === "SOLID"),
-    ),
+    text: {
+      characters: node.characters,
+      fontSize: style.fontSize,
+      lineHeight,
+      weight: style.fontWeight,
+      cssWeight: cssWeight(style.fontWeight),
+      styleName: style.fontPostScriptName ?? style.fontStyle,
+      color: hexOf(fills[face]),
+    },
+    bound: id ? name?.(id) : undefined,
   }
 }
 
@@ -356,10 +449,22 @@ function sizingOf(node: RawNode): SpecNode["sizing"] {
 // element measured from the same origin (the `compareOffset` contract).
 export function nodeSpec(
   node: RawNode,
-  { depth = 2, origin }: { depth?: number; origin?: { x: number; y: number } } = {},
+  {
+    depth = 2,
+    origin,
+    name,
+  }: {
+    depth?: number
+    origin?: { x: number; y: number }
+    /** Names a bound variable id; no name means the binding is not read. */
+    name?: (id: string) => string | undefined
+  } = {},
 ): SpecNode {
   const box = node.absoluteBoundingBox
   const root = origin ?? (box ? { x: box.x, y: box.y } : undefined)
+  const strokes = strokesOf(node, name)
+  const fills = fillsOf(node, name)
+  const text = textOf(node, name)
   const spec: SpecNode = {
     schemaVersion: SCHEMA_VERSION,
     nodeId: node.id,
@@ -371,13 +476,19 @@ export function nodeSpec(
     visible: visibilityOf(node),
     sizing: sizingOf(node),
     layout: layoutOf(node),
-    strokes: strokesOf(node),
-    fills: fillsOf(node),
-    text: textOf(node),
+    strokes: strokes.strokes,
+    fills: fills.fills,
+    text: text.text,
   }
+  const bound = {
+    ...(fills.bound ? { fills: fills.bound } : {}),
+    ...(strokes.bound ? { strokes: strokes.bound } : {}),
+    ...(text.bound ? { color: text.bound } : {}),
+  }
+  if (Object.keys(bound).length) spec.bound = bound
   if (depth > 0 && node.children?.length) {
     spec.children = node.children.map((child) =>
-      nodeSpec(child, { depth: depth - 1, origin: root }),
+      nodeSpec(child, { depth: depth - 1, origin: root, ...(name ? { name } : {}) }),
     )
   }
   return spec

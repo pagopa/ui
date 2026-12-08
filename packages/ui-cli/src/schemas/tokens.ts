@@ -98,6 +98,9 @@ export const TokenSnapshotSchema = z.looseObject({
     })
     .optional(),
   ids: z.record(z.string(), z.unknown()).optional(),
+  // Every variable id the file publishes, named: the reverse of the manifest,
+  // which is keyed by name.
+  variableNames: z.record(z.string(), z.string()).optional(),
   variables: z.record(z.string(), TokenValueSchema),
   foundations: z.record(z.string(), z.unknown()).optional(),
   unresolved: z.record(z.string(), z.unknown()).optional(),

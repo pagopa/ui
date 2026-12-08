@@ -88,6 +88,62 @@ test("the source spec carries the geometry, layout and type a diff needs", () =>
   assert.equal(titles[0].text.color, "#0e0f13")
 })
 
+// A paint is a hex and the variable a designer bound it to. The value-only
+// spec drops the second half; a spec read with a namer keeps it, per paint and
+// aligned with the index the diff compares.
+test("a bound paint carries the variable the token snapshot names", () => {
+  const project = loadExport(workspace, FIXTURE)
+  const names = new Map([
+    ["VariableID:60:3367", "Color/Surface/Surface subtle"],
+    ["VariableID:61:3105", "Color/Icon/Action"],
+    ["VariableID:61:3093", "Color/Text/Heading"],
+  ])
+  const name = (id) => names.get(id)
+  const spec = nodeSpec(sourceNode(project, "749:5865"), { depth: 3, name })
+  assert.equal(spec.fills[0], "#f4f5f8")
+  assert.equal(spec.bound.fills[0], "Color/Surface/Surface subtle")
+  const button = namedLeaves(spec, "Button")[0]
+  assert.equal(button.bound.fills[0], "Color/Icon/Action")
+  const title = namedLeaves(spec, "Title")[0]
+  assert.equal(title.bound.color, "Color/Text/Heading")
+})
+
+test("a spec read without a namer is the spec the comparison always produced", () => {
+  const project = loadExport(workspace, FIXTURE)
+  const plain = nodeSpec(sourceNode(project, "749:5865"), { depth: 3 })
+  assert.equal("bound" in plain, false)
+  assert.equal("bound" in plain.children[0], false)
+})
+
+// The two forms Figma writes a binding in: on the paint, and on the node's list
+// by position. A hidden paint before a visible one must not shift the index.
+test("a binding is read from the paint, from the node list, and stays aligned", () => {
+  const alias = (id) => ({ type: "VARIABLE_ALIAS", id })
+  const node = {
+    id: "1:1",
+    name: "Probe",
+    type: "FRAME",
+    fills: [
+      { type: "SOLID", visible: false, color: { r: 1, g: 0, b: 0 } },
+      {
+        type: "SOLID",
+        color: { r: 0, g: 0, b: 1 },
+        boundVariables: { color: alias("VariableID:1:2") },
+      },
+    ],
+    strokes: [{ type: "SOLID", color: { r: 0, g: 0, b: 0 } }],
+    boundVariables: { strokes: [alias("VariableID:1:3")] },
+  }
+  const names = new Map([
+    ["VariableID:1:2", "Color/Icon/Action"],
+    ["VariableID:1:3", "Color/Neutrals/Black"],
+  ])
+  const spec = nodeSpec(node, { depth: 0, name: (id) => names.get(id) })
+  assert.deepEqual(spec.fills, ["#0000ff"])
+  assert.deepEqual(spec.bound.fills, ["Color/Icon/Action"])
+  assert.deepEqual(spec.bound.strokes, ["Color/Neutrals/Black"])
+})
+
 // The two review-only facts the diff skips: a hidden layer the tree still
 // lists, and the hug/fill sizing of each axis.
 test("the spec carries visibility and per-axis sizing", () => {
