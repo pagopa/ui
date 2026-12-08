@@ -1,3 +1,19 @@
+## 0.1.16 (2026-12-08)
+
+### 🚀 Features
+
+- feat(api)!: drop the legacy composite props, the specimen default icons and the render-time state sync ([#246](https://github.com/pagopa/ui/pull/246), [#245](https://github.com/pagopa/ui/issues/245))
+
+### 🩹 Fixes
+
+- fix(dropdown): stack the single-choice chip under the description ([#240](https://github.com/pagopa/ui/pull/240))
+- chore(catalogue): record the Alert capture scope so the parity diagnostic compares the Playground story ([#244](https://github.com/pagopa/ui/pull/244))
+
+### ❤️ Thank You
+
+- Danilo Spinelli @gunzip
+- gunzip
+
 ## 0.1.15 (2026-11-30)
 
 ### 🚀 Features
