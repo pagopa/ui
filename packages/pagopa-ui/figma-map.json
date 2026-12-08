@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "syncedAt": "2026-11-30",
+  "syncedAt": "2026-12-07",
   "nodes": {
     "50:1700": {
       "figma": "White Template",
@@ -15,7 +15,7 @@
     },
     "61:2786": {
       "figma": "Divider",
-      "page": "• Divider ",
+      "page": "• Divider 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -49,7 +49,7 @@
     },
     "94:1982": {
       "figma": "category",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -59,7 +59,7 @@
     },
     "94:1997": {
       "figma": "supervised_user_circle",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -69,7 +69,7 @@
     },
     "94:2021": {
       "figma": "person",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -79,7 +79,7 @@
     },
     "94:2036": {
       "figma": "mail",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -89,7 +89,7 @@
     },
     "94:2057": {
       "figma": "settings",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -99,7 +99,7 @@
     },
     "94:2072": {
       "figma": "vpn_key",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -109,7 +109,7 @@
     },
     "94:2093": {
       "figma": "view_sidebar",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -119,7 +119,7 @@
     },
     "94:2106": {
       "figma": "menu_book",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -129,7 +129,7 @@
     },
     "95:680": {
       "figma": "content_copy",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -139,7 +139,7 @@
     },
     "95:1620": {
       "figma": "edit",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -149,7 +149,7 @@
     },
     "95:1691": {
       "figma": "lock",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -159,7 +159,7 @@
     },
     "96:621": {
       "figma": "filter",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -169,7 +169,7 @@
     },
     "96:628": {
       "figma": "adf_scanner",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -179,7 +179,7 @@
     },
     "96:668": {
       "figma": "check_box",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -189,7 +189,7 @@
     },
     "96:671": {
       "figma": "radio_button",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -199,7 +199,7 @@
     },
     "96:686": {
       "figma": "visibility",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -209,7 +209,7 @@
     },
     "96:708": {
       "figma": "keep",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -219,7 +219,7 @@
     },
     "96:722": {
       "figma": "backspace",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -229,7 +229,7 @@
     },
     "98:668": {
       "figma": "close",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -239,7 +239,7 @@
     },
     "98:675": {
       "figma": "help",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -249,7 +249,7 @@
     },
     "98:697": {
       "figma": "add",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -259,7 +259,7 @@
     },
     "98:704": {
       "figma": "search",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -269,7 +269,7 @@
     },
     "98:711": {
       "figma": "mode_off_on",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -279,7 +279,7 @@
     },
     "98:718": {
       "figma": "block",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -289,7 +289,7 @@
     },
     "98:737": {
       "figma": "more_vert",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -299,7 +299,7 @@
     },
     "98:738": {
       "figma": "menu",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -309,7 +309,7 @@
     },
     "98:871": {
       "figma": "chevron",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -319,7 +319,7 @@
     },
     "98:878": {
       "figma": "history",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -329,7 +329,7 @@
     },
     "98:919": {
       "figma": "arrow",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -339,7 +339,7 @@
     },
     "98:932": {
       "figma": "logout",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -349,7 +349,7 @@
     },
     "98:933": {
       "figma": "login",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -359,7 +359,7 @@
     },
     "98:952": {
       "figma": "exit_to_app",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -369,7 +369,7 @@
     },
     "98:965": {
       "figma": "download",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -379,7 +379,7 @@
     },
     "98:966": {
       "figma": "upload",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -389,7 +389,7 @@
     },
     "98:973": {
       "figma": "ios_share",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -399,7 +399,7 @@
     },
     "98:980": {
       "figma": "share",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -409,7 +409,7 @@
     },
     "98:987": {
       "figma": "open_in_new",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -419,7 +419,7 @@
     },
     "98:994": {
       "figma": "cached",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -429,7 +429,7 @@
     },
     "98:1001": {
       "figma": "call_split",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -439,7 +439,7 @@
     },
     "98:1016": {
       "figma": "unfold",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -449,7 +449,7 @@
     },
     "98:1065": {
       "figma": "check_circle",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -459,7 +459,7 @@
     },
     "98:1152": {
       "figma": "info",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -469,7 +469,7 @@
     },
     "98:1153": {
       "figma": "warning",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -479,7 +479,7 @@
     },
     "98:1154": {
       "figma": "report",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -489,7 +489,7 @@
     },
     "98:1155": {
       "figma": "cancel",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -499,7 +499,7 @@
     },
     "98:1158": {
       "figma": "check",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -509,7 +509,7 @@
     },
     "98:1162": {
       "figma": "error",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -519,7 +519,7 @@
     },
     "98:1252": {
       "figma": "forum",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -529,7 +529,7 @@
     },
     "98:1253": {
       "figma": "chat",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -539,7 +539,7 @@
     },
     "98:1254": {
       "figma": "mark_email_unread",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -549,7 +549,7 @@
     },
     "98:1257": {
       "figma": "favorite",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -559,7 +559,7 @@
     },
     "98:1258": {
       "figma": "kid_star",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -569,7 +569,7 @@
     },
     "98:1271": {
       "figma": "inbox",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -579,7 +579,7 @@
     },
     "98:1290": {
       "figma": "attach_email",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -589,7 +589,7 @@
     },
     "98:1297": {
       "figma": "feedback",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -599,7 +599,7 @@
     },
     "98:1300": {
       "figma": "inventory_2",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -609,7 +609,7 @@
     },
     "98:1351": {
       "figma": "photo",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -619,7 +619,7 @@
     },
     "99:616": {
       "figma": "receipt_long",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -629,7 +629,7 @@
     },
     "99:623": {
       "figma": "folder",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -639,7 +639,7 @@
     },
     "99:630": {
       "figma": "news",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -649,7 +649,7 @@
     },
     "99:637": {
       "figma": "verified",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -659,7 +659,7 @@
     },
     "99:644": {
       "figma": "picture_as_pdf",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -669,7 +669,7 @@
     },
     "99:666": {
       "figma": "account_balance",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -679,7 +679,7 @@
     },
     "99:673": {
       "figma": "id_card",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -689,7 +689,7 @@
     },
     "99:781": {
       "figma": "Media logos",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -699,7 +699,7 @@
     },
     "99:2068": {
       "figma": "hourglass_top",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -709,7 +709,7 @@
     },
     "99:2075": {
       "figma": "schedule",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -719,7 +719,7 @@
     },
     "99:2082": {
       "figma": "event",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -729,7 +729,7 @@
     },
     "99:2089": {
       "figma": "gpp_bad",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -739,7 +739,7 @@
     },
     "99:2096": {
       "figma": "verified_user",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -749,7 +749,7 @@
     },
     "99:2110": {
       "figma": "privacy_tip",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -759,7 +759,7 @@
     },
     "99:2117": {
       "figma": "notifications_active",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -769,7 +769,7 @@
     },
     "99:2124": {
       "figma": "keyboard_hide",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -779,7 +779,7 @@
     },
     "99:2131": {
       "figma": "call",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -789,7 +789,7 @@
     },
     "99:2138": {
       "figma": "qr_code",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -799,7 +799,7 @@
     },
     "99:2145": {
       "figma": "bug_report",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -809,7 +809,7 @@
     },
     "99:2152": {
       "figma": "delete",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -819,7 +819,7 @@
     },
     "99:2159": {
       "figma": "sell",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -829,7 +829,7 @@
     },
     "99:2166": {
       "figma": "leaderboard",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -839,7 +839,7 @@
     },
     "99:2173": {
       "figma": "wand_shine",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -849,7 +849,7 @@
     },
     "99:2180": {
       "figma": "auto_awesome_mosaic",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -859,7 +859,7 @@
     },
     "99:2187": {
       "figma": "bolt",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -869,7 +869,7 @@
     },
     "99:2194": {
       "figma": "language",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -879,7 +879,7 @@
     },
     "99:2201": {
       "figma": "fingerprint",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -889,7 +889,7 @@
     },
     "99:2208": {
       "figma": "attach_file",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -899,7 +899,7 @@
     },
     "99:2215": {
       "figma": "shopping_cart",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -909,7 +909,7 @@
     },
     "99:2222": {
       "figma": "mobile_2",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -919,7 +919,7 @@
     },
     "99:2229": {
       "figma": "emoji_objects",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -929,7 +929,7 @@
     },
     "99:2248": {
       "figma": "touch_app",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -939,7 +939,7 @@
     },
     "99:2249": {
       "figma": "swipe",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -949,7 +949,7 @@
     },
     "99:2250": {
       "figma": "swipe_down",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -959,7 +959,7 @@
     },
     "99:2257": {
       "figma": "dialpad",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -969,7 +969,7 @@
     },
     "99:2264": {
       "figma": "code",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -979,7 +979,7 @@
     },
     "99:2271": {
       "figma": "business_center",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -989,7 +989,7 @@
     },
     "99:2278": {
       "figma": "theater_comedy",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -999,7 +999,7 @@
     },
     "99:2285": {
       "figma": "flight_takeoff",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1009,7 +1009,7 @@
     },
     "99:2292": {
       "figma": "pedal_bike",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1019,7 +1019,7 @@
     },
     "99:2299": {
       "figma": "volunteer_activism",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1029,7 +1029,7 @@
     },
     "99:2331": {
       "figma": "near_me",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -1039,7 +1039,7 @@
     },
     "99:2338": {
       "figma": "my_location",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1049,7 +1049,7 @@
     },
     "99:2345": {
       "figma": "location_on",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1059,7 +1059,7 @@
     },
     "99:2381": {
       "figma": "credit_card",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1069,7 +1069,7 @@
     },
     "99:2388": {
       "figma": "euro",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1079,7 +1079,7 @@
     },
     "99:2395": {
       "figma": "storefront",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1089,7 +1089,7 @@
     },
     "99:2408": {
       "figma": "account_balance_wallet",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1099,7 +1099,7 @@
     },
     "99:2415": {
       "figma": "payments",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1109,7 +1109,7 @@
     },
     "99:2422": {
       "figma": "savings",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1206,7 +1206,7 @@
     },
     "123:7768": {
       "figma": "Breadcrumbs",
-      "page": "• Breadcrumb 🟠",
+      "page": "• Breadcrumb 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -1216,7 +1216,7 @@
     },
     "127:1510": {
       "figma": "Pagination",
-      "page": "• Pagination",
+      "page": "• Pagination 🟢",
       "type": "COMPONENT_SET",
       "status": "pending",
       "exports": [
@@ -1266,7 +1266,7 @@
     },
     "194:3654": {
       "figma": "CheckboxSingleElement",
-      "page": "• Checkbox and Radio Button",
+      "page": "• Checkbox and Radio Button 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [],
@@ -1291,7 +1291,7 @@
     },
     "194:3661": {
       "figma": "CheckboxWithLabel",
-      "page": "• Checkbox and Radio Button",
+      "page": "• Checkbox and Radio Button 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -1316,7 +1316,7 @@
     },
     "194:3677": {
       "figma": "RadioButtonSingleElement",
-      "page": "• Checkbox and Radio Button",
+      "page": "• Checkbox and Radio Button 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [],
@@ -1341,7 +1341,7 @@
     },
     "194:3700": {
       "figma": "RadioButtonGroup",
-      "page": "• Checkbox and Radio Button",
+      "page": "• Checkbox and Radio Button 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -1374,7 +1374,7 @@
     },
     "194:3763": {
       "figma": "CheckboxGroup",
-      "page": "• Checkbox and Radio Button",
+      "page": "• Checkbox and Radio Button 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -1403,7 +1403,7 @@
     },
     "194:3841": {
       "figma": "RadioButtonWithLabel",
-      "page": "• Checkbox and Radio Button",
+      "page": "• Checkbox and Radio Button 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -1514,7 +1514,7 @@
     },
     "232:1673": {
       "figma": "IO logo",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -1544,7 +1544,7 @@
     },
     "256:8579": {
       "figma": "SPID",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1554,7 +1554,7 @@
     },
     "256:8580": {
       "figma": "CIEID",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1564,7 +1564,7 @@
     },
     "256:8581": {
       "figma": "CIE",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1574,7 +1574,7 @@
     },
     "256:8582": {
       "figma": "pagoPA",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -1622,7 +1622,7 @@
     },
     "295:1360": {
       "figma": "Switch",
-      "page": "• Switch",
+      "page": "• Switch 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2272,7 +2272,7 @@
     },
     "349:4683": {
       "figma": "SwitchGroup",
-      "page": "• Switch",
+      "page": "• Switch 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2360,7 +2360,7 @@
     },
     "382:7813": {
       "figma": "CheckoutModule",
-      "page": "• Boxed Module",
+      "page": "• Boxed Module 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2380,7 +2380,7 @@
     },
     "392:5291": {
       "figma": "how_to_reg",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2390,7 +2390,7 @@
     },
     "403:4116": {
       "figma": "ProductModule",
-      "page": "• Boxed Module",
+      "page": "• Boxed Module 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2410,7 +2410,7 @@
     },
     "529:6111": {
       "figma": "TextField",
-      "page": "• Text Field",
+      "page": "• Text Field 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2432,7 +2432,7 @@
     },
     "602:9417": {
       "figma": "Select",
-      "page": "• Select",
+      "page": "• Select 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2463,17 +2463,29 @@
     },
     "616:3864": {
       "figma": "DropDown",
-      "page": "• Drop Down",
+      "page": "• Drop Down 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
         "Dropdown"
       ],
-      "story": "components-inputs-dropdown--playground"
+      "story": "components-inputs-dropdown--playground",
+      "propsMap": {
+        "version": 1,
+        "props": {
+          "Multiselect": {
+            "prop": "multiselect",
+            "values": {
+              "False": false,
+              "True": true
+            }
+          }
+        }
+      }
     },
     "731:20386": {
       "figma": "IDModule",
-      "page": "• Identity Provider Module 🟠",
+      "page": "• Identity Provider Module 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2527,7 +2539,7 @@
     },
     "759:6399": {
       "figma": "AccordionItem",
-      "page": "• Accordion 🟠",
+      "page": "• Accordion 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2537,7 +2549,7 @@
     },
     "760:7432": {
       "figma": "Drag&Drop",
-      "page": "• Drag & Drop",
+      "page": "• Drag & Drop 🟠",
       "type": "COMPONENT_SET",
       "status": "pending",
       "exports": [
@@ -2610,7 +2622,7 @@
     },
     "1042:18133": {
       "figma": "Dialog",
-      "page": "• Dialog",
+      "page": "• Dialog 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2624,7 +2636,7 @@
     },
     "1101:3862": {
       "figma": "contacts",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2634,7 +2646,7 @@
     },
     "1101:4296": {
       "figma": "approval_delegation",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2644,7 +2656,7 @@
     },
     "1101:4422": {
       "figma": "integration_instructions",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2664,7 +2676,7 @@
     },
     "1120:7621": {
       "figma": "construction",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2674,7 +2686,7 @@
     },
     "1120:7638": {
       "figma": "dns",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2684,7 +2696,7 @@
     },
     "1120:7821": {
       "figma": "dashboard",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2728,7 +2740,7 @@
     },
     "1174:9780": {
       "figma": "save",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2738,7 +2750,7 @@
     },
     "1278:6527": {
       "figma": "Drawer",
-      "page": "• Drawer",
+      "page": "• Drawer 🟠",
       "type": "COMPONENT_SET",
       "status": "pending",
       "exports": [
@@ -2782,7 +2794,7 @@
     },
     "1311:12896": {
       "figma": "table_chart",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2802,7 +2814,7 @@
     },
     "1315:8596": {
       "figma": "account_circle",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2822,7 +2834,7 @@
     },
     "1333:16408": {
       "figma": "Timeline drawer",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT_SET",
       "status": "pending",
       "exports": [
@@ -2831,7 +2843,7 @@
     },
     "1344:40672": {
       "figma": "TableCellRow",
-      "page": "• Table",
+      "page": "• Table 🟠",
       "type": "COMPONENT_SET",
       "status": "pending",
       "exports": [
@@ -2841,7 +2853,7 @@
     },
     "1349:22020": {
       "figma": "Table",
-      "page": "• Table",
+      "page": "• Table 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -2875,7 +2887,7 @@
     },
     "1501:5288": {
       "figma": "support",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -2893,7 +2905,7 @@
     },
     "1509:25567": {
       "figma": "confirmation_number",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3026,7 +3038,7 @@
     },
     "2080:3319": {
       "figma": "arrow_menu_close",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3036,7 +3048,7 @@
     },
     "2080:3320": {
       "figma": "left_panel_close",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3087,7 +3099,7 @@
     },
     "2801:90017": {
       "figma": "sort",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3167,7 +3179,7 @@
     },
     "3262:40787": {
       "figma": "MenuDropDown",
-      "page": "• Drop Down",
+      "page": "• Drop Down 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3234,7 +3246,7 @@
     },
     "8702:266": {
       "figma": "mark_email_read",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3244,7 +3256,7 @@
     },
     "8704:37763": {
       "figma": "drafts",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3254,7 +3266,7 @@
     },
     "8704:37815": {
       "figma": "flag",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3273,7 +3285,7 @@
     },
     "8717:781": {
       "figma": "SEND",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3293,7 +3305,7 @@
     },
     "8854:39311": {
       "figma": "first_letter",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3303,7 +3315,7 @@
     },
     "8854:39312": {
       "figma": "second_letter",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3313,7 +3325,7 @@
     },
     "8854:39315": {
       "figma": "mobile_vibrate",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3339,7 +3351,7 @@
     },
     "9082:974": {
       "figma": "open_in_browser",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3349,7 +3361,7 @@
     },
     "9520:2537": {
       "figma": "TableListItem",
-      "page": "• Table",
+      "page": "• Table 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3369,7 +3381,7 @@
     },
     "9584:66412": {
       "figma": "send",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3379,7 +3391,7 @@
     },
     "9624:10625": {
       "figma": "TableList",
-      "page": "• Table",
+      "page": "• Table 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3389,7 +3401,7 @@
     },
     "9640:793": {
       "figma": "gavel",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3399,7 +3411,7 @@
     },
     "9642:949": {
       "figma": "no_accounts",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3409,7 +3421,7 @@
     },
     "9643:953": {
       "figma": "grading",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3419,7 +3431,7 @@
     },
     "9643:960": {
       "figma": "troubleshoot",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3429,7 +3441,7 @@
     },
     "9643:961": {
       "figma": "search_check_2",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3439,7 +3451,7 @@
     },
     "9676:5408": {
       "figma": ".Position/Top",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "excluded",
       "exports": [],
@@ -3447,7 +3459,7 @@
     },
     "9676:5410": {
       "figma": ".Position/Middle",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "excluded",
       "exports": [],
@@ -3455,7 +3467,7 @@
     },
     "9676:5420": {
       "figma": ".Position/Bottom",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "excluded",
       "exports": [],
@@ -3463,7 +3475,7 @@
     },
     "9676:5453": {
       "figma": "Correction/Valid",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3473,7 +3485,7 @@
     },
     "9676:5455": {
       "figma": "Correction/NotValid",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3483,7 +3495,7 @@
     },
     "9676:5633": {
       "figma": "Microevento",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3501,7 +3513,7 @@
     },
     "9790:9527": {
       "figma": "mail_off",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3511,7 +3523,7 @@
     },
     "9833:26066": {
       "figma": "local_post_office",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3521,7 +3533,7 @@
     },
     "9833:27244": {
       "figma": "mail_shield",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3531,7 +3543,7 @@
     },
     "9866:4494": {
       "figma": ".TimelineDot/Success",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3541,7 +3553,7 @@
     },
     "9866:4497": {
       "figma": ".TimelineDot/Error",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3551,7 +3563,7 @@
     },
     "9866:4500": {
       "figma": ".TimelineDot/Warning",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3561,7 +3573,7 @@
     },
     "9866:4503": {
       "figma": ".TimelineDot/Info",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3571,7 +3583,7 @@
     },
     "9876:42679": {
       "figma": "online_address",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3581,7 +3593,7 @@
     },
     "9924:27038": {
       "figma": "unsubscribe",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3601,7 +3613,7 @@
     },
     "9927:36954": {
       "figma": "Popover",
-      "page": "• Popover 🚧",
+      "page": "• Popover ❓",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3611,7 +3623,7 @@
     },
     "9977:21200": {
       "figma": "check_indeterminate_small",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3621,7 +3633,7 @@
     },
     "9977:23980": {
       "figma": "toggle_off",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3631,7 +3643,7 @@
     },
     "10169:11964": {
       "figma": "CarouselStepper",
-      "page": "• Pagination",
+      "page": "• Pagination 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3641,7 +3653,7 @@
     },
     "10192:41460": {
       "figma": "AttachmentTile",
-      "page": "• Boxed Module",
+      "page": "• Boxed Module 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3651,7 +3663,7 @@
     },
     "10297:6918": {
       "figma": "schedule_send",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3661,7 +3673,7 @@
     },
     "10444:14812": {
       "figma": "local_laundry_service",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3671,7 +3683,7 @@
     },
     "10444:15263": {
       "figma": "settings_remote",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3681,7 +3693,7 @@
     },
     "10585:80643": {
       "figma": "TextArea",
-      "page": "• Text Field",
+      "page": "• Text Field 🟢",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3691,7 +3703,7 @@
     },
     "11133:16142": {
       "figma": "PaymentModule",
-      "page": "• Boxed Module",
+      "page": "• Boxed Module 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3748,7 +3760,7 @@
     },
     "12785:14427": {
       "figma": "forward_to_inbox",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3758,7 +3770,7 @@
     },
     "12812:16248": {
       "figma": "TimelineElement",
-      "page": "• Timeline",
+      "page": "• Timeline 🟠",
       "type": "COMPONENT_SET",
       "status": "implemented",
       "exports": [
@@ -3778,7 +3790,7 @@
     },
     "13906:25597": {
       "figma": "third_letter",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3788,7 +3800,7 @@
     },
     "14164:11363": {
       "figma": "license",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3798,7 +3810,7 @@
     },
     "14241:48931": {
       "figma": "mail_pec",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3808,7 +3820,7 @@
     },
     "14709:279": {
       "figma": "mail_error",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3818,7 +3830,7 @@
     },
     "15901:18590": {
       "figma": "school",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3828,7 +3840,7 @@
     },
     "15901:18591": {
       "figma": "directions_subway",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [
@@ -3838,7 +3850,7 @@
     },
     "15901:18592": {
       "figma": "health_and_safety",
-      "page": "• Icon",
+      "page": "• Icon 🟢",
       "type": "COMPONENT",
       "status": "implemented",
       "exports": [

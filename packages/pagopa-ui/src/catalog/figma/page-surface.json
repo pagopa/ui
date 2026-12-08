@@ -2116,8 +2116,7 @@
           "name": "DropDown",
           "kind": "COMPONENT_SET",
           "inLibrary": true,
-          "decision": "pending",
-          "reason": "Figma delta 2026-12-07: queued by the drift refresh, the review decides"
+          "decision": "shipped"
         },
         {
           "nodeId": "3262:40787",
@@ -2608,7 +2607,7 @@
     },
     {
       "pageId": "1298:4696",
-      "pageName": "• Header, Preheader ",
+      "pageName": "• Header, Preheader",
       "identities": [
         {
           "nodeId": "1298:5209",
@@ -2722,7 +2721,7 @@
     },
     {
       "pageId": "1137:25092",
-      "pageName": "• Stepper ",
+      "pageName": "• Stepper",
       "identities": [
         {
           "nodeId": "1137:26377",
@@ -2957,7 +2956,7 @@
     },
     {
       "pageId": "8049:39180",
-      "pageName": "• Date picker ",
+      "pageName": "• Date picker",
       "identities": [
         {
           "nodeId": "8049:39452",

@@ -125,6 +125,7 @@ function MenuItems({
             <ItemRow
               {...item}
               multiple={multiple}
+              chipPlacement="stacked"
               leadingAlignment={
                 sourceAligned && item.type !== "cta"
                   ? item.icon
@@ -373,8 +374,11 @@ function Dropdown({
           <>
             <DropDownSkeleton />
             {/* The skeleton art is hidden; one disabled item keeps the menu a valid
-                ARIA shape (a menu needs at least one menuitem) and names the busy state. */}
-            <DropdownMenuItem disabled className="pui:sr-only">
+                ARIA shape (a menu needs at least one menuitem) and names the busy state.
+                It is taken out of flow: the base item is `relative`, which wins over
+                `sr-only` and would leave a sliver that adds 6px to the panel
+                (source 756:6159 is 251px tall). */}
+            <DropdownMenuItem disabled className="pui:sr-only pui:absolute!">
               {loadingLabel}
             </DropdownMenuItem>
           </>
