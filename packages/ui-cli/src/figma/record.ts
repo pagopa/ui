@@ -31,6 +31,7 @@ export type RecordOptions = {
   note?: string
   reason?: string
   props?: string
+  capture?: string
   dryRun?: boolean
 }
 

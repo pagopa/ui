@@ -14,7 +14,7 @@ export function printParity(ctx: CliContext, result: ParityOutput): number {
   printLines(ctx.io, result)
   return result.code
 }
-function captureAdapter(ctx: CliContext) {
+export function captureAdapter(ctx: CliContext) {
   return (options: Parameters<typeof capture>[0]) =>
     capture({ ...options, baseUrl: ctx.env.STORYBOOK_URL })
 }

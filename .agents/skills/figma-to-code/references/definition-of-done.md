@@ -13,7 +13,8 @@ predicates; this list owns the order.
 - [ ] A component set's variant properties are mapped with
       `record … --props`, so `figma-map.json` carries a `propsMap` the consumer
       renders from ([commands.md](commands.md#--props--the-variant-mapping-a-consumer-reads));
-      `pnpm nx run pagopa-ui:check:catalogue` passes with it.
+      `pnpm nx run pagopa-ui:check:catalogue` passes with it and stops warning
+      about the set; `--props '{}'` declares that no axis has a prop.
 - [ ] Every targeting rule has a disposition and the guide opens with the
       consumer-facing block; open comments are answered by the source or promoted
       to a design request.

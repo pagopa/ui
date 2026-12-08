@@ -3,6 +3,7 @@ import { defineCommand, type ParsedArgs } from "citty"
 import { align } from "../figma/align.ts"
 import { action, printJson, type CliContext } from "./context.ts"
 import { caseArgs, caseOptions } from "./parity-args.ts"
+import { captureAdapter } from "./parity.ts"
 
 export function alignCommand(ctx: CliContext) {
   return defineCommand({
@@ -23,6 +24,7 @@ export function alignCommand(ctx: CliContext) {
         const options = caseOptions(args, input.rawArgs)
         const result = await align(ctx.workspace(), options, {
           storybookUrl: ctx.env.STORYBOOK_URL,
+          capture: captureAdapter(ctx),
         })
         if (options.json)
           printJson(ctx.io, { plan: result.plan, diagnostic: result.diagnostic.data })

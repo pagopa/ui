@@ -63,7 +63,9 @@ story's own frame and reports the responsive bands.
 ## Case mapping
 
 `--node` finds the registry target (module, export, story, `storyExports`); a plain
-component is its own single variant (`--variant <node id>`). `--root` is the compared element; `--subject-root <layer>` maps the
+component is its own single variant (`--variant <node id>`). When the target
+records a `capture` scope ([commands](commands.md#--capture--where-align-looks-by-default)),
+its story export and `root` apply unless a flag names others. `--root` is the compared element; `--subject-root <layer>` maps the
 component's own layer, never the wrapper; `--subject "<layer>=<selector>"` adds a
 nested subject, declared per device (a missing layer exits 2), paths key first
 (`X.offset.top`). The root subject is `field`, so `--ignore gap` may omit the
