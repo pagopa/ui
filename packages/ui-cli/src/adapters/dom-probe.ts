@@ -211,7 +211,7 @@ function responsiveBlock(bandRootSelector: string | undefined) {
   return {
     rows: band.rows,
     band,
-    portalled: portalledOutside(root, scan.rootBox),
+    portalled: portalledOutside(root),
     clipped: scan.clipped,
     escaped: scan.escaped,
     truncated: scan.truncated,
@@ -223,8 +223,10 @@ function responsiveBlock(bandRootSelector: string | undefined) {
 // panel under `body`, beside `#storybook-root`, so the scan of the story root
 // never reaches it. One row per branch that paints, with the role and the start
 // of its text, so a caller can say which element the case is not comparing
-// instead of comparing the page against a panel that lives elsewhere.
-function portalledOutside(root: Element, rootBox: DOMRect) {
+// instead of comparing the page against a panel that lives elsewhere. Membership
+// decides this, not geometry: a sibling stays portalled when its pixels overlap
+// the root, because the root's scan never reaches it either way.
+function portalledOutside(root: Element) {
   const found: { selector: string; role?: string; text?: string }[] = []
   const parent = root.parentElement
   const branches = parent ? [...parent.children] : []
@@ -232,13 +234,6 @@ function portalledOutside(root: Element, rootBox: DOMRect) {
     if (branch === root) continue
     const element = visibleIn(branch)
     if (!element) continue
-    const box = element.getBoundingClientRect()
-    const inside =
-      box.left >= rootBox.left - 1 &&
-      box.right <= rootBox.right + 1 &&
-      box.top >= rootBox.top - 1 &&
-      box.bottom <= rootBox.bottom + 1
-    if (inside) continue
     const role = element.getAttribute("role") ?? undefined
     const text = (element.textContent ?? "").trim().replace(/\s+/g, " ")
     found.push({
