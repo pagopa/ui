@@ -66,10 +66,7 @@ function CheckboxField({
           className={cn(indicatorPlacement === "end" && "pui:order-last")}
           {...props}
         />
-        <span
-          data-fidelity-part="copy"
-          className="pui:flex pui:min-h-6 pui:min-w-0 pui:flex-1 pui:items-start pui:gap-2"
-        >
+        <span className="pui:flex pui:min-h-6 pui:min-w-0 pui:flex-1 pui:items-start pui:gap-2">
           {leadingIcon ? (
             <span
               aria-hidden="true"
@@ -82,7 +79,6 @@ function CheckboxField({
             </span>
           ) : null}
           <span
-            data-fidelity-part="label"
             className={cn("pui:pt-0.5 pui:text-label-sb", disabled && "pui:text-muted-foreground")}
           >
             {label}

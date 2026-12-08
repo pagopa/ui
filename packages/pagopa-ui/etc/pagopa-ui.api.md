@@ -490,27 +490,15 @@ export type CheckboxProps = ElementProps<"span"> & {
 export function CheckoutModule(input: CheckoutModuleProps): React_2.JSX.Element;
 
 // @public (undocumented)
-export type CheckoutModuleProps = React_2.ComponentProps<"section"> & {
+export type CheckoutModuleProps = Omit<React_2.ComponentProps<"section">, "title"> & {
     brand?: React_2.ReactNode;
-    title?: string;
+    title: string;
     titleAs?: HeadingTag;
     description?: string;
     suggestion?: CheckoutSuggestion | string;
     actionLabel?: string;
     onAction?: () => void;
     loading?: boolean;
-    amount?: string;
-    creditor?: string;
-    noticeCode?: string;
-    amountLabel?: string;
-    noticeCodeLabel?: string;
-    legacyTitle?: string;
-    legacyDescription?: string;
-    legacySuggestion?: string;
-    continueLabel?: string;
-    editLabel?: string;
-    onContinue?: () => void;
-    onEdit?: () => void;
     showButton?: boolean;
     showDescription?: boolean;
     showLogo?: boolean;
@@ -1412,16 +1400,6 @@ export interface Messages {
         getControlLabel: (index: number, count: number) => string;
     };
     // (undocumented)
-    checkoutModule: {
-        legacyTitle: string;
-        legacyDescription: string;
-        legacySuggestion: string;
-        noticeCodeLabel: string;
-        amountLabel: string;
-        continueLabel: string;
-        editLabel: string;
-    };
-    // (undocumented)
     chip: {
         removeLabel: (label?: string) => string;
     };
@@ -1567,11 +1545,6 @@ export interface Messages {
     // (undocumented)
     productCard: {
         actionLabel: string;
-    };
-    // (undocumented)
-    productModule: {
-        actionLabel: string;
-        legacyStatusLabel: string;
     };
     // (undocumented)
     progressKpi: {
@@ -1979,6 +1952,7 @@ export function ProductModule(input: ProductModuleProps): React_2.JSX.Element;
 
 // @public (undocumented)
 export type ProductModuleProps = Omit<React_2.ComponentProps<"div">, "defaultChecked" | "defaultValue" | "onSelect" | "title"> & {
+    title: string;
     avatar?: React_2.ReactNode;
     chips?: React_2.ReactNode;
     description?: string;
@@ -1986,20 +1960,10 @@ export type ProductModuleProps = Omit<React_2.ComponentProps<"div">, "defaultChe
     onSelect?: (selected: boolean) => void;
     selectName?: string;
     action?: ProductAction;
-    status?: string;
-    legacyStatusLabel?: string;
     value?: string;
     variant?: "radio" | "action";
-    actionLabel?: string;
-    onOpen?: () => void;
     disabled?: boolean;
-} & ({
-    title: string;
-    name?: never;
-} | {
-    name: string;
-    title?: never;
-});
+};
 
 // @public (undocumented)
 export function ProgressKpi(input: ProgressKpiProps): React_2.JSX.Element;

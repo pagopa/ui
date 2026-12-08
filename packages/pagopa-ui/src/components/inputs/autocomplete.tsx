@@ -4,7 +4,7 @@ import * as React from "react"
 import { Combobox } from "@/components/primitives/combobox"
 import { cn } from "@/lib/cn"
 import { useMessages, usePortalHost } from "@/lib/ui-provider"
-import { Default as AccountBalanceIcon } from "@/components/icons/generated/account-balance"
+import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect"
 import { Default as CheckIcon } from "@/components/icons/generated/check"
 import {
   Checked as CheckBoxCheckedIcon,
@@ -30,8 +30,6 @@ type AutocompleteOption = ItemRowContent & {
   value: string
   disabled?: boolean
 }
-
-const defaultLeadingIcon = <AccountBalanceIcon size={24} aria-hidden="true" />
 
 /** Normalises the single (`string`) and multiple (`string[]`) selections. */
 const toSelection = (value: string | string[] | null | undefined): string[] =>
@@ -138,7 +136,7 @@ function Autocomplete(props: AutocompleteProps) {
     disabled,
     name,
     emptyLabel: emptyLabelProp,
-    leadingIcon = defaultLeadingIcon,
+    leadingIcon,
     clearLabel: clearLabelProp,
     counterLabel: counterLabelProp,
     removeValueLabel: removeValueLabelProp,
@@ -184,11 +182,8 @@ function Autocomplete(props: AutocompleteProps) {
   // The text of the field is a label, never the identifier the consumer stores:
   // the query of a multiselect, the chosen label of a single one.
   const textOf = (values: string[]) => (multiple ? "" : (labelsOf(values)[0] ?? ""))
-  const initialSelection = toSelection(value === undefined ? defaultValue : value)
-  const initialInputValue = textOf(initialSelection)
   const [internalSelection, setInternalSelection] = React.useState(() => toSelection(defaultValue))
-  const [inputValue, setInputValue] = React.useState(initialInputValue)
-  const [settledText, setSettledText] = React.useState(initialInputValue)
+  const [query, setQuery] = React.useState<{ selectionText: string; text: string }>()
   const [open, setOpen] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
   const [announcement, setAnnouncement] = React.useState("")
@@ -196,7 +191,7 @@ function Autocomplete(props: AutocompleteProps) {
     if (value === undefined) setInternalSelection(toSelection(defaultValue))
     // The selection alone is not the whole state: a reset form must not keep
     // the filter text the user left behind.
-    setInputValue(initialInputValue)
+    setQuery(undefined)
   })
   const items = React.useMemo(
     () =>
@@ -211,10 +206,11 @@ function Autocomplete(props: AutocompleteProps) {
   // label of the new option and a reset sees the default one. The reader's own
   // query leaves the selection alone, so it is never overwritten as it is typed.
   const selectionText = textOf(selection)
-  if (selectionText !== settledText) {
-    setSettledText(selectionText)
-    setInputValue(selectionText)
-  }
+  const inputValue = query?.selectionText === selectionText ? query.text : selectionText
+  useIsomorphicLayoutEffect(() => {
+    // Discard the old query even if the caller later returns to the same option.
+    if (query && query.selectionText !== selectionText) setQuery(undefined)
+  }, [query, selectionText])
   const filled = Boolean(selection.length || inputValue)
   const labelText = typeof label === "string" ? label : ""
   const listName = listLabel(labelText)
@@ -254,7 +250,7 @@ function Autocomplete(props: AutocompleteProps) {
       autoComplete="off"
       onOpenChange={setOpen}
       inputValue={inputValue}
-      onInputValueChange={(next) => setInputValue(next)}
+      onInputValueChange={(text) => setQuery({ selectionText, text })}
       onValueChange={(next) => commit(toSelection(next))}
     >
       <div

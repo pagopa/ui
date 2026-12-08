@@ -4,6 +4,7 @@ import isChromatic from "chromatic/isChromatic"
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test"
 
 import { figmaEmbedUrl } from "@/catalog/figma/file"
+import { Default as AccountBalanceIcon } from "@/components/icons/generated/account-balance"
 import { Autocomplete } from "@/components/inputs/autocomplete"
 
 import fieldsGuide from "./guides/fields.md?raw"
@@ -15,6 +16,7 @@ const municipalities = [
   { value: "torino", label: "Torino" },
   { value: "palermo", label: "Palermo" },
 ]
+const sourceLeadingIcon = <AccountBalanceIcon size={24} />
 
 const meta = {
   title: "Components/Inputs/Autocomplete",
@@ -32,7 +34,7 @@ const meta = {
     design: { type: "figma", url: figmaEmbedUrl("824:8838") },
     docs: {
       description: {
-        component: `Search with suggestions: the field is an input with an associated listbox, disabled options stay announced but cannot be selected, and the choice happens from keyboard or pointer. The source leading art is the decorative 24px \`account_balance\` glyph; a filled enabled field shows the clear control, while a disabled one keeps the arrow.\n\n${fieldsGuide}`,
+        component: `Search with suggestions: the field is an input with an associated listbox, disabled options stay announced but cannot be selected, and the choice happens from keyboard or pointer. Pass \`leadingIcon\` to show decorative artwork; by default the field has no leading icon. A filled enabled field shows the clear control, while a disabled one keeps the arrow.\n\n${fieldsGuide}`,
       },
     },
   },
@@ -43,6 +45,7 @@ type Story = StoryObj<typeof meta>
 
 // Source frame: 272x48 (`824:8839`). The story carries the source width.
 export const Playground: Story = {
+  args: { leadingIcon: sourceLeadingIcon },
   render: (args) => (
     <div className="pui:w-68 pui:max-w-full">
       <Autocomplete {...args} />
@@ -96,6 +99,7 @@ export const InvalidFrame: Story = {
       <Autocomplete multiple label="Erogatori" options={options} defaultValue={["roma"]} />
       <Autocomplete
         multiple
+        leadingIcon={sourceLeadingIcon}
         label="Erogatori"
         options={options}
         defaultValue={["roma"]}
@@ -147,6 +151,7 @@ export const Fidelity: Story = {
         <Autocomplete
           multiple
           multipleDisplay="counter"
+          leadingIcon={sourceLeadingIcon}
           label={label}
           options={options}
           description={description}
@@ -287,7 +292,12 @@ const collapseCities = fn()
 // Source frame: 272x48 (`824:8872`), Multiselect=True. Every value keeps its
 // own pill and its own remove control, next to `[clear][chevron]`.
 export const Multiselect: Story = {
-  args: { multiple: true, onValueChange: pickCities, label: "Erogatori" },
+  args: {
+    multiple: true,
+    leadingIcon: sourceLeadingIcon,
+    onValueChange: pickCities,
+    label: "Erogatori",
+  },
   render: (args) => (
     <div className="pui:w-68 pui:max-w-full">
       <Autocomplete {...args} />
@@ -333,6 +343,7 @@ export const MultiselectCounter: Story = {
   args: {
     multiple: true,
     multipleDisplay: "counter",
+    leadingIcon: sourceLeadingIcon,
     onValueChange: collapseCities,
     label: "Erogatori",
   },

@@ -21,24 +21,11 @@ export interface Messages {
   attachmentModule: {
     downloadLabel: string
   }
-  checkoutModule: {
-    legacyTitle: string
-    legacyDescription: string
-    legacySuggestion: string
-    noticeCodeLabel: string
-    amountLabel: string
-    continueLabel: string
-    editLabel: string
-  }
   identityProviderPicker: {
     closeLabel: string
   }
   paymentModule: {
     downloadLabel: string
-  }
-  productModule: {
-    actionLabel: string
-    legacyStatusLabel: string
   }
   // content
   avatar: {

@@ -367,10 +367,10 @@ export const ContentAnnouncements: Story = {
         downloadLabel="Scarica avviso"
       />
       <CheckoutModule
-        onContinue={() => undefined}
-        legacyTitle="Dati di pagamento"
-        legacySuggestion="Perché sei già socio"
-        continueLabel="Prosegui su misura"
+        onAction={() => undefined}
+        title="Dati di pagamento"
+        suggestion="Perché sei già socio"
+        actionLabel="Prosegui su misura"
       />
       <ul className="pui:list-none">
         <TableListItem

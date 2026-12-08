@@ -1,65 +1,39 @@
 "use client"
 
 import * as React from "react"
-import { PaymentProviderLogos } from "@/components/content/payment-provider-logos"
 import { Default as EmojiObjectsIcon } from "@/components/icons/generated/emoji-objects"
 import { Button } from "@/components/primitives/button"
 import { Heading, type HeadingTag } from "@/components/primitives/heading"
 import { Skeleton } from "@/components/primitives/skeleton"
 import { cn } from "@/lib/cn"
-import { useMessages } from "@/lib/ui-provider"
 
 interface CheckoutSuggestion {
   label: string
   icon?: React.ReactNode
 }
 
-type CheckoutModuleProps = React.ComponentProps<"section"> & {
+type CheckoutModuleProps = Omit<React.ComponentProps<"section">, "title"> & {
   /** Caller-owned brand mark. */
   brand?: React.ReactNode
-  /** Row title; without it the legacy payment-data composition is used. */
-  title?: string
+  /** Row title. */
+  title: string
   /** Heading tag of the row title. @default "h2" */
   titleAs?: HeadingTag
   /** Optional supporting copy. */
   description?: string
   /** Recommendation line; a plain string is used as its label. */
   suggestion?: CheckoutSuggestion | string
-  /** Text of the action. */
+  /** Visible text and accessible name; without it no action is rendered. */
   actionLabel?: string
-  /** Preferred action handler. */
+  /** Action handler. */
   onAction?: () => void
   /** Busy state: placeholders replace the content; takes precedence over `skeleton`. */
   loading?: boolean
-  /** Legacy payment amount. */
-  amount?: string
-  /** Legacy creditor. */
-  creditor?: string
-  /** Legacy notice code. */
-  noticeCode?: string
-  /** Legacy label of the amount row. @default messages.checkoutModule.amountLabel */
-  amountLabel?: string
-  /** Legacy label of the notice-code row. @default messages.checkoutModule.noticeCodeLabel */
-  noticeCodeLabel?: string
-  /** Legacy row title when `title` is omitted. @default messages.checkoutModule.legacyTitle */
-  legacyTitle?: string
-  /** Legacy supporting copy when neither `description` nor `creditor` is set. @default messages.checkoutModule.legacyDescription */
-  legacyDescription?: string
-  /** Legacy recommendation line in the compatibility composition. @default messages.checkoutModule.legacySuggestion */
-  legacySuggestion?: string
-  /** Action text of the legacy continue handler. @default messages.checkoutModule.continueLabel */
-  continueLabel?: string
-  /** Action text of the legacy edit handler. @default messages.checkoutModule.editLabel */
-  editLabel?: string
-  /** Legacy continue handler. */
-  onContinue?: () => void
-  /** Legacy edit handler. */
-  onEdit?: () => void
   /** Shows the action; defaults to whether a handler exists. */
   showButton?: boolean
   /** Hides the description. @default true */
   showDescription?: boolean
-  /** Hides the brand slot; the legacy composition defaults to the PayPal mark. */
+  /** Set to `false` to hide the brand slot. */
   showLogo?: boolean
   /** Hides the recommendation line. @default true */
   showSuggestion?: boolean
@@ -72,58 +46,28 @@ function CheckoutModule({
   title,
   titleAs = "h2",
   actionLabel,
-  amount,
-  creditor,
   description,
   loading,
-  noticeCode,
   onAction,
-  onContinue,
-  onEdit,
   showButton,
   showDescription = true,
   showLogo,
   showSuggestion = true,
   skeleton = false,
   suggestion,
-  legacyTitle: legacyTitleProp,
-  legacyDescription: legacyDescriptionProp,
-  legacySuggestion: legacySuggestionProp,
-  amountLabel: amountLabelProp,
-  noticeCodeLabel: noticeCodeLabelProp,
-  continueLabel: continueLabelProp,
-  editLabel: editLabelProp,
   className,
   ...props
 }: CheckoutModuleProps) {
-  const t = useMessages("checkoutModule")
-  const legacyTitle = legacyTitleProp ?? t.legacyTitle
-  const legacyDescription = legacyDescriptionProp ?? t.legacyDescription
-  const legacySuggestion = legacySuggestionProp ?? t.legacySuggestion
-  const noticeCodeLabel = noticeCodeLabelProp ?? t.noticeCodeLabel
-  const amountLabel = amountLabelProp ?? t.amountLabel
-  const continueLabel = continueLabelProp ?? t.continueLabel
-  const editLabel = editLabelProp ?? t.editLabel
-
   const headingId = React.useId()
-  const legacy = title === undefined
-  const heading = title ?? legacyTitle
   const busy = loading ?? skeleton
-  const action = onAction ?? onEdit ?? onContinue
-  const actionName = actionLabel ?? (onContinue && !onAction && !onEdit ? continueLabel : editLabel)
-  const visibleAction = showButton ?? Boolean(action)
-  const visibleBrand =
-    showLogo !== false ? (brand ?? (legacy ? <PaymentProviderLogos brand="paypal" /> : null)) : null
-  const descriptionText = description ?? (legacy ? (creditor ?? legacyDescription) : undefined)
-  const recommendation: CheckoutSuggestion | undefined =
-    typeof suggestion === "string"
-      ? { label: suggestion }
-      : (suggestion ?? (legacy ? { label: legacySuggestion } : undefined))
+  const visibleAction = Boolean(actionLabel) && (showButton ?? Boolean(onAction))
+  const visibleBrand = showLogo !== false ? brand : null
+  const recommendation = typeof suggestion === "string" ? { label: suggestion } : suggestion
 
   return (
     <div data-slot="checkout-module" className="pui:@container pui:w-full pui:min-w-0">
       <section
-        aria-label={busy ? heading : undefined}
+        aria-label={busy ? title : undefined}
         aria-labelledby={busy ? undefined : headingId}
         aria-busy={busy || undefined}
         data-slot="checkout-module-card"
@@ -184,14 +128,14 @@ function CheckoutModule({
                       id={headingId}
                       className="pui:break-words pui:text-body-sb"
                     >
-                      {heading}
+                      {title}
                     </Heading>
-                    {showDescription && descriptionText ? (
+                    {showDescription && description ? (
                       <p
                         data-slot="checkout-description"
                         className="pui:break-words pui:text-label-mini pui:text-muted-foreground"
                       >
-                        {descriptionText}
+                        {description}
                       </p>
                     ) : null}
                   </div>
@@ -212,29 +156,6 @@ function CheckoutModule({
                       </span>
                     </p>
                   ) : null}
-                  {amount || noticeCode ? (
-                    <dl
-                      data-slot="checkout-legacy-details"
-                      className="pui:grid pui:gap-3 pui:@min-panel:grid-cols-2"
-                    >
-                      {amount ? (
-                        <div>
-                          <dt className="pui:text-caption pui:text-muted-foreground">
-                            {amountLabel}
-                          </dt>
-                          <dd className="pui:break-words pui:text-title-xs">{amount}</dd>
-                        </div>
-                      ) : null}
-                      {noticeCode ? (
-                        <div>
-                          <dt className="pui:text-caption pui:text-muted-foreground">
-                            {noticeCodeLabel}
-                          </dt>
-                          <dd className="pui:break-words pui:text-body-sb">{noticeCode}</dd>
-                        </div>
-                      ) : null}
-                    </dl>
-                  ) : null}
                 </div>
                 {visibleAction ? (
                   <div
@@ -244,13 +165,13 @@ function CheckoutModule({
                     <Button
                       type="button"
                       variant="ghost"
-                      disabled={!action}
+                      disabled={!onAction}
                       // Source action is a 16/22 text button: the visible line
                       // stays 22px, the >=44px target is the invisible ::after.
                       className="pui:relative pui:min-h-0 pui:justify-start pui:px-0 pui:text-body-sb pui:after:absolute pui:after:inset-x-0 pui:after:-inset-y-3"
-                      onClick={action}
+                      onClick={onAction}
                     >
-                      {actionName}
+                      {actionLabel}
                     </Button>
                   </div>
                 ) : null}

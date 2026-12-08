@@ -22,24 +22,11 @@ export const itMessages: Messages = {
   attachmentModule: {
     downloadLabel: "Scarica",
   },
-  checkoutModule: {
-    legacyTitle: "Dati di pagamento",
-    legacyDescription: "Descrizione",
-    legacySuggestion: "Suggerito perché sei già cliente",
-    noticeCodeLabel: "Codice avviso",
-    amountLabel: "Importo",
-    continueLabel: "Continua",
-    editLabel: "Modifica",
-  },
   identityProviderPicker: {
     closeLabel: "Chiudi",
   },
   paymentModule: {
     downloadLabel: "Scarica",
-  },
-  productModule: {
-    actionLabel: "Aggiorna documenti",
-    legacyStatusLabel: "Predefinito",
   },
   avatar: {
     statusLabel: (status) => `Stato: ${avatarStatusLabels[status]}`,

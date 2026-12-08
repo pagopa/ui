@@ -178,6 +178,7 @@ export const SourceFrame: Story = {
       <MultiSelectField
         id="source-select-multiple"
         label="Label text"
+        leadingIcon={<AccountBalanceIcon />}
         options={[
           { value: "first", label: "Value" },
           { value: "second", label: "Value" },
@@ -198,12 +199,14 @@ export const SourceStates: Story = {
       <SelectField
         id="source-states-empty"
         label="Label text"
+        leadingIcon={<AccountBalanceIcon />}
         options={[{ value: "value", label: "Value" }]}
         required
       />
       <SelectField
         id="source-states-filled"
         label="Label text"
+        leadingIcon={<AccountBalanceIcon />}
         options={[{ value: "value", label: "Value" }]}
         defaultValue="value"
         required
@@ -211,12 +214,14 @@ export const SourceStates: Story = {
       <SelectField
         id="source-states-disabled"
         label="Label text"
+        leadingIcon={<AccountBalanceIcon />}
         options={[{ value: "value", label: "Value" }]}
         disabled
       />
       <SelectField
         id="source-states-error"
         label="Label text"
+        leadingIcon={<AccountBalanceIcon />}
         options={[{ value: "value", label: "Value" }]}
         defaultValue="value"
         error="Some details error"

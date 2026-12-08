@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { expect, fn, userEvent, within } from "storybook/test"
 
 import { CheckoutModule } from "@/components/composites/checkout-module"
+import { PaymentProviderLogos } from "@/components/content/payment-provider-logos"
 import { Default as CreditCardIcon } from "@/components/icons/generated/credit-card"
 import { figmaEmbedUrl } from "@/catalog/figma/file"
 
@@ -10,28 +11,26 @@ import { SourceFrame } from "./support/source-frame"
 import { RESPONSIVE_VIEWPORTS } from "../.storybook/viewports"
 
 const edit = fn()
-const legacyContinue = fn()
+const continueAction = fn()
 const callerAction = fn()
 
 const meta = {
   title: "Components/Composites/CheckoutModule",
   component: CheckoutModule,
   args: {
+    title: "Dati di pagamento",
+    brand: <PaymentProviderLogos brand="paypal" />,
     description: "Descrizione",
     suggestion: "Suggerito perché sei già cliente",
-    onEdit: fn(),
+    actionLabel: "Modifica",
+    onAction: fn(),
   },
   argTypes: {
     brand: { control: false },
     title: { control: "text" },
     actionLabel: { control: "text" },
-    amount: { control: "text" },
-    creditor: { control: "text" },
     description: { control: "text" },
-    noticeCode: { control: "text" },
     onAction: { control: false },
-    onContinue: { control: false },
-    onEdit: { control: false },
     showButton: { control: "boolean" },
     showDescription: { control: "boolean" },
     showLogo: { control: "boolean" },
@@ -48,7 +47,7 @@ const meta = {
     layout: "fullscreen",
     docs: {
       description: {
-        component: `Responsive payment-method row with caller-owned \`title\`, \`brand\`, \`suggestion\` and \`onAction\`. Supplying \`title\` does not invent a brand, description or recommendation. The existing no-title payment-data composition, \`amount\`/\`creditor\`/\`noticeCode\` and \`onEdit\`/\`onContinue\` remain supported. \`loading\` and \`skeleton\` show placeholder bars; the trailing action is a text link with an accessible target.\n\n${checkoutGuide}`,
+        component: checkoutGuide,
       },
     },
   },
@@ -87,27 +86,16 @@ export const ReadOnly: Story = {
 
 export const WithContinue: Story = {
   args: {
-    amount: "€ 42,00",
-    creditor: "Comune di Milano",
-    noticeCode: "3020 1234 5678 9012 34",
-    onContinue: legacyContinue,
+    description: "Comune di Milano",
+    actionLabel: "Continua",
+    onAction: continueAction,
   },
-  render: ({ amount, creditor, noticeCode, onContinue }) => (
-    <CheckoutModule
-      amount={amount}
-      creditor={creditor}
-      noticeCode={noticeCode}
-      onContinue={onContinue}
-    />
-  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const button = canvas.getByRole("button", { name: "Continua" })
-    await expect(canvas.getByText("€ 42,00")).toBeVisible()
     await expect(canvas.getByText("Comune di Milano")).toBeVisible()
-    await expect(canvas.getByText("3020 1234 5678 9012 34")).toBeVisible()
     await userEvent.click(button)
-    await expect(legacyContinue).toHaveBeenCalledTimes(1)
+    await expect(continueAction).toHaveBeenCalledTimes(1)
   },
 }
 
@@ -122,7 +110,7 @@ export const SkeletonState: Story = {
 }
 
 export const NativeBehavior: Story = {
-  args: { onEdit: edit },
+  args: { onAction: edit },
   render: (args) => (
     <form
       aria-label="Payment form"
@@ -157,7 +145,6 @@ export const Branded: Story = {
     description: "Visa •••• 4532",
     suggestion: { label: "Suggerito perché sei già cliente" },
     onAction: callerAction,
-    onEdit: undefined,
   },
   play: async ({ canvasElement }) => {
     callerAction.mockClear()

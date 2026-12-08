@@ -143,9 +143,9 @@ function DatePicker(props: DatePickerProps) {
     selection.key === valueKey
       ? selection
       : { key: valueKey, range: value, month: value?.from ?? today, error: "" }
-  if (selection.key !== valueKey) setSelection(current)
-  // A month the caller or the reader chose wins; otherwise the current one,
-  // which only exists once mounted.
+  useIsomorphicLayoutEffect(() => {
+    if (selection.key !== valueKey) setSelection(current)
+  }, [current, selection.key, valueKey])
   const month = current.month ?? mountedMonth
   const { error } = current
   const dateFormat = new Intl.DateTimeFormat(locale, {
