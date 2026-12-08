@@ -33,6 +33,7 @@ export const NON_TEXT_PROPS = new Set([
   "as",
   "autoComplete",
   "background",
+  "chipPlacement",
   "className",
   "color",
   "dataSlot",

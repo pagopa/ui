@@ -72,6 +72,36 @@ prefix. Scope selectors under `#storybook-root`; prefer
 exact layer names, emoji and `[ID: …]`. A `TEXT` subject compares the vertical
 offset only; `--compare-box height` adds its height, `full` its width.
 
+## A set with variants
+
+A set a query leaves with more than one variant stops before capturing, exit `2`,
+and lists the candidates as `<node id>  <declared name>`. A silent pick compares
+whichever comes first — on a dropdown, the closed trigger rather than the open
+panel — so the run refuses instead. Narrow with `--variant <node id>`, copied off
+that message, or with a `--state` whose declared value leaves exactly one; a
+token the set does not declare (`--state hover`) leaves every variant and refuses
+the same way.
+
+## Portalled overlays
+
+A dropdown panel, tooltip or dialog renders under `body`, beside
+`#storybook-root`: the case then compares an empty root, and the numbers describe
+the trigger alone. That capture is refused too, naming what the story painted
+outside the root. Pass the overlay as the compared element, opened before the
+capture:
+
+```bash
+pnpm ui-cli align <nodeId> --variant <panel variant> --root '[role="menu"]' \
+  --click 'button[data-slot="dropdown"]' --state open --expect-state open
+```
+
+`--click` opens it, `--expect-state open` proves it stayed open, `--root` puts the
+offsets on the panel. Choose the click selector from what stays inside
+`#storybook-root` once the panel is out: the trigger's own attribute (`data-slot`,
+`aria-haspopup`) rather than a positional `button`. The `open` predicate reads
+`aria-expanded='true'`, `data-state='open'` or `[open]` from the story root, so a
+trigger carrying one of those needs no `--state-evidence`.
+
 ## What does not exist
 
 No case file, no evidence slice, no manifest, no pinned image, no cap, no

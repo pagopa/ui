@@ -47,6 +47,11 @@ opens the pull request, and the token half is recorded in
 section; the alignment then starts from the recorded entries instead of a
 component delta.
 
+The record exists only while there is drift: a run whose token half is empty
+deletes the file a previous run left, so an alignment that finds no
+`docs/figma-drift/token-drift.json` is reading a library whose tokens match the
+pinned manifest.
+
 ### The three sources a token comes from
 
 A token reaches the manifest from one of three places. The drift reads all three

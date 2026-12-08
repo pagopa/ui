@@ -136,6 +136,11 @@ test("probeScript bundles SVG className, multi-side border and decoupled truncat
   assert.match(script, /function classNameOf/)
   assert.match(script, /function borderOf/)
   assert.match(script, /function recordTruncation/)
+  // The portal scan runs in the page: it has to travel with the bundle, and the
+  // zero-area guard keeps a 0×0 portal host out of the escape list.
+  assert.match(script, /function portalledOutside/)
+  assert.match(script, /function visibleIn/)
+  assert.match(script, /box\.width <= 0 \|\| box\.height <= 0/)
   assert.match(script, /overflowX === "clip" \|\|\s+overflowY === "clip"/)
   // Verify the serialized bundle parses cleanly and its helpers handle edge cases.
   const helpers = new Function(`${script}; return { classNameOf, borderOf };`)()

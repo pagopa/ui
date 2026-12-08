@@ -211,11 +211,62 @@ function responsiveBlock(bandRootSelector: string | undefined) {
   return {
     rows: band.rows,
     band,
+    portalled: portalledOutside(root, scan.rootBox),
     clipped: scan.clipped,
     escaped: scan.escaped,
     truncated: scan.truncated,
     scrollable: scan.scrollable,
   }
+}
+
+// Content the story renders outside the scanned root: a portal host mounts the
+// panel under `body`, beside `#storybook-root`, so the scan of the story root
+// never reaches it. One row per branch that paints, with the role and the start
+// of its text, so a caller can say which element the case is not comparing
+// instead of comparing the page against a panel that lives elsewhere.
+function portalledOutside(root: Element, rootBox: DOMRect) {
+  const found: { selector: string; role?: string; text?: string }[] = []
+  const parent = root.parentElement
+  const branches = parent ? [...parent.children] : []
+  for (const branch of branches) {
+    if (branch === root) continue
+    const element = visibleIn(branch)
+    if (!element) continue
+    const box = element.getBoundingClientRect()
+    const inside =
+      box.left >= rootBox.left - 1 &&
+      box.right <= rootBox.right + 1 &&
+      box.top >= rootBox.top - 1 &&
+      box.bottom <= rootBox.bottom + 1
+    if (inside) continue
+    const role = element.getAttribute("role") ?? undefined
+    const text = (element.textContent ?? "").trim().replace(/\s+/g, " ")
+    found.push({
+      selector: label(element, new Map()),
+      ...(role ? { role } : {}),
+      ...(text ? { text: text.slice(0, 40) } : {}),
+    })
+  }
+  return found
+}
+
+// The first element of a branch that paints a box, breadth first: a portal host
+// is a 0×0 wrapper, the panel inside it is what the case has to name.
+function visibleIn(branch: Element): Element | undefined {
+  const queue = [branch]
+  while (queue.length) {
+    const element = queue.shift()
+    if (!element) break
+    const view = element.ownerDocument.defaultView
+    if (!view) continue
+    const computed = view.getComputedStyle(element)
+    if (computed.display === "none" || computed.visibility === "hidden") continue
+    if (/(^|\s|:)sr-only/.test(classNameOf(element))) continue
+    const box = element.getBoundingClientRect()
+    if (box.width > 0 && box.height > 0 && paints(element, computed)) return element
+    queue.push(...element.children)
+  }
+  return undefined
 }
 
 function walkResponsive(
@@ -337,6 +388,10 @@ function recordClipping(
   hiddenY: number,
   scan: ResponsiveScan,
 ) {
+  // A wrapper with no area of its own paints nothing: what escapes or gets cut
+  // is measured on the elements that own the box, and a 0×0 host beside the
+  // page (`div.pagopa-ui-root`) is not a trailing action pushed out of its band.
+  if (box.width <= 0 || box.height <= 0) return
   if (
     hiddenX > 1 &&
     (computed.overflowX === "hidden" || computed.overflowX === "clip") &&
@@ -494,6 +549,8 @@ export function probeScript(): string {
     label,
     paints,
     responsiveBlock,
+    portalledOutside,
+    visibleIn,
     walkResponsive,
     recordOverflow,
     recordTruncation,

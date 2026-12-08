@@ -383,20 +383,26 @@ export function nodeSpec(
   return spec
 }
 
+// The axes a variant name declares (`Status=Enabled, Filled=False, *
+// Required=True`): the Figma property is the key, the declared value the value.
+export function variantState(name: string): Record<string, string> {
+  return Object.fromEntries(
+    name
+      .split(",")
+      .map((part) => part.trim().split("="))
+      .filter((pair): pair is [string, string] => Boolean(pair[0] && pair[1]))
+      .map(([key, value]) => [key.trim().replace(/^\*/, ""), value.trim()]),
+  )
+}
+
 // The variant-level nodes of a published set, with their size and the state the
-// name declares (`Status=Enabled, Filled=False, * Required=True`).
+// name declares.
 export function variantsOf(node: RawNode): VariantInfo[] {
   if (node.type !== "COMPONENT_SET") return []
   return (node.children ?? []).map((child) => ({
     nodeId: child.id,
     name: child.name,
-    state: Object.fromEntries(
-      child.name
-        .split(",")
-        .map((part) => part.trim().split("="))
-        .filter((pair): pair is [string, string] => Boolean(pair[0] && pair[1]))
-        .map(([key, value]) => [key.trim().replace(/^\*/, ""), value.trim()]),
-    ),
+    state: variantState(child.name),
     box: boxOf(child),
   }))
 }
@@ -462,30 +468,14 @@ export function variantsWhere(
   }
 }
 
-// `--state filled` / `--variant 529:6110`: pick the variant the review captures.
-// An exact match on any declared value wins; then the natural-language aliases
-// (`filled` -> `Filled=True`, `empty` -> `Filled=False`) so the command line
-// reads the way the source states do.
-export function pickVariant(
-  node: RawNode,
-  { variant, state }: { variant?: string; state?: string } = {},
-): VariantInfo {
-  const variants = variantsOf(node)
-  // A published node without variants (a plain `COMPONENT`) is its own single
-  // variant: there is no axis to select, so `--state` only names the case and
-  // `--variant`, when given, has to be the node itself.
-  if (!variants.length) {
-    if (variant && variant !== node.id) {
-      throw new UsageError(`${variant} is not a variant of ${node.id}: the node has no variants`)
-    }
-    return { nodeId: node.id, name: node.name, state: {}, box: boxOf(node) }
-  }
-  if (variant) {
-    const match = variants.find((item) => item.nodeId === variant)
-    if (!match) throw new UsageError(`${variant} is not a variant of ${node.id}`)
-    return match
-  }
+// `--state` narrows a set the way the source states it: exact match on a
+// declared value wins; then the natural-language aliases (`filled` ->
+// `Filled=True`, `empty` -> `Filled=False`) so the command line reads the way
+// the source does; then a short token (`md`, `desktop`) matches the declared
+// device value. Every variant that matches is returned, in declaration order.
+function stateMatches(variants: VariantInfo[], state: string | undefined): VariantInfo[] {
   const wanted = (state ?? "").toLowerCase()
+  if (!wanted) return variants
   if (wanted.includes("|")) {
     // Multi-axis sets (`Device=MD Desktop, Message=Thank you page`): every
     // token must match one of the declared values.
@@ -493,33 +483,64 @@ export function pickVariant(
       .split("|")
       .map((token) => token.trim())
       .filter(Boolean)
-    const match = variants.find((item) =>
+    const match = variants.filter((item) =>
       tokens.every((token) =>
         Object.values(item.state).some(
           (value) => value.toLowerCase() === token || value.toLowerCase().includes(token),
         ),
       ),
     )
-    if (match) return match
+    if (match.length) return match
   }
-  if (wanted) {
-    const exact = variants.find((item) =>
-      Object.values(item.state).some((value) => value.toLowerCase() === wanted),
-    )
-    if (exact) return exact
-    // A short state token (`md`, `desktop`) matches the declared device value.
-    const partial = variants.find((item) =>
-      Object.values(item.state).some((value) => value.toLowerCase().includes(wanted)),
-    )
-    if (partial) return partial
-    const alias = variants.find(
-      (item) =>
-        ("filled" === wanted && item.state.Filled === "True") ||
-        ("empty" === wanted && item.state.Filled === "False"),
-    )
-    if (alias) return alias
+  const exact = variants.filter((item) =>
+    Object.values(item.state).some((value) => value.toLowerCase() === wanted),
+  )
+  if (exact.length) return exact
+  const partial = variants.filter((item) =>
+    Object.values(item.state).some((value) => value.toLowerCase().includes(wanted)),
+  )
+  if (partial.length) return partial
+  const alias = variants.filter(
+    (item) =>
+      ("filled" === wanted && item.state.Filled === "True") ||
+      ("empty" === wanted && item.state.Filled === "False"),
+  )
+  if (alias.length) return alias
+  // A state token the set does not declare names the case without narrowing it.
+  return variants
+}
+
+// Every variant a query leaves, so a caller can tell a decision from a guess:
+// `pickVariant` keeps the first and is what the commands read, a caller that
+// must not choose silently reads the list. A published node without variants (a
+// plain `COMPONENT`) is its own single variant: there is no axis to select, so
+// `--state` only names the case and `--variant`, when given, has to be the node
+// itself.
+export function variantMatches(
+  node: RawNode,
+  { variant, state }: { variant?: string; state?: string } = {},
+): VariantInfo[] {
+  const variants = variantsOf(node)
+  if (!variants.length) {
+    if (variant && variant !== node.id) {
+      throw new UsageError(`${variant} is not a variant of ${node.id}: the node has no variants`)
+    }
+    return [{ nodeId: node.id, name: node.name, state: {}, box: boxOf(node) }]
   }
-  const first = variants[0]
+  if (variant) {
+    const match = variants.find((item) => item.nodeId === variant)
+    if (!match) throw new UsageError(`${variant} is not a variant of ${node.id}`)
+    return [match]
+  }
+  return stateMatches(variants, state)
+}
+
+// `--state filled` / `--variant 529:6110`: the first variant the query leaves.
+export function pickVariant(
+  node: RawNode,
+  query: { variant?: string; state?: string } = {},
+): VariantInfo {
+  const [first] = variantMatches(node, query)
   if (!first) throw new UsageError(`${node.id} has no variants`)
   return first
 }

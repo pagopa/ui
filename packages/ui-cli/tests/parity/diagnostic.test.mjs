@@ -193,6 +193,69 @@ test("the parity command is a three-verb diagnostic and its check needs a node",
   }
 })
 
+test("a subject the story portals outside the compared root is refused, naming --root", async () => {
+  const tree = fixture()
+  try {
+    await assert.rejects(
+      () =>
+        check(
+          workspaceOf(tree),
+          { nodeId: "1:1" },
+          {
+            capture: async () => ({
+              ...probe(tree),
+              responsive: {
+                rows: [],
+                clipped: [],
+                escaped: [],
+                truncated: [],
+                scrollable: [],
+                portalled: [{ selector: "div.panel", role: "menu", text: "Il tuo profilo" }],
+              },
+            }),
+          },
+        ),
+      (error) => {
+        assert.match(
+          error.message,
+          /paints div\.panel role=menu "Il tuo profilo" outside #storybook-root/,
+        )
+        assert.match(error.message, /--root '<selector>'/)
+        return true
+      },
+    )
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("the same story runs once --root names the portalled element", async () => {
+  const tree = fixture()
+  try {
+    const result = await check(
+      workspaceOf(tree),
+      { nodeId: "1:1", root: '[role="menu"]' },
+      {
+        capture: async () => ({
+          ...probe(tree),
+          responsive: {
+            rows: [],
+            clipped: [],
+            escaped: [],
+            truncated: [],
+            scrollable: [],
+            portalled: [{ selector: "div.panel", role: "menu" }],
+          },
+        }),
+      },
+    )
+    const out = result.out.join("\n")
+    assert.equal(result.code, 0, out)
+  } finally {
+    tree.dispose()
+  }
+})
+
 test("the repository carries no committed case corpus and no evidence bundle", () => {
   assert.equal(
     fs.existsSync(path.join(REPOSITORY, "packages/pagopa-ui/src/catalog/figma/parity-cases.json")),

@@ -22,10 +22,17 @@ export function ItemRow({
   leadingAlignment = "center",
   chip,
   multiple = false,
+  chipPlacement = "trailing",
   render,
 }: ItemRowContent & {
   leadingAlignment?: "center" | "label"
   multiple?: boolean
+  /**
+   * Where a single-choice row's chip goes: beside the label, the Select and
+   * Autocomplete panel row, or under the description, the DropDown panel row.
+   * @default "trailing"
+   */
+  chipPlacement?: "trailing" | "stacked"
   render: (attributes: RowAttributes) => React.ReactNode
 }) {
   const id = React.useId()
@@ -39,6 +46,7 @@ export function ItemRow({
     <span
       id={chipId}
       inert
+      data-slot="item-row-chip"
       className={cn(
         "pui:pointer-events-none pui:inline-flex pui:shrink-0 pui:justify-self-start",
         multiple && leading && "pui:col-start-2",
@@ -47,6 +55,8 @@ export function ItemRow({
       {chip}
     </span>
   ) : null
+
+  const stacked = chipPlacement === "stacked" && !multiple
 
   return render({
     "aria-label": label,
@@ -93,10 +103,14 @@ export function ItemRow({
                 {description}
               </span>
             ) : null}
+            {/* The DropDown row stacks its chip under the description (source
+                `Text` frame, 610:35534); the Select and Autocomplete row keeps
+                the chip beside the label, outside the grid that holds it. */}
+            {stacked ? status : null}
           </span>
           {multiple ? status : null}
         </span>
-        {!multiple ? status : null}
+        {stacked || multiple ? null : status}
       </span>
     ) : (
       label
