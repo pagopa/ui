@@ -4,7 +4,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { buildCases } from "../../src/parity/case-rows.ts"
 import { specFromOptions } from "../../src/parity/spec.ts"
+import { fixtureTree, workspaceAt } from "../helpers/cli.mjs"
 
 const known = {
   nodeId: "1:1",
@@ -41,4 +43,24 @@ test("a target with no scope keeps the first declared story and no root", () => 
   const spec = specFromOptions(known, { nodeId: "1:1" })
   assert.equal(spec.storyId, "components-alert--all-statuses")
   assert.equal(spec.root, undefined)
+})
+
+test("a target without a registered story keeps its capture scope", () => {
+  const tree = fixtureTree()
+  const capture = { root: '[data-slot="alert"]', subjectRoot: "Alert" }
+  const [row] = buildCases(workspaceAt(tree.root), {
+    registry: {
+      entries: {
+        "1:1": {
+          status: "pending",
+          target: { module: "src/components/alert.tsx", export: "Alert", capture },
+        },
+      },
+    },
+  })
+
+  const spec = specFromOptions(row, { nodeId: "1:1", storyId: "components-alert--playground" })
+  assert.equal(row.capture, capture)
+  assert.equal(spec.root, capture.root)
+  assert.equal(spec.subjectRoot, capture.subjectRoot)
 })

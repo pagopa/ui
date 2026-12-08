@@ -66,6 +66,7 @@ export function buildCases(
         title: null,
         exports: [],
         storyIds: [],
+        ...(target.capture && { capture: target.capture }),
         design: {},
       })
       continue
