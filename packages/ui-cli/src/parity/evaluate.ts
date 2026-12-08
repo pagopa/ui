@@ -12,6 +12,7 @@ import {
   offsetBetween,
   pickVariant,
   sourceNode,
+  variantMatches,
   variantsOf,
   variantsWhere,
   type Project,
@@ -43,8 +44,10 @@ function deviceNarrowing(workspace: Workspace, spec: CaseSpec, node: RawNode): R
 }
 
 // The variant a case captures: `--variant` is explicit, `--device` narrows the
-// set, `--state` selects inside it. The resolved device is returned with it so
-// the report always names the device it compared.
+// set, `--state` selects inside it. When those leave more than one, the run
+// stops: the first declared variant is not a choice the source made, and
+// comparing it silently is how a closed trigger gets read against an open
+// panel.
 function resolveVariant(workspace: Workspace, spec: CaseSpec, node: RawNode): VariantInfo {
   if (spec.variant) {
     const variant = pickVariant(node, { variant: spec.variant })
@@ -64,7 +67,23 @@ function resolveVariant(workspace: Workspace, spec: CaseSpec, node: RawNode): Va
   if (narrowed && !(narrowed.children ?? []).length) {
     throw new UsageError(`${spec.nodeId} has no variant that declares "${spec.device}"`)
   }
-  return pickVariant(narrowed ?? node, { state: spec.state })
+  const matched = variantMatches(narrowed ?? node, { state: spec.state })
+  const [only] = matched
+  if (only && matched.length === 1) return only
+  throw new UsageError(variantChoiceMessage(spec, matched))
+}
+
+// The candidates a run has to choose between, in declaration order: the message
+// a person reads before selecting one.
+function variantChoiceMessage(spec: CaseSpec, matched: VariantInfo[]): string {
+  const head = matched.length
+    ? `${spec.nodeId} leaves ${matched.length} variants${spec.state ? ` for --state "${spec.state}"` : ""}: ` +
+      `pass --variant <nodeId> or --state "<value>"`
+    : `${spec.nodeId} has no variant${spec.state ? ` that declares "${spec.state}"` : ""}: ` +
+      `pass --variant <nodeId>`
+  const shown = matched.slice(0, 8).map((item) => `  ${item.nodeId}  ${item.name}`)
+  const rest = matched.length - shown.length
+  return [head, ...shown, ...(rest > 0 ? [`  and ${rest} more`] : [])].join("\n")
 }
 
 function declaredDeviceOf(
@@ -109,6 +128,42 @@ const CaptureInfoSchema = z.looseObject({
   state: z.looseObject({ state: z.string().optional(), ok: z.boolean().optional() }).optional(),
 })
 
+const PortalledSchema = z.looseObject({
+  portalled: z
+    .array(
+      z.looseObject({
+        selector: z.string(),
+        role: z.string().optional(),
+        text: z.string().optional(),
+      }),
+    )
+    .optional(),
+})
+
+// A panel in a portal lives beside the page, not inside it: with no `--root` the
+// case compares `#storybook-root`, so a story that renders its subject in a
+// portal would be read against whatever the page shows instead. The story is
+// the only side that can say where the paint went, so the run stops and names
+// it rather than reporting a delta that compares two different things.
+function portalledSubject(spec: CaseSpec, probe: Record<string, unknown>): void {
+  if (spec.root) return
+  const parsed = PortalledSchema.safeParse(probe.responsive)
+  const rows = parsed.success ? (parsed.data.portalled ?? []) : []
+  if (!rows.length) return
+  const named = rows
+    .slice(0, 3)
+    .map((row) =>
+      [row.selector, row.role && `role=${row.role}`, row.text && `"${row.text}"`]
+        .filter(Boolean)
+        .join(" "),
+    )
+  throw new UsageError(
+    `${spec.nodeId}: the story paints ${named.join("; ")} outside ${DEFAULT_ROOT}, ` +
+      `and the case compares that root. Pass --root '<selector>' naming the portalled ` +
+      `element (for example --root '[role="menu"]').`,
+  )
+}
+
 export async function evaluateCase(
   workspace: Workspace,
   spec: CaseSpec,
@@ -134,6 +189,7 @@ export async function evaluateCase(
   // The story owes the frame on the base capture only: the scope probes force
   // another element on purpose and would read a frame they just moved.
   const probe = await capture(baseOptions)
+  portalledSubject(spec, probe)
   const scope = await captureScope(spec, probe, baseOptions, capture)
   const ignored = (spec.ignores ?? []).map((path_: string) => ({
     path: path_,

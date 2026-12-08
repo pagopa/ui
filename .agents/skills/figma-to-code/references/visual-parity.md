@@ -35,7 +35,9 @@ One command, `align`, once the target and the declared devices are known
    or a missing device costs a message and not a browser session. For pointer
    hover, use the [`:hover` state-evidence contract](parity-tooling.md#capturing-a-state).
    Exit 2 is a run to fix — no evidence, a silent Storybook, a node outside the
-   inventory — not a delta.
+   inventory — not a delta. Two refusals have a flag behind them: a portalled
+   overlay compares an empty root, and a set with several variants has none
+   chosen ([portalled overlays and variant choice](parity-tooling.md#portalled-overlays)).
 3. **Compare both ways.** The numbers and the images, at native size and with
    magnified crops of seams, notches and joined edges. Anything structural — a
    missing slot, a wrong edge, an off-token colour, the wrong face, a swapped

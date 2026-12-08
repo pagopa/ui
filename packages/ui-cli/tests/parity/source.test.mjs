@@ -14,6 +14,7 @@ import {
   namedLeaves,
   nodeSpec,
   pickVariant,
+  variantMatches,
   sourceNode,
   variantsOf,
 } from "../../src/parity/source.ts"
@@ -120,6 +121,26 @@ test("the variant picker resolves by id and by declared state", () => {
   assert.equal(pickVariant(set, { variant: "749:5865" }).nodeId, "749:5865")
   assert.equal(pickVariant(set, {}).nodeId, "749:5865")
   assert.throws(() => pickVariant(set, { variant: "1:1" }), /not a variant/)
+})
+
+// The list, not the first item: a caller that must not choose silently reads it
+// to name the candidates instead of comparing the variant that happens to be
+// declared first.
+test("the variant matcher returns every variant a query leaves", () => {
+  const project = loadExport(workspace, FIXTURE)
+  const set = sourceNode(project, "749:5867")
+  assert.deepEqual(
+    variantMatches(set, {}).map((item) => item.nodeId),
+    ["749:5865", "749:5866"],
+  )
+  assert.deepEqual(
+    variantMatches(set, { state: "desktop" }).map((item) => item.nodeId),
+    ["749:5866"],
+  )
+  assert.deepEqual(
+    variantMatches(set, { state: "mobile" }).map((item) => item.nodeId),
+    ["749:5865"],
+  )
 })
 
 // A published node without variants (a plain `COMPONENT`) is its own single
