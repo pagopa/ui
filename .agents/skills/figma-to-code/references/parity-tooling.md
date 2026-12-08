@@ -37,23 +37,17 @@ saw to whoever reviews the change: they exist only in your session.
 
 ## The bound variable
 
-A paint in the source is a hex *and* the variable a designer bound it to. The
-comparison decides on the hex; the binding rides along as an advisory, so a
-reviewer reads the role the source means without the value rule changing:
-
-- a delta whose paint is bound carries `bound` next to its `token` class, and
-  the printed suffix joins the two as `(token: …; bound: …)`;
-- a matching paint's note reads `#hex (bound: Name)`;
-- a spec read without a namer carries no `bound` key at all.
+A paint in the source is a hex *and* the variable a designer bound it to.
+`check` decides on the hex and rides the binding along: a delta carries `bound`
+beside its `token` class, and a matching paint's note reads
+`#hex (bound: Name)`. Two paints can share a hex and mean different roles, so a
+binding the value did not pick is a question for the design owner
+([design request](design-request.md)); `--strict` leaves it an advisory.
 
 Names come from the token snapshot's `variableNames`
-([tokens](tokens.md#the-manifest-refresh)); without that file a nearest-token
-`token` class still stands and no binding is reported. A binding the snapshot
-cannot name belongs to a library the export does not read: it is silent, never
-a raw `VariableID:`. The advisory never changes a verdict, and `--strict`
-promotes composition evidence only — a binding a designer chose differently is
-a question for the design owner, not a failure of the render
-([design request](design-request.md)).
+([tokens](tokens.md#the-manifest-refresh)). Without that file the spec carries no
+`bound` key and a nearest-token class stands alone; an id the snapshot cannot
+name comes from a library the export does not read, and prints nothing.
 
 ## Capturing a state
 
