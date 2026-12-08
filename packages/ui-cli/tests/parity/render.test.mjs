@@ -165,3 +165,71 @@ test("probeScript bundles SVG className, multi-side border and decoupled truncat
     { width: 1, color: "rgb(200, 200, 200)" },
   )
 })
+
+// The portal scan is a DOM-subtree question: a panel the story mounts beside the
+// root stays portalled even when its pixels sit inside the root's box, because
+// the root's scan never reaches it.
+test("a sibling that paints is portalled even when its box fits inside the root", () => {
+  const script = probeScript()
+  const { portalledOutside } = new Function(`${script}; return { portalledOutside };`)()
+  const view = { getComputedStyle: (element) => element.computed }
+  const plain = {
+    display: "block",
+    visibility: "visible",
+    backgroundImage: "none",
+    backgroundColor: "rgba(0, 0, 0, 0)",
+    borderTopWidth: "0px",
+    borderBottomWidth: "0px",
+    borderLeftWidth: "0px",
+    borderRightWidth: "0px",
+    borderTopColor: "rgb(0, 0, 0)",
+  }
+  const element = ({
+    tagName = "DIV",
+    className = "",
+    box: [left, top, width, height] = [0, 0, 0, 0],
+    role,
+    text = "",
+    children = [],
+    computed = plain,
+  }) => ({
+    tagName,
+    className,
+    textContent: text,
+    children,
+    ownerDocument: { defaultView: view },
+    computed,
+    getAttribute: (name) => (name === "role" ? (role ?? null) : null),
+    getBoundingClientRect: () => ({
+      left,
+      top,
+      right: left + width,
+      bottom: top + height,
+      width,
+      height,
+    }),
+  })
+
+  const root = element({ box: [0, 0, 320, 600] })
+  const hidden = element({
+    box: [0, 0, 320, 100],
+    text: "hidden",
+    computed: { ...plain, display: "none" },
+  })
+  const panel = element({
+    className: "panel",
+    box: [24, 40, 272, 533],
+    role: "menu",
+    text: "Il tuo profilo",
+    computed: { ...plain, backgroundColor: "rgb(255, 255, 255)" },
+  })
+  const host = element({ box: [24, 40, 0, 0], children: [panel] })
+  const parent = element({ children: [root, host, hidden] })
+  root.parentElement = parent
+  host.parentElement = parent
+  hidden.parentElement = parent
+
+  assert.deepEqual(portalledOutside(root), [
+    { selector: "div.panel", role: "menu", text: "Il tuo profilo" },
+  ])
+})
