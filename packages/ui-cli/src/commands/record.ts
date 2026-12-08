@@ -44,6 +44,11 @@ export function recordCommand(ctx: CliContext) {
         ...stringArg,
         description: "The Figma property → prop mapping, as JSON keyed by property name",
       },
+      capture: {
+        ...stringArg,
+        description:
+          'The scope align and check fall back to, as JSON: {"storyExport","root","subjectRoot"}; {} clears it',
+      },
       "dry-run": boolArg,
       json: boolArg,
     },
@@ -58,6 +63,7 @@ export function recordCommand(ctx: CliContext) {
         note: args.note,
         reason: args.reason,
         props: args.props,
+        capture: args.capture,
         dryRun: args["dry-run"],
       })
       if (args.json) printJson(ctx.io, result)

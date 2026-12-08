@@ -15,7 +15,7 @@ import fs from "node:fs"
 import type { Workspace } from "../adapters/workspace.ts"
 import { createSourceModules } from "../lib/source-modules.ts"
 import { readRegistry } from "../records/committed.ts"
-import type { Registry } from "../schemas/catalogue.ts"
+import type { Registry, Target } from "../schemas/catalogue.ts"
 import { storyId } from "./ids.ts"
 
 // One case per registry target: the identity, the declared story exports and
@@ -32,6 +32,8 @@ export type CaseRow = {
   title: string | null
   exports: string[]
   storyIds: string[]
+  /** The story export and elements a run captures when the flags name none. */
+  capture?: Target["capture"]
   design: Record<string, string[] | undefined>
 }
 
@@ -90,6 +92,7 @@ export function buildCases(
       title,
       exports,
       storyIds: exports.map((name) => storyId(title, name)),
+      ...(target.capture && { capture: target.capture }),
       design: Object.fromEntries(
         exports.map((name) => [
           name,

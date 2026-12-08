@@ -12,6 +12,7 @@ import {
   readRegistry,
 } from "../records/committed.ts"
 import {
+  CaptureScopeSchema,
   RegistryEntrySchema,
   PageSurfaceSchema,
   NOTE_LENGTH_LIMIT,
@@ -37,6 +38,8 @@ export type RegistryOptions = {
   reason?: string
   /** The Figma property → React prop mapping, as JSON keyed by property name. */
   props?: string
+  /** The capture scope, as JSON; `{}` clears it. */
+  capture?: string
   dryRun: boolean
 }
 
@@ -65,12 +68,24 @@ function parsedProps(nodeId: string, raw: string, node: InventoryNode | undefine
   return parsed.data
 }
 
+function parsedCapture(raw: string) {
+  let json: unknown
+  try {
+    json = JSON.parse(raw)
+  } catch {
+    throw new UsageError(`--capture is not JSON: ${raw}`)
+  }
+  const parsed = CaptureScopeSchema.safeParse(json)
+  if (!parsed.success) throw new UsageError(`invalid --capture: ${parsed.error.message}`)
+  return parsed.data
+}
+
 function buildEntry(
   old: RegistryEntry | undefined,
   options: RegistryOptions,
   node: InventoryNode | undefined,
 ): RegistryEntry {
-  const target = {
+  const target: Record<string, unknown> = {
     ...old?.target,
     ...(options.module !== undefined && { module: options.module }),
     ...(options.export !== undefined && { export: options.export }),
@@ -84,6 +99,12 @@ function buildEntry(
     ...(options.props !== undefined && {
       props: parsedProps(options.nodeId, options.props, node),
     }),
+  }
+  // Like the props map, the scope is the whole value: `{}` says there is none.
+  if (options.capture !== undefined) {
+    const capture = parsedCapture(options.capture)
+    if (Object.keys(capture).length) target.capture = capture
+    else delete target.capture
   }
   const candidate = {
     ...old,

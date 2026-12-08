@@ -10,7 +10,7 @@
 import type { Workspace } from "../adapters/workspace.ts"
 import { storybookAnswers } from "../adapters/storybook.ts"
 import { UsageError } from "../lib/command.ts"
-import { check } from "../parity/check.ts"
+import { check, type DiagnoseDeps } from "../parity/check.ts"
 import { devicePolicy, inventoryNode, registryCase } from "../parity/context.ts"
 import type { ParityOutput } from "../parity/output.ts"
 import { specFromOptions } from "../parity/spec.ts"
@@ -24,6 +24,8 @@ export type AlignPlan = {
   status: string
   storyId: string
   export: string
+  /** The compared element, when the flags or the target's capture scope name one. */
+  root?: string
   /** The devices the set declares, in policy order; empty when it declares none. */
   devices: string[]
 }
@@ -33,6 +35,8 @@ export type AlignDeps = {
   /** The Storybook the diagnostic captures from, probed before the capture. */
   storybookUrl?: string
   storybook?: (url: string) => Promise<boolean>
+  /** The capture the diagnostic runs, so it reads the Storybook the probe answered. */
+  capture?: DiagnoseDeps["capture"]
   diagnose?: typeof check
 }
 
@@ -71,6 +75,7 @@ export function planAlignment(workspace: Workspace, options: DiagnoseOptions): A
     status: known.status,
     storyId: spec.storyId,
     export: spec.export,
+    ...(spec.root && { root: spec.root }),
     devices,
   }
 }
@@ -78,7 +83,7 @@ export function planAlignment(workspace: Workspace, options: DiagnoseOptions): A
 export function formatAlign(plan: AlignPlan, storybook?: { url: string }): string[] {
   const out = [
     `${plan.nodeId} "${plan.name}" · ${plan.page} · ${plan.status}`,
-    `story ${plan.storyId} · ${plan.export}`,
+    `story ${plan.storyId} · ${plan.export}${plan.root ? ` · root ${plan.root}` : ""}`,
     plan.devices.length
       ? `devices ${plan.devices.join(", ")} (${plan.devices.length} declared)`
       : "devices none declared",
@@ -102,7 +107,11 @@ export async function align(
       )
     storybook = { url: deps.storybookUrl }
   }
-  const diagnostic = await (deps.diagnose ?? check)(workspace, { ...options, nodeId: plan.nodeId })
+  const diagnostic = await (deps.diagnose ?? check)(
+    workspace,
+    { ...options, nodeId: plan.nodeId },
+    { capture: deps.capture },
+  )
   return {
     plan,
     ...(storybook ? { storybook } : {}),

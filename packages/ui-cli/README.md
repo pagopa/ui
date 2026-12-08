@@ -583,9 +583,14 @@ repository, under review in a pull request.
   review or assistive-technology tests.
 - The files `evidence-exceptions.json` and `api-exceptions.json` are burn-down
   lists. They must shrink. A new entry needs a reason.
-- `record` refuses a note longer than 600 characters, and `check:catalogue`
-  reports how many committed notes are already past it. There is no baseline
-  file: the limit holds the writer, never the branch.
+- `record` refuses a note longer than 600 characters. `check:catalogue` counts
+  the committed notes already past it and fails when the count passes
+  `NOTE_LENGTH_CEILING` (`src/schemas/catalogue.ts`), so a hand edit cannot add
+  one. A change that shortens notes lowers the ceiling to the new count; the
+  report says so.
+- `check:catalogue` warns about implemented sets with a variant axis and no
+  `--props` map, and lists the first five. `--props '{}'` declares that no axis
+  has a prop.
 - `check:catalogue` warns when the inventory is older than 30 days.
 - Storybook and `library:check` need Playwright Chromium, Firefox and WebKit. Run
   `pnpm exec playwright install chromium firefox webkit` one time.

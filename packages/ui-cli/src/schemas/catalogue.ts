@@ -93,25 +93,44 @@ export type InventoryNode = z.infer<typeof InventoryNodeSchema>
 
 // ------------------------------------------------------------------ registry
 
-export const TargetSchema = z.strictObject({
-  module: NonEmptyStringSchema,
-  export: NonEmptyStringSchema,
-  story: NonEmptyStringSchema.optional(),
-  storyExports: z.array(NonEmptyStringSchema).optional(),
-  additionalExports: z.array(NonEmptyStringSchema).optional(),
-  additionalTargets: z
-    .array(
-      z.strictObject({
-        module: NonEmptyStringSchema,
-        export: NonEmptyStringSchema,
-      }),
-    )
-    .optional(),
-  // The Figma variant properties of the node, keyed by the Figma property name:
-  // the generator stamps the shape version into the map it ships, so the
-  // catalogue declares the mapping only.
-  props: z.record(NonEmptyStringSchema, PropsMapEntrySchema).optional(),
+// Where `align` and `check` look when the command line does not say: a pointer
+// at one of the declared story exports and at the elements to compare inside it.
+// It stores no measurement (ADR-0015) — the flags override every key.
+export const CaptureScopeSchema = z.strictObject({
+  storyExport: NonEmptyStringSchema.optional(),
+  root: NonEmptyStringSchema.optional(),
+  subjectRoot: NonEmptyStringSchema.optional(),
 })
+
+export const TargetSchema = z
+  .strictObject({
+    module: NonEmptyStringSchema,
+    export: NonEmptyStringSchema,
+    story: NonEmptyStringSchema.optional(),
+    storyExports: z.array(NonEmptyStringSchema).optional(),
+    additionalExports: z.array(NonEmptyStringSchema).optional(),
+    additionalTargets: z
+      .array(
+        z.strictObject({
+          module: NonEmptyStringSchema,
+          export: NonEmptyStringSchema,
+        }),
+      )
+      .optional(),
+    // The Figma variant properties of the node, keyed by the Figma property name:
+    // the generator stamps the shape version into the map it ships, so the
+    // catalogue declares the mapping only.
+    props: z.record(NonEmptyStringSchema, PropsMapEntrySchema).optional(),
+    capture: CaptureScopeSchema.optional(),
+  })
+  .refine(
+    (target) =>
+      !target.capture?.storyExport || target.storyExports?.includes(target.capture.storyExport),
+    {
+      message: "capture.storyExport must be one of the declared storyExports",
+      path: ["capture", "storyExport"],
+    },
+  )
 
 export const LocalAssetSchema = z.strictObject({
   rendering: RenderingSchema,
@@ -154,9 +173,11 @@ export type LocalAsset = z.infer<typeof LocalAssetSchema>
 // ----------------------------------------------------------- registry notes
 
 // A registry note records the current state and its residues, not the history.
-// The limit guards the writer: `record` refuses a longer note, and
-// the ones already past it are reported rather than held against the branch.
+// The limit guards the writer: `record` refuses a longer note. The ceiling guards
+// the file: it is how many notes were already past the limit when it was set, so
+// a hand edit cannot add one, and a change that shortens notes lowers it.
 export const NOTE_LENGTH_LIMIT = 600
+export const NOTE_LENGTH_CEILING = 61
 
 // The notes the limit counts: the entry notes and the rule notes, whichever the
 // catalogue carries.

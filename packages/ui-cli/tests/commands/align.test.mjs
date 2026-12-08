@@ -5,6 +5,7 @@
 // replaced them: one call answers every preflight question, then compares, and
 // writes nothing, so a second run on the same tree says the same thing.
 import assert from "node:assert/strict"
+import { readFileSync, writeFileSync } from "node:fs"
 import { test } from "node:test"
 
 import { align } from "../../src/figma/align.ts"
@@ -285,6 +286,51 @@ test("the storybook probe runs in the same invocation, and a silent one stops th
       /localhost:6006 does not answer — start Storybook, then rerun align/,
     )
     assert.equal(captured, false, "a silent Storybook costs a message, not a browser session")
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("the diagnostic captures through the capture align was given", async () => {
+  const tree = fixture()
+  try {
+    const capture = async () => probe(tree)
+    let received
+    const result = await align(
+      workspaceOf(tree),
+      { nodeId: "1:1" },
+      {
+        capture,
+        diagnose: (workspace, options, deps) => {
+          received = deps?.capture
+          return check(workspace, options, deps)
+        },
+      },
+    )
+    assert.equal(received, capture, "the capture reaches the diagnostic, not the default URL")
+    assert.equal(result.code, 0, result.out.join("\n"))
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("the registry's capture scope shows in the plan the run prints", async () => {
+  const tree = fixture()
+  try {
+    const registryPath = `${tree.root}/src/catalog/figma/registry.json`
+    const registry = JSON.parse(readFileSync(registryPath, "utf8"))
+    registry.entries["1:1"].target.capture = { storyExport: "Playground", root: "#storybook-root" }
+    writeFileSync(registryPath, JSON.stringify(registry))
+    const result = await align(
+      workspaceOf(tree),
+      { nodeId: "1:1" },
+      { diagnose: diagnoseWith(tree) },
+    )
+    assert.equal(result.plan.root, "#storybook-root")
+    assert.match(
+      result.out.join("\n"),
+      /story fixture--playground · Fixture · root #storybook-root/,
+    )
   } finally {
     tree.dispose()
   }

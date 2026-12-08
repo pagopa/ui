@@ -19,7 +19,8 @@ import {
   findUnaccountedNodes,
 } from "./registry-validation.ts"
 import {
-  noteLengthWarnings,
+  noteLengthFindings,
+  propsMapWarnings,
   validateDeviceVocabulary,
   validateInventoryMetadata,
   validatePageSurface,
@@ -120,7 +121,10 @@ export function validateCatalogue(context: CatalogueCandidate): CatalogueValidat
   errors.push(...surface.errors)
   warnings.push(...surface.warnings)
   const { entries, bulk } = validateRegistryCatalogue(workspace, context, errors)
-  warnings.push(...noteLengthWarnings(context.registry))
+  const notes = noteLengthFindings(context.registry)
+  errors.push(...notes.errors)
+  warnings.push(...notes.warnings)
+  warnings.push(...propsMapWarnings(context.inventory.components, context.registry, device.policy))
   warnings.push(...staleStoryTitles(workspace, context.registry))
   return {
     errors,

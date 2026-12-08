@@ -15,7 +15,9 @@ One run does every read the comparison needs, in the order that fails fastest:
    variants and no story, so the run stops and names the refresh
    (`pnpm ui-cli update inventory`).
 2. The registry's targets for it — module, export, story — and the story and
-   export the case captures.
+   export the case captures. The target's `capture` scope (see
+   [`--capture`](#--capture--where-align-looks-by-default)) picks the story export
+   and the compared element when no flag does.
 3. The declared devices, from the inventory's set and the device policy.
 4. The Storybook probe, when a URL is given (`STORYBOOK_URL`). A silent storybook
    stops the run before a browser is opened, so a missing story costs a message.
@@ -42,7 +44,7 @@ loop; `align --device <name>` per device is that loop
 ## `record <nodeId> --status implemented` — one atomic write
 
 `--status` decides; the target flags (`--module`, `--export`, `--story`,
-`--story-exports`, `--note`, `--reason`, `--props`) travel with it
+`--story-exports`, `--note`, `--reason`, `--props`, `--capture`) travel with it
 ([statuses](catalogue/statuses.md)). One run writes every document the decision
 entails — the registry, the page surface, the story titles and the consumer
 map — then regenerates the catalogue and reports what the
@@ -97,6 +99,26 @@ variant, or an option its variants do not carry, exits `2` and the tree is
 unchanged. `check map` re-validates every recorded map against the snapshot, so
 a mapping that outlived the file it was written against fails the gate instead
 of shipping.
+
+## `--capture` — where `align` looks by default
+
+A story file often exports a grid of every state beside the single component
+story, and the first declared export is the grid. `align` then compares a root
+that is not the component and reports a hundred deltas that are not drift.
+`--capture` records, once, which declared export and which element `align` and
+`check` use when the command line names none, as JSON:
+
+```bash
+pnpm ui-cli record 12:34 --status implemented \
+  --capture '{"storyExport":"Playground","root":"[data-slot=\"example\"]"}'
+```
+
+`storyExport` must be one of the target's `storyExports`; `root` and
+`subjectRoot` are the same selectors `--root` and `--subject-root` take. A flag
+always wins, key by key. Like `--props` it is the whole value: `--capture '{}'`
+clears it, and a run that omits the flag leaves it alone. It points at where to
+look and stores no measurement, so nothing about a render is persisted.
+`align` prints the root it resolved on its `story` line.
 
 **What "resumable" means here.** `align` writes nothing, so there is nothing to
 resume — a re-run is a fresh read. `record` is all-or-nothing, so there is no

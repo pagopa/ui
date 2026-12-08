@@ -388,3 +388,57 @@ test("a run that only changes the mapping reports updated", async () => {
     tree.dispose()
   }
 })
+
+// The capture scope is a pointer for `align`, so the promise is the same as the
+// props map's: what `--capture` wrote is what the registry carries, `{}` takes
+// it away, and a story export the target does not declare never reaches disk.
+test("--capture records the scope, and {} clears it", async () => {
+  const tree = fixtureTree(baseFiles())
+  try {
+    const scope = { storyExport: "Playground", root: '[data-slot="control"]' }
+    const written = await runCli(["record", "1:1", ...TARGET, "--capture", JSON.stringify(scope)], {
+      root: tree.root,
+      env: ENV,
+    })
+    assert.equal(written.status, 0, written.stdout + written.stderr)
+    const registry = JSON.parse(read(tree, "src/catalog/figma/registry.json"))
+    assert.deepEqual(registry.entries["1:1"].target.capture, scope)
+
+    const kept = await runCli(["record", "1:1", "--status", "implemented"], {
+      root: tree.root,
+      env: ENV,
+    })
+    assert.equal(kept.status, 0, kept.stdout + kept.stderr)
+    assert.deepEqual(
+      JSON.parse(read(tree, "src/catalog/figma/registry.json")).entries["1:1"].target.capture,
+      scope,
+      "a run that omits --capture leaves the scope as it was",
+    )
+
+    const cleared = await runCli(["record", "1:1", "--status", "implemented", "--capture", "{}"], {
+      root: tree.root,
+      env: ENV,
+    })
+    assert.equal(cleared.status, 0, cleared.stdout + cleared.stderr)
+    const after = JSON.parse(read(tree, "src/catalog/figma/registry.json"))
+    assert.equal("capture" in after.entries["1:1"].target, false)
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("--capture rejects a story export the target does not declare", async () => {
+  const tree = fixtureTree(baseFiles())
+  try {
+    const before = snapshot(tree.root)
+    const result = await runCli(
+      ["record", "1:1", ...TARGET, "--capture", JSON.stringify({ storyExport: "Missing" })],
+      { root: tree.root, env: ENV },
+    )
+    assert.equal(result.status, 2, result.stdout)
+    assert.match(result.stderr, /capture\.storyExport must be one of the declared storyExports/)
+    assert.deepEqual(snapshot(tree.root), before, "the preflight rejected it before the writes")
+  } finally {
+    tree.dispose()
+  }
+})
