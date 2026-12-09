@@ -16,6 +16,7 @@ import { checkPictograms, exportPictograms, updatePictograms } from "../figma/pi
 import { checkArtwork } from "../figma/artwork.ts"
 import { figmaToken } from "../adapters/figma-token.ts"
 import { UsageError } from "../lib/command.ts"
+import { TOKENS_PATH } from "../schemas/tokens.ts"
 import { formatCheck, passed } from "../checks/report.ts"
 import { rulesCommands } from "./figma-rules.ts"
 import { registryCommand } from "./figma-registry.ts"
@@ -303,7 +304,7 @@ export function figmaCommands(ctx: CliContext): CommandDef {
       out: {
         type: "string",
         valueHint: "file",
-        description: "Snapshot path (default .figma/tokens.json)",
+        description: `Snapshot path (default ${TOKENS_PATH})`,
       },
       "require-token": requireTokenArg,
     },

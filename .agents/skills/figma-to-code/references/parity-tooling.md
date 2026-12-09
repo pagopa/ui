@@ -38,11 +38,13 @@ saw to whoever reviews the change: they exist only in your session.
 ## The bound variable
 
 A paint in the source is a hex *and* the variable a designer bound it to.
-`check` decides on the hex and rides the binding along: a delta carries `bound`
-beside its `token` class, and a matching paint's note reads
-`#hex (bound: Name)`. Two paints can share a hex and mean different roles, so a
-binding the value did not pick is a question for the design owner
-([design request](design-request.md)); `--strict` leaves it an advisory.
+`check` decides on the hex and carries the binding as context: a delta prints
+`bound: Name` beside its `token` class, a matching paint's note reads
+`#hex (bound: Name)` and prints under `--notes`. The binding never changes a
+verdict, `--strict` included: two paints can share a hex and mean different
+roles, so a binding the value did not pick is a question for the design owner
+([design request](design-request.md)). When several tokens carry a hex the class
+prints `(one of n)`, and the binding is the role.
 
 Names come from the token snapshot's `variableNames`
 ([tokens](tokens.md#the-manifest-refresh)). Without that file the spec carries no

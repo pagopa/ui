@@ -41,7 +41,14 @@ export type Delta = {
   severity: string
   value?: unknown
   lineHeight?: number
-  token?: { kind: string; name?: string; delta?: number; nearest?: string }
+  token?: {
+    kind: string
+    name?: string
+    delta?: number
+    nearest?: string
+    /** How many tokens carry this value, when more than one does. */
+    shared?: number
+  }
   /** The variable the source bound the paint to, named by the token snapshot. */
   bound?: string
 }
@@ -225,8 +232,17 @@ export function classify(
   if (kind === "color") {
     const hex = hexOfColor(value)
     if (!hex || !/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(hex)) return { kind: "inline" }
-    const match = index.color.find((candidate) => candidate.hex === hex)
-    return match ? { kind: "token", name: match.name } : { kind: "inline" }
+    // Several tokens can carry one hex, and in this library they often do. The
+    // value alone then cannot say which one the render painted, so the count
+    // travels with the name: a reader sees `(one of 3)` instead of taking the
+    // first match for the role. The role is the binding, where the source has
+    // one.
+    const matches = index.color.filter((candidate) => candidate.hex === hex)
+    const [match] = matches
+    if (!match) return { kind: "inline" }
+    return matches.length > 1
+      ? { kind: "token", name: match.name, shared: matches.length }
+      : { kind: "token", name: match.name }
   }
   if (typeof value !== "number" || Number.isNaN(value)) return { kind: "inline" }
   const candidates: TokenCandidate[] =
@@ -277,7 +293,7 @@ function push(
 // The value a note prints: the paint's hex and, where the source binds it, the
 // variable it is bound to. Two paints can share a hex and mean different
 // things, and the note is the one place the reader sees which.
-function painted(value: string, bound: string | undefined): string {
+function paintNote(value: string, bound: string | undefined): string {
   return bound ? `${value} (bound: ${bound})` : value
 }
 
@@ -623,8 +639,9 @@ export function compare({
 
 function tokenSuffix(delta: Delta): string {
   const token = delta.token
+  const shared = token?.shared ? ` (one of ${token.shared})` : ""
   const parts = [
-    token ? `${token.kind}${token.name ? `: ${token.name}` : ""}` : "",
+    token ? `${token.kind}${token.name ? `: ${token.name}${shared}` : ""}` : "",
     delta.bound ? `bound: ${delta.bound}` : "",
   ].filter(Boolean)
   return parts.length ? ` (${parts.join("; ")})` : ""
@@ -812,7 +829,7 @@ function comparePaint({
         bound: strokeBound,
       })
     } else if (stroke.color) {
-      note("border.color", painted(stroke.color, strokeBound))
+      note("border.color", paintNote(stroke.color, strokeBound))
     }
   }
   const fill = source.type === "TEXT" ? undefined : source.fills?.[0]
@@ -823,7 +840,7 @@ function comparePaint({
     } else if (hexOfColor(render.background) !== fill.toLowerCase()) {
       push(deltas, key, "background", fill, hexOfColor(render.background), { bound: fillBound })
     } else {
-      note("background", painted(fill, fillBound))
+      note("background", paintNote(fill, fillBound))
     }
   }
 }
@@ -854,7 +871,7 @@ function compareText({ key, source, render, subject, tolerance, deltas, note }: 
           bound: colorBound,
         })
       } else {
-        note("font.color", painted(sourceColor, colorBound))
+        note("font.color", paintNote(sourceColor, colorBound))
       }
     }
     if (subject.compareText === true && source.text.characters && render.text) {

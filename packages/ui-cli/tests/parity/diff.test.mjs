@@ -10,6 +10,7 @@ import {
   compare,
   compareSubject,
   compositionSignature,
+  formatResult,
   renderStroke,
   responsiveDeltas,
   scopeDeltas,
@@ -600,4 +601,33 @@ test("spacing deltas classify against the space scale and color deltas resolve t
   const opaqueBlack = classify(index, "color", "rgb(14, 15, 19)")
   assert.equal(opaqueBlack.kind, "token")
   assert.notEqual(opaqueBlack.name, "Color/Surface/Surface overlay")
+
+  // Most hexes in this library carry several tokens, and the value alone cannot
+  // say which one the render painted: the count rides with the name so a reader
+  // does not take the first match for the role. A hex only one token carries
+  // needs no qualifier.
+  const shared = classify(index, "color", "#f4f5f8")
+  assert.equal(shared.kind, "token")
+  assert.ok((shared.shared ?? 0) > 1)
+  const unique = classify(index, "color", "#ffcb46")
+  assert.equal(unique.name, "Color/Status Warning/Warning 500")
+  assert.equal(unique.shared, undefined)
+
+  // The printed line keeps the qualifier: a shared hex reads as a value the
+  // vocabulary contains, and the binding as the role the designer chose.
+  const printed = formatResult({
+    verdict: "delta",
+    deltas: [
+      {
+        path: "field.background",
+        source: "#0b3ee3",
+        render: "rgb(244, 245, 248)",
+        severity: "delta",
+        token: shared,
+        bound: "Color/Icon/Action",
+      },
+    ],
+    residues: [],
+  })
+  assert.match(printed, /token: Color\/[^(]+\(one of \d+\); bound: Color\/Icon\/Action/)
 })

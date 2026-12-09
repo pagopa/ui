@@ -40,8 +40,9 @@ Local extensions are reviewed token-layer entries with source/reason, not
 inline pixel utilities or component overrides that hide a 1–2px difference.
 Source frame dimensions belong in the capture, never the component; source
 artwork geometry stays exact. Read radius/spacing steps from the token manifest.
-A colour shared by tokens matches by value alone: the paint's binding is an
-advisory, so choosing the semantic role stays the person's decision.
+A colour several tokens share matches by value alone, so the comparison names
+them `(one of n)`: the paint's binding is an advisory, and choosing the semantic
+role stays the person's decision.
 
 ## The component class contract
 

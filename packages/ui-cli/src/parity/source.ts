@@ -335,68 +335,79 @@ function layoutOf(node: RawNode): SpecNode["layout"] {
   return layout
 }
 
-// The variable a paint is bound to, as the node writes it: on the paint itself
-// where Figma recorded it there, and on the node's list by position otherwise.
-// `textRangeFills` is read only as a text colour's fallback, never by index.
+// `fills` and `strokes` are read by position; `textRangeFills` is a text
+// node's colour binding fallback, read as a whole list instead.
 type PaintList = "fills" | "strokes"
 
-function boundId(node: RawNode, list: PaintList, index: number): string | undefined {
-  const paint = (list === "strokes" ? node.strokes : node.fills)?.[index]
-  return paint?.boundVariables?.color?.id ?? node.boundVariables?.[list]?.[index]?.id
+function paintsOf(node: RawNode, list: PaintList): Paint[] {
+  return (list === "strokes" ? node.strokes : node.fills) ?? []
 }
 
-// The indices of the paints the spec keeps, so a binding stays aligned with the
-// array the comparison reads (`fills[0]`, `strokes[0]`).
-function keptBounds(
+// The variable a paint is bound to, as the node writes it: on the paint itself
+// where Figma recorded it there, and on the node's list by position otherwise.
+function boundId(node: RawNode, list: PaintList, index: number): string | undefined {
+  return (
+    paintsOf(node, list)[index]?.boundVariables?.color?.id ??
+    node.boundVariables?.[list]?.[index]?.id
+  )
+}
+
+// The paints the spec keeps and the variable each is bound to, at the same
+// index: `bound.fills[0]` names the variable of `fills[0]`, the pair the
+// comparison walks.
+function keptPaints(
   node: RawNode,
   list: PaintList,
-  indices: number[],
-  name: (id: string) => string | undefined,
+  keep: (paint: Paint) => boolean,
+): { paints: Paint[]; ids: Array<string | undefined> } {
+  const all = paintsOf(node, list)
+  const indices = all.flatMap((paint, index) => (keep(paint) ? [index] : []))
+  return {
+    paints: indices.map((index) => all[index] ?? {}),
+    ids: indices.map((index) => boundId(node, list, index)),
+  }
+}
+
+function namedIds(
+  ids: Array<string | undefined>,
+  variableName: ((id: string) => string | undefined) | undefined,
 ): Array<string | undefined> | undefined {
-  const named = indices.map((index) => {
-    const id = boundId(node, list, index)
-    return id ? name(id) : undefined
-  })
+  if (!variableName) return undefined
+  const named = ids.map((id) => (id ? variableName(id) : undefined))
   return named.some(Boolean) ? named : undefined
 }
 
 function strokesOf(
   node: RawNode,
-  name?: (id: string) => string | undefined,
+  variableName?: (id: string) => string | undefined,
 ): { strokes: SpecNode["strokes"]; bound: Array<string | undefined> | undefined } {
-  const all = node.strokes ?? []
-  const indices = all.flatMap((paint, index) => (paint.visible !== false ? [index] : []))
-  if (!indices.length) return { strokes: undefined, bound: undefined }
+  const { paints, ids } = keptPaints(node, "strokes", (paint) => paint.visible !== false)
+  if (!paints.length) return { strokes: undefined, bound: undefined }
   return {
-    strokes: indices.map((index) => {
-      const paint: Paint = all[index] ?? {}
-      return {
-        width: node.strokeWeight ?? 1,
-        color: paint.type === "SOLID" ? hexOf(paint) : paint.type,
-      }
-    }),
-    bound: name ? keptBounds(node, "strokes", indices, name) : undefined,
+    strokes: paints.map((paint) => ({
+      width: node.strokeWeight ?? 1,
+      color: paint.type === "SOLID" ? hexOf(paint) : paint.type,
+    })),
+    bound: namedIds(ids, variableName),
   }
 }
 
 function fillsOf(
   node: RawNode,
-  name?: (id: string) => string | undefined,
+  variableName?: (id: string) => string | undefined,
 ): { fills: SpecNode["fills"]; bound: Array<string | undefined> | undefined } {
-  const all = node.fills ?? []
-  const indices = all.flatMap((paint, index) =>
-    paint.visible !== false && paint.type === "SOLID" ? [index] : [],
+  const { paints, ids } = keptPaints(
+    node,
+    "fills",
+    (paint) => paint.visible !== false && paint.type === "SOLID",
   )
-  if (!indices.length) return { fills: undefined, bound: undefined }
-  return {
-    fills: indices.map((index) => hexOf(all[index])),
-    bound: name ? keptBounds(node, "fills", indices, name) : undefined,
-  }
+  if (!paints.length) return { fills: undefined, bound: undefined }
+  return { fills: paints.map((paint) => hexOf(paint)), bound: namedIds(ids, variableName) }
 }
 
 function textOf(
   node: RawNode,
-  name?: (id: string) => string | undefined,
+  variableName?: (id: string) => string | undefined,
 ): { text: SpecNode["text"]; bound: string | undefined } {
   if (node.type !== "TEXT") return { text: undefined, bound: undefined }
   const style = node.style ?? {}
@@ -423,7 +434,7 @@ function textOf(
       styleName: style.fontPostScriptName ?? style.fontStyle,
       color: hexOf(fills[face]),
     },
-    bound: id ? name?.(id) : undefined,
+    bound: id ? variableName?.(id) : undefined,
   }
 }
 
@@ -452,19 +463,19 @@ export function nodeSpec(
   {
     depth = 2,
     origin,
-    name,
+    variableName,
   }: {
     depth?: number
     origin?: { x: number; y: number }
-    /** Names a bound variable id; no name means the binding is not read. */
-    name?: (id: string) => string | undefined
+    /** Names a bound variable id; absent, the binding is not read. */
+    variableName?: (id: string) => string | undefined
   } = {},
 ): SpecNode {
   const box = node.absoluteBoundingBox
   const root = origin ?? (box ? { x: box.x, y: box.y } : undefined)
-  const strokes = strokesOf(node, name)
-  const fills = fillsOf(node, name)
-  const text = textOf(node, name)
+  const strokes = strokesOf(node, variableName)
+  const fills = fillsOf(node, variableName)
+  const text = textOf(node, variableName)
   const spec: SpecNode = {
     schemaVersion: SCHEMA_VERSION,
     nodeId: node.id,
@@ -488,7 +499,11 @@ export function nodeSpec(
   if (Object.keys(bound).length) spec.bound = bound
   if (depth > 0 && node.children?.length) {
     spec.children = node.children.map((child) =>
-      nodeSpec(child, { depth: depth - 1, origin: root, ...(name ? { name } : {}) }),
+      nodeSpec(child, {
+        depth: depth - 1,
+        origin: root,
+        ...(variableName ? { variableName } : {}),
+      }),
     )
   }
   return spec

@@ -23,6 +23,15 @@ three answers were an advisory (A), an opt-in gate (B) and nothing (C). The
 numbers above settle C: the value-only reader is blind to a third of the
 library's role decisions.
 
+They are a source-side proxy, and the issue asked for numbers on the render side
+too. The rule is: walk every root in the pinned export, read the
+`boundVariables.color` alias of each paint in `fills` and `strokes`, and join it
+to the snapshot's `variableNames`. One instance of that join is one run of
+`pnpm ui-cli parity check --node <id> --notes`, which prints the line quoted in
+§2; the aggregate came from the same fields over every root, from a throwaway
+scan of the gitignored export. Read them as magnitudes — a third of the library,
+not 27,043.
+
 B is the answer that looks stronger and is worse. A binding is a claim about
 intent, not about the render: the render cannot be wrong about it, because the
 render has no binding to be wrong about — it has a CSS variable the component
@@ -49,7 +58,18 @@ The comparison decides on the value. The binding rides along as an advisory.
   export does not read, and a raw `VariableID:` is not a handle a reviewer can
   look up in Figma.
 - A clone with no snapshot produces the spec it always produced: no `bound` key,
-  no note, every earlier verdict unchanged.
+  no note, every earlier verdict unchanged, and nothing on stderr. A snapshot
+  that is there and does not parse reports itself and compares the values alone.
+- Naming needs no alias resolution. An alias chain resolves a _value_; the paint
+  carries one variable, and that variable's own name is the role it states.
+- When several tokens carry the paint's hex the class prints `(one of n)`,
+  because the value cannot pick between them: the binding, not the value match,
+  is what says the role.
+- The printed line, from a real delta:
+
+  ```
+  DELTA field.background: source #0b3ee3 render rgb(244, 245, 248) (token: Color/Surface/Surface placeholder (one of 2); bound: Color/Icon/Action)
+  ```
 
 ## 3. Consequences
 
@@ -61,3 +81,26 @@ The comparison decides on the value. The binding rides along as an advisory.
 - The advisory cannot grow into a check without a new ADR: the day a role
   mismatch must fail a run, the decision is a policy with a rule table, not a
   field this comparison happens to print.
+
+## 4. Left open
+
+- **Mode-dependent bindings.** A value resolves through the collection's
+  `defaultModeId` only, so a binding whose value differs per mode is named and
+  not compared per mode. Dark and device modes need a mode-selecting reader, and
+  no parity run declares one today.
+- **Numeric properties.** The issue names "colour or size"; this reads paints
+  only. `width`, `padding`, `itemSpacing` and `cornerRadius` carry bindings too,
+  and comparing one means deciding how a bound numeric variable relates to the
+  render's measured pixel under `TOLERANCE = 2` — a question about tolerance,
+  not about naming, so it belongs to the run that reads numbers.
+- **Where an aligned binding surfaces.** A mismatch prints on the delta; an
+  aligned paint's `#hex (bound: Name)` is a note, and notes print under
+  `--notes`. The default output stays the residues a session acts on.
+- **Manifest persistence.** The ids stay out of `packages/tokens/src/manifest.json`
+  and live in the snapshot's `variableNames`/`ids`. Persisting them in the
+  manifest was option 1 of the issue; the manifest is keyed by name and its entry
+  schema is a stylesheet contract, so a reader that needs Figma ids belongs to
+  the artefact Figma produced.
+- **Scope.** The issue ended at a recommendation and numbers; this lands A in
+  full, because A's whole value is the line it prints. The gate (B) stays exactly
+  where the issue left it: undecided.

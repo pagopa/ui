@@ -15,53 +15,62 @@ import fs from "node:fs"
 
 import type { Workspace } from "../adapters/workspace.ts"
 import { readJson } from "../lib/json.ts"
-import { TokenSnapshotSchema, type TokenSnapshot } from "../schemas/tokens.ts"
-
-export const TOKENS_PATH = ".figma/tokens.json"
+import { TOKENS_PATH, TokenSnapshotSchema, type TokenSnapshot } from "../schemas/tokens.ts"
 
 export type VariableNames = {
-  /** The file the map came from, or `undefined` when no snapshot was found. */
+  /** The file the map came from; `undefined` when the workspace has no snapshot. */
   file: string | undefined
   /** The id a paint carries -> the variable name the file publishes. */
   names: Map<string, string>
+  /** Why an existing snapshot names nothing, when the file itself fails. */
+  problem?: string
 }
 
 const EMPTY: VariableNames = { file: undefined, names: new Map() }
 
-function snapshotAt(workspace: Workspace): TokenSnapshot | undefined {
-  const file = workspace.path(TOKENS_PATH)
-  if (!fs.existsSync(file)) return undefined
-  return readJson(file, TokenSnapshotSchema)
-}
-
 /**
  * The variable names of the pinned token snapshot, in the shape the source
  * reader wants: a lookup by the id a node's `boundVariables` carries.
+ *
+ * Naming an id the snapshot lacks is a plain `Map` miss, and needs no alias
+ * resolution: aliases are how a *value* is resolved, while a paint carries one
+ * variable, whose own name is what the designer bound to it.
  */
 export function variableNames(workspace: Workspace): VariableNames {
-  let snapshot: TokenSnapshot | undefined
+  const file = workspace.path(TOKENS_PATH)
+  if (!fs.existsSync(file)) return EMPTY
+  let snapshot: TokenSnapshot
   try {
-    snapshot = snapshotAt(workspace)
+    snapshot = readJson(file, TokenSnapshotSchema)
   } catch {
-    // A snapshot that does not parse is a token problem, reported by the token
-    // commands; the parity reader falls back to values alone rather than
-    // failing a run that is otherwise sound.
-    return EMPTY
+    // The token commands own the fix, but an unreadable snapshot would leave
+    // the advisory silently empty: the reader says so instead of implying the
+    // file carries no bindings.
+    return { file, names: new Map(), problem: "does not parse" }
   }
-  if (!snapshot) return EMPTY
-  const names = new Map(Object.entries(snapshot.variableNames ?? {}))
-  return { file: workspace.path(TOKENS_PATH), names }
+  return { file, names: new Map(Object.entries(snapshot.variableNames ?? {})) }
+}
+
+/** What a source read passes to `nodeSpec` to name its bindings. */
+export type Naming = {
+  /** The namer a paint's variable id is looked up with. */
+  variableName?: (id: string) => string | undefined
+  /** The stderr line reporting a snapshot that exists and cannot be read. */
+  problem?: string
 }
 
 /**
- * The name of one bound variable, or nothing when the snapshot cannot name it.
+ * The naming a source read uses, plus the line to report when the snapshot
+ * exists and cannot be read.
  *
- * An id it cannot name belongs to a library the export does not read, and a raw
- * `VariableID:<hash>/<n>` is not something a reviewer can look up in Figma: the
- * advisory stays silent rather than print a handle nobody can use. Naming is an
- * extra channel, never the one a run depends on.
+ * No snapshot is the normal state: a fresh clone has none, because `.figma/`
+ * stays out of git, and the spec is then exactly the one the value-only
+ * comparison always produced. Only a file that is present and unreadable is an
+ * anomaly worth a line.
  */
-export function boundName(variables: VariableNames, id: string | undefined): string | undefined {
-  if (!id) return undefined
-  return variables.names.get(id)
+export function namingFor(workspace: Workspace): Naming {
+  const { file, names, problem } = variableNames(workspace)
+  if (!file) return {}
+  if (problem) return { problem: `bound variables: ${file} ${problem}` }
+  return { variableName: (id: string) => names.get(id) }
 }

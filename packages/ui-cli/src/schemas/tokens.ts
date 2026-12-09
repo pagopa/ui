@@ -2,6 +2,10 @@ import { z } from "zod"
 
 import { NonEmptyStringSchema, PinnedVersionSchema } from "./common.ts"
 
+// Where `figma tokens export` writes the snapshot `update tokens` re-pins from
+// and the parity reader names bound variables with.
+export const TOKENS_PATH = ".figma/tokens.json"
+
 export const FOUNDATION_CATEGORIES = [
   "spacing",
   "size",

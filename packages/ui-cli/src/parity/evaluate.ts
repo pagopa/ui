@@ -5,7 +5,7 @@ import type { Workspace } from "../adapters/workspace.ts"
 import { requiredDevices, variantDevice } from "../figma/devices.ts"
 import { parseSchema } from "../lib/validate.ts"
 import { compare, compositionSignature, tokenIndex, type SourceSubject } from "./diff.ts"
-import { boundName, TOKENS_PATH, variableNames } from "./bound.ts"
+import { namingFor } from "./bound.ts"
 import { capture as captureStory, DEFAULT_ROOT, type CaptureOptions } from "./render.ts"
 import {
   namedLeaves,
@@ -181,11 +181,11 @@ export async function evaluateCase(
   const variant = resolveVariant(workspace, spec, node)
   const variantNode = sourceNode(project, variant.nodeId)
   if (!variantNode) throw new UsageError(`${variant.nodeId} is not in the pinned export`)
-  const variables = variableNames(workspace)
-  if (!variables.file) err.push(`bound variables: no ${TOKENS_PATH} to name them with`)
+  const naming = namingFor(workspace)
+  if (naming.problem) err.push(naming.problem)
   const spec_ = nodeSpec(variantNode, {
     depth: spec.depth ?? 3,
-    ...(variables.file ? { name: (id) => boundName(variables, id) } : {}),
+    ...(naming.variableName ? { variableName: naming.variableName } : {}),
   })
   const rootWidth = Number(spec.width ?? variant.box?.width ?? 0)
   if (!rootWidth) throw new UsageError(`${variant.nodeId} has no box: pass a width`)

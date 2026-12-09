@@ -2,7 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Workspace } from "../adapters/workspace.ts"
 import { UsageError } from "../lib/command.ts"
-import { boundName, TOKENS_PATH, variableNames } from "./bound.ts"
+import { namingFor } from "./bound.ts"
 import { output, type ParityOutput } from "./output.ts"
 import { formatSpecTree, loadExport, nodeSpec, sourceNode, variantsOf } from "./source.ts"
 
@@ -49,11 +49,11 @@ export async function readSource(
     fs.writeFileSync(file, buffer)
     err.push(`png: ${file} (version ${version})`)
   }
-  const variables = variableNames(workspace)
-  if (!variables.file) err.push(`bound variables: no ${TOKENS_PATH} to name them with`)
+  const naming = namingFor(workspace)
+  if (naming.problem) err.push(naming.problem)
   const spec = nodeSpec(node, {
     depth: options.depth ?? 2,
-    ...(variables.file ? { name: (id) => boundName(variables, id) } : {}),
+    ...(naming.variableName ? { variableName: naming.variableName } : {}),
   })
   const variants = variantsOf(node)
   const variantLines = variants.map((item) => `  variant ${item.nodeId} ${item.name}`)

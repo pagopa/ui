@@ -98,8 +98,8 @@ test("a bound paint carries the variable the token snapshot names", () => {
     ["VariableID:61:3105", "Color/Icon/Action"],
     ["VariableID:61:3093", "Color/Text/Heading"],
   ])
-  const name = (id) => names.get(id)
-  const spec = nodeSpec(sourceNode(project, "749:5865"), { depth: 3, name })
+  const variableName = (id) => names.get(id)
+  const spec = nodeSpec(sourceNode(project, "749:5865"), { depth: 3, variableName })
   assert.equal(spec.fills[0], "#f4f5f8")
   assert.equal(spec.bound.fills[0], "Color/Surface/Surface subtle")
   const button = namedLeaves(spec, "Button")[0]
@@ -138,7 +138,7 @@ test("a binding is read from the paint, from the node list, and stays aligned", 
     ["VariableID:1:2", "Color/Icon/Action"],
     ["VariableID:1:3", "Color/Neutrals/Black"],
   ])
-  const spec = nodeSpec(node, { depth: 0, name: (id) => names.get(id) })
+  const spec = nodeSpec(node, { depth: 0, variableName: (id) => names.get(id) })
   assert.deepEqual(spec.fills, ["#0000ff"])
   assert.deepEqual(spec.bound.fills, ["Color/Icon/Action"])
   assert.deepEqual(spec.bound.strokes, ["Color/Neutrals/Black"])
