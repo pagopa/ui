@@ -29,8 +29,9 @@ too. The rule is: walk every root in the pinned export, read the
 to the snapshot's `variableNames`. One instance of that join is one run of
 `pnpm ui-cli parity check --node <id> --notes`, which prints the line quoted in
 §2; the aggregate came from the same fields over every root, from a throwaway
-scan of the gitignored export. Read them as magnitudes — a third of the library,
-not 27,043.
+scan of the gitignored export. A render adds nothing to the disagreement, since
+both names are the source's (§3), so this is where the aggregate stops. Read them
+as magnitudes — a third of the library, not 27,043.
 
 The same blindness reaches numbers, on fewer nodes. Of 68,005 nodes in that
 export, 1,768 bind at least one number: `rectangleCornerRadii` on 1,312, `size`
@@ -40,12 +41,8 @@ a padding and six `itemSpacing`. Fewer, and the same shape: `744px` is a width
 two design decisions can share.
 
 B is the answer that looks stronger and is worse. A binding is a claim about
-intent, not about the render: the render cannot be wrong about it, because the
-render has no binding to be wrong about — it has a CSS variable the component
-chose. Comparing two names would turn a session's judgement about which role a
-surface means into a gate exit code, and it would do so on 27,043 fields whose
-"correct" answer nobody has ruled on. That is the corpus failure ADR-0015
-already paid for, one layer down.
+intent, not about the render, and the render cannot be wrong about a claim it
+does not make.
 
 ## 2. Decision
 
@@ -54,6 +51,10 @@ The comparison decides on the value. The binding rides along as an advisory.
 - A delta whose paint is bound carries `bound` next to its token class, and the
   printed suffix joins the two; a matching paint's note reads
   `#hex (bound: Name)`.
+- An aligned binding surfaces under `--notes`, which is the only surface there
+  is: `parity check` writes no case and no evidence, so `--notes` is where a
+  reader finds the role a component already matches, and a mismatch prints
+  `bound:` on its delta in the default output.
 - `--strict` promotes composition evidence only. A differently bound paint never
   changes a verdict, and the session reports it as a question for the design
   owner ([design request](./0019-design-requests-in-the-tracker.md)) when it
@@ -61,6 +62,10 @@ The comparison decides on the value. The binding rides along as an advisory.
 - The name comes from the token snapshot's `variableNames`, the map `figma tokens
   export` writes next to `ids` and `variables`: the export already reads every
   variable, so naming a binding costs no extra network call and no new artefact.
+- The reader names a binding at the mode the value resolves through, the
+  collection's `defaultModeId`. Dark and device modes need a run that declares a
+  mode and no parity run declares one, so a binding whose value differs per mode
+  is named once, at the value the default mode resolves.
 - A binding the snapshot cannot name stays silent. It belongs to a library the
   export does not read, and a raw `VariableID:` is not a handle a reviewer can
   look up in Figma.
@@ -91,31 +96,36 @@ The comparison decides on the value. The binding rides along as an advisory.
   DELTA field.padding.right: source 16 render 12 (token: space-3; bound: Spacing/Inset x)
   ```
 
-## 3. Consequences
+## 3. Why the gate stays out
+
+B would fail a run when the binding and the render's token disagree, and the
+render has no token to disagree with: the capture reads
+`getComputedStyle`'s `backgroundColor`, a resolved rgb string, and never a custom
+property's name (`src/adapters/dom-probe.ts`). The only token in a comparison is
+the source value looked up in the snapshot, so the two names B would put head to
+head are both the source's — the variable the designer bound, and the role the
+lookup picked for the same hex. That is an audit of the library's naming,
+answerable from the source alone with no render at all, and on a third of the
+resolvable bindings the two names disagree — the audit decides which one is
+right, and a gate would decide by failing.
+
+A is therefore the whole answer to #243: the binding is read, printed, and left
+to the session to report when it wants it answered. A role table ratified by a
+design owner would make the audit worth running, and it belongs where the names
+live — the `figma tokens` and `figma delta` routes — rather than in a comparison
+that decides on pixels. That table is the condition for reopening the gate.
+
+## 4. Consequences
 
 - A session now reads the role the source means, next to the value it compares,
   without a new gate to keep green.
 - `tokens.json` gains a field that is optional and loose, so an older snapshot
   stays a valid snapshot; the manifest is untouched, because it is keyed by name
   and its entry schema is a stylesheet contract.
+- The Figma ids stay in the artefact Figma produced: the snapshot's `ids` and
+  `variableNames`. Option 1 of the issue would have put them in
+  `packages/tokens/src/manifest.json`, which is the contract a consumer reads;
+  a reader that needs an id reads the snapshot.
 - The advisory cannot grow into a check without a new ADR: the day a role
   mismatch must fail a run, the decision is a policy with a rule table, not a
   field this comparison happens to print.
-
-## 4. Left open
-
-- **Mode-dependent bindings.** A value resolves through the collection's
-  `defaultModeId` only, so a binding whose value differs per mode is named and
-  not compared per mode. Dark and device modes need a mode-selecting reader, and
-  no parity run declares one today.
-- **Where an aligned binding surfaces.** A mismatch prints on the delta; an
-  aligned paint's `#hex (bound: Name)` is a note, and notes print under
-  `--notes`. The default output stays the residues a session acts on.
-- **Manifest persistence.** The ids stay out of `packages/tokens/src/manifest.json`
-  and live in the snapshot's `variableNames`/`ids`. Persisting them in the
-  manifest was option 1 of the issue; the manifest is keyed by name and its entry
-  schema is a stylesheet contract, so a reader that needs Figma ids belongs to
-  the artefact Figma produced.
-- **Scope.** The issue ended at a recommendation and numbers; this lands A in
-  full, because A's whole value is the line it prints. The gate (B) stays exactly
-  where the issue left it: undecided.

@@ -44,8 +44,8 @@ A paint in the source is a hex *and* the variable a designer bound it to.
 width, height, the four paddings, the gap, the corner radius — carry their
 binding the same way: `16px (bound: Spacing/Inset)`. A radius is one value, so it
 takes the name only when all four corners share a variable. The binding never
-changes a verdict, `--strict` included: two paints can share a hex and mean
-different roles, so a binding the value did not pick is a question for the design
+changes a verdict, `--strict` included: the render resolves to a value and
+carries no name, so a role the value did not pick is a question for the design
 owner ([design request](design-request.md)). When several tokens carry a hex the
 class prints `(one of n)`, and the binding is the role.
 
