@@ -631,3 +631,70 @@ test("spacing deltas classify against the space scale and color deltas resolve t
   })
   assert.match(printed, /token: Color\/[^(]+\(one of \d+\); bound: Color\/Icon\/Action/)
 })
+
+// The same contract one property over: a number the source bound prints the
+// variable beside it, so a mismatch names what to change and not only the pixel.
+test("a bound number rides on its delta and on its note", () => {
+  const index = tokenIndex(workspace)
+  const sources = {
+    field: {
+      type: "FRAME",
+      box: { width: 200, height: 48 },
+      radius: 8,
+      layout: { mode: "HORIZONTAL", gap: 8, padding: [16, 16, 16, 16] },
+      bound: {
+        box: { width: "Size/Field width" },
+        radius: "Radius/Small",
+        gap: "Spacing/Item",
+        padding: [undefined, "Spacing/Inset x", undefined, undefined],
+      },
+    },
+  }
+  const probe = {
+    subjects: {
+      field: {
+        box: { width: 208, height: 48 },
+        radius: 16,
+        padding: [16, 12, 16, 16],
+        gap: 16,
+        columnGap: 16,
+        childCount: 2,
+      },
+    },
+  }
+  const result = compare({ index, sources, probe })
+  const bound = (path) => result.deltas.find((item) => item.path === path)?.bound
+  assert.equal(bound("field.box.width"), "Size/Field width")
+  assert.equal(bound("field.radius"), "Radius/Small")
+  assert.equal(bound("field.gap"), "Spacing/Item")
+  assert.equal(bound("field.padding.right"), "Spacing/Inset x")
+  // The edge the source bound nothing on stays a bare number.
+  assert.equal(bound("field.padding.top"), undefined)
+  assert.match(
+    formatResult(result),
+    /DELTA field\.radius: source 8 render 16 \(token: [^)]+; bound: Radius\/Small\)/,
+  )
+
+  // Aligned, the note carries the variable the value matched.
+  const aligned = compare({
+    index,
+    sources,
+    probe: {
+      subjects: {
+        field: {
+          box: { width: 200, height: 48 },
+          radius: 8,
+          padding: [16, 16, 16, 16],
+          gap: 8,
+          columnGap: 8,
+          childCount: 2,
+        },
+      },
+    },
+  })
+  const note = (path) => aligned.notes.find((item) => item.path === path)?.note
+  assert.equal(note("field.box.width"), "200px (bound: Size/Field width)")
+  assert.equal(note("field.radius"), "8px (bound: Radius/Small)")
+  assert.equal(note("field.gap"), "8px (bound: Spacing/Item)")
+  assert.equal(note("field.padding.top"), "16px")
+})

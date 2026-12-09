@@ -70,11 +70,20 @@ export type RawNode = {
   characters?: string
   style?: TextStyle
   // The node-level form: `fills`, `strokes` and `textRangeFills` as arrays of
-  // aliases, used when a paint carries no binding of its own.
+  // aliases, used when a paint carries no binding of its own, and the numeric
+  // properties keyed by the name Figma gives them.
   boundVariables?: {
     fills?: Array<VariableAlias | null>
     strokes?: Array<VariableAlias | null>
     textRangeFills?: Array<VariableAlias | null>
+    size?: { x?: VariableAlias; y?: VariableAlias }
+    cornerRadius?: VariableAlias
+    rectangleCornerRadii?: Record<string, VariableAlias | undefined>
+    itemSpacing?: VariableAlias
+    paddingTop?: VariableAlias
+    paddingRight?: VariableAlias
+    paddingBottom?: VariableAlias
+    paddingLeft?: VariableAlias
   }
 }
 
@@ -142,6 +151,16 @@ const RawNodeSchema: z.ZodType<RawNode> = z.lazy(() =>
         fills: z.array(VariableAliasSchema.nullable()).optional(),
         strokes: z.array(VariableAliasSchema.nullable()).optional(),
         textRangeFills: z.array(VariableAliasSchema.nullable()).optional(),
+        size: z
+          .looseObject({ x: VariableAliasSchema.optional(), y: VariableAliasSchema.optional() })
+          .optional(),
+        cornerRadius: VariableAliasSchema.optional(),
+        rectangleCornerRadii: z.record(z.string(), VariableAliasSchema.optional()).optional(),
+        itemSpacing: VariableAliasSchema.optional(),
+        paddingTop: VariableAliasSchema.optional(),
+        paddingRight: VariableAliasSchema.optional(),
+        paddingBottom: VariableAliasSchema.optional(),
+        paddingLeft: VariableAliasSchema.optional(),
       })
       .optional(),
     style: z
@@ -195,16 +214,21 @@ export type SpecNode = {
   strokes: Array<{ width: number; color: string | undefined }> | undefined
   fills: Array<string | undefined> | undefined
   /**
-   * The Figma variable each comparable paint is bound to, named through the
-   * token snapshot and aligned with the `fills` / `strokes` indexes. Absent when
-   * no paint is bound: a spec read without a token snapshot is the same spec the
-   * value-only comparison always produced.
+   * The Figma variable each comparable property is bound to, named through the
+   * token snapshot. `fills` / `strokes` are aligned with those arrays, `padding`
+   * with `layout.padding` (top, right, bottom, left). Absent when nothing is
+   * bound: a spec read without a token snapshot is the same spec the value-only
+   * comparison always produced.
    */
   bound?:
     | {
         fills?: Array<string | undefined>
         strokes?: Array<string | undefined>
         color?: string
+        box?: { width?: string; height?: string }
+        radius?: string
+        gap?: string
+        padding?: Array<string | undefined>
       }
     | undefined
   text:
@@ -377,6 +401,49 @@ function namedIds(
   return named.some(Boolean) ? named : undefined
 }
 
+// `layout.padding` reads the box model clockwise from the top, and the spec
+// compares one radius for the node, which a per-corner binding can only name
+// when every corner shares it.
+const PADDING_KEYS = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"] as const
+
+function cornerId(
+  radii: Record<string, VariableAlias | undefined> | undefined,
+): string | undefined {
+  const ids = Object.values(radii ?? {}).map((alias) => alias?.id)
+  const first = ids[0]
+  return first && ids.every((id) => id === first) ? first : undefined
+}
+
+// The variable each comparable number is bound to. Same contract as a paint: the
+// name is context for a value the comparison already decided on.
+function numericBound(
+  node: RawNode,
+  variableName: ((id: string) => string | undefined) | undefined,
+): NonNullable<SpecNode["bound"]> | undefined {
+  if (!variableName) return undefined
+  const name = (id: string | undefined): string | undefined => (id ? variableName(id) : undefined)
+  const variables = node.boundVariables ?? {}
+  const width = name(variables.size?.x?.id)
+  const height = name(variables.size?.y?.id)
+  const radius = name(cornerId(variables.rectangleCornerRadii) ?? variables.cornerRadius?.id)
+  const gap = name(variables.itemSpacing?.id)
+  const padding = PADDING_KEYS.map((key) => name(variables[key]?.id))
+  const bound: NonNullable<SpecNode["bound"]> = {
+    ...(width || height
+      ? {
+          box: {
+            ...(width ? { width } : {}),
+            ...(height ? { height } : {}),
+          },
+        }
+      : {}),
+    ...(radius ? { radius } : {}),
+    ...(gap ? { gap } : {}),
+    ...(padding.some(Boolean) ? { padding } : {}),
+  }
+  return Object.keys(bound).length ? bound : undefined
+}
+
 function strokesOf(
   node: RawNode,
   variableName?: (id: string) => string | undefined,
@@ -495,6 +562,7 @@ export function nodeSpec(
     ...(fills.bound ? { fills: fills.bound } : {}),
     ...(strokes.bound ? { strokes: strokes.bound } : {}),
     ...(text.bound ? { color: text.bound } : {}),
+    ...numericBound(node, variableName),
   }
   if (Object.keys(bound).length) spec.bound = bound
   if (depth > 0 && node.children?.length) {

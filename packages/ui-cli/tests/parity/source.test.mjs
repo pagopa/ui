@@ -144,6 +144,95 @@ test("a binding is read from the paint, from the node list, and stays aligned", 
   assert.deepEqual(spec.bound.strokes, ["Color/Neutrals/Black"])
 })
 
+// A number is a pixel and the variable a designer bound it to, read per property
+// and aligned with the order the spec keeps.
+test("a bound number carries the variable the token snapshot names", () => {
+  const alias = (id) => ({ type: "VARIABLE_ALIAS", id })
+  const node = {
+    id: "1:4",
+    name: "Probe",
+    type: "FRAME",
+    itemSpacing: 8,
+    paddingTop: 8,
+    paddingRight: 16,
+    paddingBottom: 8,
+    paddingLeft: 16,
+    boundVariables: {
+      size: { x: alias("VariableID:size:width") },
+      itemSpacing: alias("VariableID:space:gap"),
+      paddingTop: alias("VariableID:space:y"),
+      paddingRight: alias("VariableID:space:x"),
+      paddingBottom: alias("VariableID:space:y"),
+      paddingLeft: alias("VariableID:space:x"),
+    },
+  }
+  const names = new Map([
+    ["VariableID:size:width", "Size/Field width"],
+    ["VariableID:space:gap", "Spacing/Item"],
+    ["VariableID:space:x", "Spacing/Inset x"],
+    ["VariableID:space:y", "Spacing/Inset y"],
+  ])
+  const spec = nodeSpec(node, { depth: 0, variableName: (id) => names.get(id) })
+  assert.deepEqual(spec.bound.box, { width: "Size/Field width" })
+  assert.equal(spec.bound.gap, "Spacing/Item")
+  // Top, right, bottom, left: the padding binding keeps the spec's own order.
+  assert.deepEqual(spec.bound.padding, [
+    "Spacing/Inset y",
+    "Spacing/Inset x",
+    "Spacing/Inset y",
+    "Spacing/Inset x",
+  ])
+  assert.equal("radius" in spec.bound, false)
+
+  // The spec compares one radius, so the four corners name it only when they
+  // share a variable; a mixed corner set leaves the radius unbound.
+  const corners = (first, second) => ({
+    ...node,
+    boundVariables: {
+      rectangleCornerRadii: {
+        RECTANGLE_TOP_LEFT_CORNER_RADIUS: alias(first),
+        RECTANGLE_TOP_RIGHT_CORNER_RADIUS: alias(second),
+        RECTANGLE_BOTTOM_LEFT_CORNER_RADIUS: alias(first),
+        RECTANGLE_BOTTOM_RIGHT_CORNER_RADIUS: alias(first),
+      },
+    },
+  })
+  const one = new Map([
+    ["VariableID:radius", "Radius/Small"],
+    ["VariableID:other", "Radius/Pill"],
+  ])
+  const shared = nodeSpec(corners("VariableID:radius", "VariableID:radius"), {
+    depth: 0,
+    variableName: (id) => one.get(id),
+  })
+  assert.equal(shared.bound.radius, "Radius/Small")
+  // Corners that disagree leave the radius unnamed, so no binding is written.
+  const mixed = nodeSpec(corners("VariableID:radius", "VariableID:other"), {
+    depth: 0,
+    variableName: (id) => one.get(id),
+  })
+  assert.equal(mixed.bound, undefined)
+})
+
+// The fixture's own variant set binds each device's width and its button's
+// corners, so the reader is exercised against the shape Figma writes.
+test("a bound size and radius are read from the pinned slice", () => {
+  const project = loadExport(workspace, FIXTURE)
+  const names = new Map([
+    ["VariableID:c67bcb5209f2161488e6cecc9a28826d6d356bd8/12253:13", "Radius/Small"],
+    ["VariableID:a25d835636459e42b9205d09fb87b2374a75f668/14332:12", "Size/Mobile width"],
+  ])
+  const spec = nodeSpec(sourceNode(project, "749:5867"), {
+    depth: 2,
+    variableName: (id) => names.get(id),
+  })
+  assert.deepEqual(spec.children[0].bound.box, { width: "Size/Mobile width" })
+  assert.equal(namedLeaves(spec, "Button")[0].bound.radius, "Radius/Small")
+  // The same spec read without a namer carries no binding at all.
+  const plain = nodeSpec(sourceNode(project, "749:5867"), { depth: 2 })
+  assert.equal("bound" in plain.children[0], false)
+})
+
 // The two review-only facts the diff skips: a hidden layer the tree still
 // lists, and the hug/fill sizing of each axis.
 test("the spec carries visibility and per-axis sizing", () => {

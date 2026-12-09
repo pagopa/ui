@@ -297,6 +297,12 @@ function paintNote(value: string, bound: string | undefined): string {
   return bound ? `${value} (bound: ${bound})` : value
 }
 
+// The numeric half of the same note: the measured pixels and the variable the
+// source bound the property to, which is what a designer would change.
+function sizeNote(value: number, bound: string | undefined): string {
+  return bound ? `${value}px (bound: ${bound})` : `${value}px`
+}
+
 // The composition check: the mapped siblings the source declares under the same
 // parent must keep that order on the DOM side. A relative sign comparison needs
 // no origin and no pixel score, and it catches the class a box comparison cannot
@@ -701,10 +707,13 @@ function compareGeometry({
     const dimensions: Array<"width" | "height"> = textSubject ? ["height"] : ["width", "height"]
     for (const dimension of dimensions) {
       const delta = (render.box[dimension] ?? 0) - (source.box[dimension] ?? 0)
+      const bound = source.bound?.box?.[dimension]
       if (Math.abs(delta) > tolerance) {
-        push(deltas, key, `box.${dimension}`, source.box[dimension], render.box[dimension])
+        push(deltas, key, `box.${dimension}`, source.box[dimension], render.box[dimension], {
+          bound,
+        })
       } else {
-        note(`box.${dimension}`, `${render.box[dimension]}px`)
+        note(`box.${dimension}`, sizeNote(render.box[dimension], bound))
       }
     }
   }
@@ -758,6 +767,7 @@ function compareLayout({
       const expected = sourcePadding[position]
       const actual = render.padding[position]
       if (expected == null || actual == null) continue
+      const bound = source.bound?.padding?.[position]
       const centredEdge =
         edge === "top" || edge === "bottom"
           ? verticalCentred && sameHeight
@@ -769,10 +779,10 @@ function compareLayout({
             `centred content: computed ${actual}px against the source ${expected}px inset`,
           )
         } else {
-          push(deltas, key, `padding.${edge}`, expected, actual)
+          push(deltas, key, `padding.${edge}`, expected, actual, { bound })
         }
       } else {
-        note(`padding.${edge}`, `${actual}px`)
+        note(`padding.${edge}`, sizeNote(actual, bound))
       }
     }
     // A source HORIZONTAL layout spaces its children along the inline axis, a
@@ -783,6 +793,7 @@ function compareLayout({
         ? (render.columnGap ?? render.gap)
         : (render.rowGap ?? render.gap)
     if (source.layout.gap != null && renderGap != null) {
+      const bound = source.bound?.gap
       if (Math.abs(renderGap - source.layout.gap) > tolerance) {
         if (render.childCount === 0) {
           note(
@@ -790,10 +801,10 @@ function compareLayout({
             `leaf element: the source ${source.layout.gap}px gap belongs to its container`,
           )
         } else {
-          push(deltas, key, "gap", source.layout.gap, renderGap)
+          push(deltas, key, "gap", source.layout.gap, renderGap, { bound })
         }
       } else {
-        note("gap", `${renderGap}px`)
+        note("gap", sizeNote(renderGap, bound))
       }
     }
   }
@@ -809,10 +820,11 @@ function comparePaint({
   note,
 }: SubjectComparison) {
   if (!textSubject && source.radius != null && render.radius != null) {
+    const bound = source.bound?.radius
     if (Math.abs(render.radius - source.radius) > tolerance) {
-      push(deltas, key, "radius", source.radius, render.radius)
+      push(deltas, key, "radius", source.radius, render.radius, { bound })
     } else {
-      note("radius", `${render.radius}px`)
+      note("radius", sizeNote(render.radius, bound))
     }
   }
   const stroke = source.strokes?.[0]
