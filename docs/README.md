@@ -46,6 +46,7 @@ one rather than editing it.
 | [ADR-0017](./decisions/0017-visual-baselines-outside-git.md)      | Visual baselines live outside git, keyed by the build (superseded)          |
 | [ADR-0018](./decisions/0018-chromatic-for-visual-regression.md)   | Chromatic owns the visual diff, opt-in through a project token              |
 | [ADR-0019](./decisions/0019-design-requests-in-the-tracker.md)    | A design request is an issue, and the tracker is its only home              |
+| [ADR-0020](./decisions/0020-bound-variable-advisory.md)           | Parity decides on the value and advises on the bound variable               |
 
 ## Outside this tree
 

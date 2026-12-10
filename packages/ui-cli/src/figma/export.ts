@@ -3,6 +3,7 @@ import path from "node:path"
 
 import { readJson, writeJson } from "../lib/json.ts"
 import type { Workspace } from "../adapters/workspace.ts"
+import { TOKENS_PATH } from "../schemas/tokens.ts"
 import { fetchFigmaSnapshot, fetchLocalTokens, writeFigmaSnapshot } from "./rest.ts"
 import { fileKeyFromSource, normalizeLive } from "./snapshot.ts"
 import { figmaToken, type KeychainRunner } from "../adapters/figma-token.ts"
@@ -62,9 +63,13 @@ export async function exportTokens(
         "is left out as an unpublished draft.",
     },
     ids: live.ids,
+    // The variable id -> name map a parity run needs to name the variable a
+    // paint or a measured number is bound to: `boundVariables` carries the id,
+    // the file publishes the name, and only this read sees both.
+    variableNames: live.variableNames ?? {},
     variables: live.variables,
   }
-  const target = out ? path.resolve(out) : workspace.path(".figma/tokens.json")
+  const target = out ? path.resolve(out) : workspace.path(TOKENS_PATH)
   fs.mkdirSync(path.dirname(target), { recursive: true })
   writeJson(target, snapshot)
   const styles = Object.values(live.ids).filter(

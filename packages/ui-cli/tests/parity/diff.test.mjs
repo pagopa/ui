@@ -10,6 +10,7 @@ import {
   compare,
   compareSubject,
   compositionSignature,
+  formatResult,
   renderStroke,
   responsiveDeltas,
   scopeDeltas,
@@ -567,6 +568,29 @@ test("spacing deltas classify against the space scale and color deltas resolve t
   const bg = result.deltas.find((item) => item.path === "field.background")
   assert.equal(bg?.token?.kind, "token")
   assert.match(bg?.token?.name ?? "", /^Color\//)
+
+  // A paint the designer bound to a variable says so on the delta and on the
+  // note, next to the hex the value-only comparison would have stopped at.
+  assert.equal(bg?.bound, undefined)
+
+  const boundField = {
+    type: "FRAME",
+    box: { width: 200, height: 48 },
+    layout: { mode: "HORIZONTAL", gap: 8, padding: [16, 16, 16, 16] },
+    fills: ["#0b3ee3"],
+    bound: { fills: ["Color/Icon/Action"] },
+  }
+  const boundResult = compare({ index, sources: { field: boundField }, probe })
+  const boundBg = boundResult.deltas.find((item) => item.path === "field.background")
+  assert.equal(boundBg?.token?.kind, "token")
+  assert.equal(boundBg?.bound, "Color/Icon/Action")
+
+  const matchingProbe = {
+    subjects: { field: { box: { width: 200, height: 48 }, background: "rgb(11, 62, 227)" } },
+  }
+  const matching = compare({ index, sources: { field: boundField }, probe: matchingProbe })
+  const paintedNote = matching.notes.find((item) => item.path === "field.background")
+  assert.equal(paintedNote?.note, "#0b3ee3 (bound: Color/Icon/Action)")
   assert.equal(classify(index, "color", "#123456").kind, "inline")
 
   // Translucent 8-digit tokens (e.g. overlays and opacity ramps) match rgba()
@@ -577,4 +601,100 @@ test("spacing deltas classify against the space scale and color deltas resolve t
   const opaqueBlack = classify(index, "color", "rgb(14, 15, 19)")
   assert.equal(opaqueBlack.kind, "token")
   assert.notEqual(opaqueBlack.name, "Color/Surface/Surface overlay")
+
+  // Most hexes in this library carry several tokens, and the value alone cannot
+  // say which one the render painted: the count rides with the name so a reader
+  // does not take the first match for the role. A hex only one token carries
+  // needs no qualifier.
+  const shared = classify(index, "color", "#f4f5f8")
+  assert.equal(shared.kind, "token")
+  assert.ok((shared.shared ?? 0) > 1)
+  const unique = classify(index, "color", "#ffcb46")
+  assert.equal(unique.name, "Color/Status Warning/Warning 500")
+  assert.equal(unique.shared, undefined)
+
+  // The printed line keeps the qualifier: a shared hex reads as a value the
+  // vocabulary contains, and the binding as the role the designer chose.
+  const printed = formatResult({
+    verdict: "delta",
+    deltas: [
+      {
+        path: "field.background",
+        source: "#0b3ee3",
+        render: "rgb(244, 245, 248)",
+        severity: "delta",
+        token: shared,
+        bound: "Color/Icon/Action",
+      },
+    ],
+    residues: [],
+  })
+  assert.match(printed, /token: Color\/[^(]+\(one of \d+\); bound: Color\/Icon\/Action/)
+})
+
+// The same contract one property over: a number the source bound prints the
+// variable beside it, so a mismatch names what to change and not only the pixel.
+test("a bound number rides on its delta and on its note", () => {
+  const index = tokenIndex(workspace)
+  const sources = {
+    field: {
+      type: "FRAME",
+      box: { width: 200, height: 48 },
+      radius: 8,
+      layout: { mode: "HORIZONTAL", gap: 8, padding: [16, 16, 16, 16] },
+      bound: {
+        box: { width: "Size/Field width" },
+        radius: "Radius/Small",
+        gap: "Spacing/Item",
+        padding: [undefined, "Spacing/Inset x", undefined, undefined],
+      },
+    },
+  }
+  const probe = {
+    subjects: {
+      field: {
+        box: { width: 208, height: 48 },
+        radius: 16,
+        padding: [16, 12, 16, 16],
+        gap: 16,
+        columnGap: 16,
+        childCount: 2,
+      },
+    },
+  }
+  const result = compare({ index, sources, probe })
+  const bound = (path) => result.deltas.find((item) => item.path === path)?.bound
+  assert.equal(bound("field.box.width"), "Size/Field width")
+  assert.equal(bound("field.radius"), "Radius/Small")
+  assert.equal(bound("field.gap"), "Spacing/Item")
+  assert.equal(bound("field.padding.right"), "Spacing/Inset x")
+  // The edge the source bound nothing on stays a bare number.
+  assert.equal(bound("field.padding.top"), undefined)
+  assert.match(
+    formatResult(result),
+    /DELTA field\.radius: source 8 render 16 \(token: [^)]+; bound: Radius\/Small\)/,
+  )
+
+  // Aligned, the note carries the variable the value matched.
+  const aligned = compare({
+    index,
+    sources,
+    probe: {
+      subjects: {
+        field: {
+          box: { width: 200, height: 48 },
+          radius: 8,
+          padding: [16, 16, 16, 16],
+          gap: 8,
+          columnGap: 8,
+          childCount: 2,
+        },
+      },
+    },
+  })
+  const note = (path) => aligned.notes.find((item) => item.path === path)?.note
+  assert.equal(note("field.box.width"), "200px (bound: Size/Field width)")
+  assert.equal(note("field.radius"), "8px (bound: Radius/Small)")
+  assert.equal(note("field.gap"), "8px (bound: Spacing/Item)")
+  assert.equal(note("field.padding.top"), "16px")
 })

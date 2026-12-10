@@ -136,6 +136,17 @@ test("the local variable read is the pinned snapshot the token manifest is compa
         // The collection names travel with the read: they are the provenance
         // the pinned manifest records.
         libraries: ["MUI Italia Next"],
+        // Every variable is named, published or not, string or boolean: a paint
+        // can be bound to a draft the manifest does not carry, and naming that
+        // binding is what the parity advisory is for.
+        variableNames: {
+          "VariableID:1": "Color/Icon/Primary",
+          "VariableID:2": "Color/Icon/Alias",
+          "VariableID:3": "Foundations/radius-4",
+          "VariableID:4": "Color/Icon/Veil",
+          "VariableID:5": "Copy/Label",
+          "VariableID:6": "Foundations/flag",
+        },
       })
     },
   )

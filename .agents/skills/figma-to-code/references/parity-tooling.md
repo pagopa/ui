@@ -35,6 +35,27 @@ Read `deltas` as a question, not a verdict — a difference can be the
 implementation being wrong or the source having moved. Report the numbers you
 saw to whoever reviews the change: they exist only in your session.
 
+## The bound variable
+
+A paint in the source is a hex *and* the variable a designer bound it to.
+`check` decides on the hex and carries the binding as context: a delta prints
+`bound: Name` beside its `token` class, a matching paint's note reads
+`#hex (bound: Name)` and prints under `--notes`. The numbers the spec measures —
+width, height, the four paddings, the gap, the corner radius — carry their
+binding the same way: `16px (bound: Spacing/Inset)`. A radius is one value, so it
+takes the name only when all four corners share a variable. The binding never
+changes a verdict, `--strict` included: the render resolves to a value and
+carries no name, so a role the value did not pick is a question for the design
+owner ([design request](design-request.md)). When several tokens carry a hex the
+class prints `(one of n)`, and the binding is the role.
+
+Names come from the token snapshot's `variableNames`
+([tokens](tokens.md#the-manifest-refresh)). The two exports are separate:
+refresh the source with `figma export` and run `figma tokens export` beside it,
+or the spec carries no `bound` key and a nearest-token class stands alone,
+silently. An id the snapshot cannot
+name comes from a library the export does not read, and prints nothing.
+
 ## Capturing a state
 
 Hardened before any number: motion off, caret and scrollbars hidden, fonts

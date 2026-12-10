@@ -766,6 +766,13 @@ export type FigmaVariables = {
   fileKey: string
   variables: Record<string, string>
   ids: Record<string, string | { key: string; kind: "variable" | "style" }>
+  /**
+   * Every variable id the file publishes, named. The manifest is keyed by name
+   * because it is a contract with the stylesheet; a node's `boundVariables`
+   * carries the id, so the parity reader needs the reverse lookup to say which
+   * variable a paint or a measured number was bound to.
+   */
+  variableNames?: Record<string, string>
   /** The published libraries the values come from, for the manifest's provenance. */
   libraries?: string[]
 }
@@ -817,6 +824,15 @@ export async function fetchLocalVariables(fileKey: string, token: string): Promi
   }
   const variables: FigmaVariables["variables"] = {}
   const ids: FigmaVariables["ids"] = {}
+  // Every variable, whatever its type and whether it is published or not: a
+  // paint or a number can be bound to an unpublished draft, and naming it is
+  // the point. The read order is the response's; sorting the ids keeps the
+  // snapshot's key order reproducible, like the name-sorted `variables`.
+  const variableNames: Record<string, string> = {}
+  for (const variable of Object.values(byId).sort((a, b) =>
+    a.id < b.id ? -1 : a.id > b.id ? 1 : 0,
+  ))
+    variableNames[variable.id] = variable.name
   const libraries = new Set<string>()
   for (const name of [...byName.keys()].sort()) {
     const variable = byName.get(name)
@@ -828,7 +844,7 @@ export async function fetchLocalVariables(fileKey: string, token: string): Promi
     const library = collections[variable.variableCollectionId]?.name?.trim()
     if (library) libraries.add(library)
   }
-  return { fileKey, variables, ids, libraries: [...libraries].sort() }
+  return { fileKey, variables, ids, variableNames, libraries: [...libraries].sort() }
 }
 
 const PUBLISHED_STYLE_KINDS = new Set(["TEXT", "EFFECT"])
@@ -930,6 +946,7 @@ export async function fetchLocalTokens(fileKey: string, token: string): Promise<
     fileKey,
     variables: { ...styles.variables, ...variables.variables },
     ids: { ...styles.ids, ...variables.ids },
+    variableNames: variables.variableNames,
     // The styles read names no library: only the variables read does.
     libraries: variables.libraries,
   }

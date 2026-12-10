@@ -11,7 +11,10 @@ contract is green, and every exception carries a node and a reason.
    expects it. The snapshot may carry an `ids` map: for every variable and text
    or effect style, its published key next to the value. Prefer an id-bearing
    export: the manifest is keyed by the published id, so a rename stays a delta
-   instead of a remove-and-add.
+   instead of a remove-and-add. It also carries `variableNames`, every variable
+   the response holds, published or draft, id next to name: the parity
+   comparison names a paint's binding with it
+   ([parity tooling](parity-tooling.md#the-bound-variable)).
 3. `pnpm ui-cli update tokens --input <figma.variables>` curates and regenerates.
    Unknown namespaces fail, every removal and every rename is
    printed.
@@ -37,8 +40,9 @@ Local extensions are reviewed token-layer entries with source/reason, not
 inline pixel utilities or component overrides that hide a 1–2px difference.
 Source frame dimensions belong in the capture, never the component; source
 artwork geometry stays exact. Read radius/spacing steps from the token manifest.
-A colour shared by tokens matches by value only: choose the semantic role
-deliberately.
+A colour several tokens share matches by value alone, so the comparison names
+them `(one of n)`: the paint's binding is an advisory, and choosing the semantic
+role stays the person's decision.
 
 ## The component class contract
 

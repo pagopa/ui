@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Workspace } from "../adapters/workspace.ts"
 import { UsageError } from "../lib/command.ts"
+import { namingFor } from "./bound.ts"
 import { output, type ParityOutput } from "./output.ts"
 import { formatSpecTree, loadExport, nodeSpec, sourceNode, variantsOf } from "./source.ts"
 
@@ -48,7 +49,12 @@ export async function readSource(
     fs.writeFileSync(file, buffer)
     err.push(`png: ${file} (version ${version})`)
   }
-  const spec = nodeSpec(node, { depth: options.depth ?? 2 })
+  const naming = namingFor(workspace)
+  if (naming.problem) err.push(naming.problem)
+  const spec = nodeSpec(node, {
+    depth: options.depth ?? 2,
+    ...(naming.variableName ? { variableName: naming.variableName } : {}),
+  })
   const variants = variantsOf(node)
   const variantLines = variants.map((item) => `  variant ${item.nodeId} ${item.name}`)
   const out = options.compact

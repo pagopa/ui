@@ -25,11 +25,16 @@ export const SNAPSHOT_PATH = ".figma/live-rest.json"
 export const SCHEMA_VERSION = 1
 export type SourceOrigin = "input" | "snapshot"
 
+type VariableAlias = { type?: string; id?: string }
+
 type Paint = {
   type?: string
   visible?: boolean
   opacity?: number
   color?: { r: number; g: number; b: number; a?: number }
+  // The variable the paint's colour is bound to. Figma writes it on the paint,
+  // next to the value it produced.
+  boundVariables?: { color?: VariableAlias }
 }
 
 type TextStyle = {
@@ -64,6 +69,22 @@ export type RawNode = {
   layoutSizingVertical?: string
   characters?: string
   style?: TextStyle
+  // The node-level form: `fills`, `strokes` and `textRangeFills` as arrays of
+  // aliases, used when a paint carries no binding of its own, and the numeric
+  // properties keyed by the name Figma gives them.
+  boundVariables?: {
+    fills?: Array<VariableAlias | null>
+    strokes?: Array<VariableAlias | null>
+    textRangeFills?: Array<VariableAlias | null>
+    size?: { x?: VariableAlias; y?: VariableAlias }
+    cornerRadius?: VariableAlias
+    rectangleCornerRadii?: Record<string, VariableAlias | undefined>
+    itemSpacing?: VariableAlias
+    paddingTop?: VariableAlias
+    paddingRight?: VariableAlias
+    paddingBottom?: VariableAlias
+    paddingLeft?: VariableAlias
+  }
 }
 
 // Figma REST writes `null` for an optional style, layout or paint field it has
@@ -87,11 +108,22 @@ const optionalBox = z
   .nullish()
   .transform((value) => value ?? undefined)
 
+const VariableAliasSchema = z.looseObject({
+  type: optionalString,
+  id: optionalString,
+})
+
 const PaintSchema = z.looseObject({
   type: optionalString,
   visible: optionalBoolean,
   color: z
     .looseObject({ r: z.number(), g: z.number(), b: z.number() })
+    .nullish()
+    .transform((value) => value ?? undefined),
+  boundVariables: z
+    .looseObject({
+      color: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+    })
     .nullish()
     .transform((value) => value ?? undefined),
 })
@@ -119,6 +151,43 @@ const RawNodeSchema: z.ZodType<RawNode> = z.lazy(() =>
     layoutSizingHorizontal: optionalString,
     layoutSizingVertical: optionalString,
     characters: optionalString,
+    boundVariables: z
+      .looseObject({
+        fills: z
+          .array(VariableAliasSchema.nullable())
+          .nullish()
+          .transform((value) => value ?? undefined),
+        strokes: z
+          .array(VariableAliasSchema.nullable())
+          .nullish()
+          .transform((value) => value ?? undefined),
+        textRangeFills: z
+          .array(VariableAliasSchema.nullable())
+          .nullish()
+          .transform((value) => value ?? undefined),
+        size: z
+          .looseObject({
+            x: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+            y: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+          })
+          .nullish()
+          .transform((value) => value ?? undefined),
+        cornerRadius: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        rectangleCornerRadii: z
+          .record(
+            z.string(),
+            VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+          )
+          .nullish()
+          .transform((value) => value ?? undefined),
+        itemSpacing: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingTop: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingRight: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingBottom: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingLeft: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+      })
+      .nullish()
+      .transform((value) => value ?? undefined),
     style: z
       .looseObject({
         fontSize: optionalNumber,
@@ -169,6 +238,24 @@ export type SpecNode = {
     | undefined
   strokes: Array<{ width: number; color: string | undefined }> | undefined
   fills: Array<string | undefined> | undefined
+  /**
+   * The Figma variable each comparable property is bound to, named through the
+   * token snapshot. `fills` / `strokes` are aligned with those arrays, `padding`
+   * with `layout.padding` (top, right, bottom, left). Absent when nothing is
+   * bound: a spec read without a token snapshot is the same spec the value-only
+   * comparison always produced.
+   */
+  bound?:
+    | {
+        fills?: Array<string | undefined>
+        strokes?: Array<string | undefined>
+        color?: string
+        box?: { width?: string; height?: string }
+        radius?: string
+        gap?: string
+        padding?: Array<string | undefined>
+      }
+    | undefined
   text:
     | {
         characters: string | undefined
@@ -297,40 +384,159 @@ function layoutOf(node: RawNode): SpecNode["layout"] {
   return layout
 }
 
-function strokesOf(node: RawNode): SpecNode["strokes"] {
-  const strokes = (node.strokes ?? []).filter((paint) => paint.visible !== false)
-  if (!strokes.length) return undefined
-  return strokes.map((paint) => ({
-    width: node.strokeWeight ?? 1,
-    color: paint.type === "SOLID" ? hexOf(paint) : paint.type,
-  }))
+// `fills` and `strokes` are read by position; `textRangeFills` is a text
+// node's colour binding fallback, read as a whole list instead.
+type PaintList = "fills" | "strokes"
+
+function paintsOf(node: RawNode, list: PaintList): Paint[] {
+  return (list === "strokes" ? node.strokes : node.fills) ?? []
 }
 
-function fillsOf(node: RawNode): SpecNode["fills"] {
-  const fills = (node.fills ?? []).filter(
+// The variable a paint is bound to, as the node writes it: on the paint itself
+// where Figma recorded it there, and on the node's list by position otherwise.
+function boundId(node: RawNode, list: PaintList, index: number): string | undefined {
+  return (
+    paintsOf(node, list)[index]?.boundVariables?.color?.id ??
+    node.boundVariables?.[list]?.[index]?.id
+  )
+}
+
+// The paints the spec keeps and the variable each is bound to, at the same
+// index: `bound.fills[0]` names the variable of `fills[0]`, the pair the
+// comparison walks.
+function keptPaints(
+  node: RawNode,
+  list: PaintList,
+  keep: (paint: Paint) => boolean,
+): { paints: Paint[]; ids: Array<string | undefined> } {
+  const all = paintsOf(node, list)
+  const indices = all.flatMap((paint, index) => (keep(paint) ? [index] : []))
+  return {
+    paints: indices.map((index) => all[index] ?? {}),
+    ids: indices.map((index) => boundId(node, list, index)),
+  }
+}
+
+function namedIds(
+  ids: Array<string | undefined>,
+  variableName: ((id: string) => string | undefined) | undefined,
+): Array<string | undefined> | undefined {
+  if (!variableName) return undefined
+  const named = ids.map((id) => (id ? variableName(id) : undefined))
+  return named.some(Boolean) ? named : undefined
+}
+
+// `layout.padding` reads the box model clockwise from the top, and the spec
+// compares one radius for the node, which a per-corner binding can only name
+// when every corner shares it.
+const PADDING_KEYS = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"] as const
+
+// The four keys Figma writes a per-corner binding under. A Drawer binds two, so
+// a partial record is not a radius binding: the spec compares one radius, and a
+// binding over half the corners would say four.
+const CORNER_KEYS = [
+  "RECTANGLE_TOP_LEFT_CORNER_RADIUS",
+  "RECTANGLE_TOP_RIGHT_CORNER_RADIUS",
+  "RECTANGLE_BOTTOM_LEFT_CORNER_RADIUS",
+  "RECTANGLE_BOTTOM_RIGHT_CORNER_RADIUS",
+] as const
+
+function cornerId(
+  radii: Record<string, VariableAlias | undefined> | undefined,
+): string | undefined {
+  const ids = CORNER_KEYS.map((key) => radii?.[key]?.id)
+  const first = ids[0]
+  return first && ids.every((id) => id === first) ? first : undefined
+}
+
+// The variable each comparable number is bound to. Same contract as a paint: the
+// name is context for a value the comparison already decided on.
+function numericBound(
+  node: RawNode,
+  variableName: ((id: string) => string | undefined) | undefined,
+): NonNullable<SpecNode["bound"]> | undefined {
+  if (!variableName) return undefined
+  const name = (id: string | undefined): string | undefined => (id ? variableName(id) : undefined)
+  const variables = node.boundVariables ?? {}
+  const width = name(variables.size?.x?.id)
+  const height = name(variables.size?.y?.id)
+  const radius = name(cornerId(variables.rectangleCornerRadii) ?? variables.cornerRadius?.id)
+  const gap = name(variables.itemSpacing?.id)
+  const padding = PADDING_KEYS.map((key) => name(variables[key]?.id))
+  const bound: NonNullable<SpecNode["bound"]> = {
+    ...(width || height
+      ? {
+          box: {
+            ...(width ? { width } : {}),
+            ...(height ? { height } : {}),
+          },
+        }
+      : {}),
+    ...(radius ? { radius } : {}),
+    ...(gap ? { gap } : {}),
+    ...(padding.some(Boolean) ? { padding } : {}),
+  }
+  return Object.keys(bound).length ? bound : undefined
+}
+
+function strokesOf(
+  node: RawNode,
+  variableName?: (id: string) => string | undefined,
+): { strokes: SpecNode["strokes"]; bound: Array<string | undefined> | undefined } {
+  const { paints, ids } = keptPaints(node, "strokes", (paint) => paint.visible !== false)
+  if (!paints.length) return { strokes: undefined, bound: undefined }
+  return {
+    strokes: paints.map((paint) => ({
+      width: node.strokeWeight ?? 1,
+      color: paint.type === "SOLID" ? hexOf(paint) : paint.type,
+    })),
+    bound: namedIds(ids, variableName),
+  }
+}
+
+function fillsOf(
+  node: RawNode,
+  variableName?: (id: string) => string | undefined,
+): { fills: SpecNode["fills"]; bound: Array<string | undefined> | undefined } {
+  const { paints, ids } = keptPaints(
+    node,
+    "fills",
     (paint) => paint.visible !== false && paint.type === "SOLID",
   )
-  return fills.length ? fills.map(hexOf) : undefined
+  if (!paints.length) return { fills: undefined, bound: undefined }
+  return { fills: paints.map((paint) => hexOf(paint)), bound: namedIds(ids, variableName) }
 }
 
-function textOf(node: RawNode): SpecNode["text"] {
-  if (node.type !== "TEXT") return undefined
+function textOf(
+  node: RawNode,
+  variableName?: (id: string) => string | undefined,
+): { text: SpecNode["text"]; bound: string | undefined } {
+  if (node.type !== "TEXT") return { text: undefined, bound: undefined }
   const style = node.style ?? {}
   const lineHeight =
     style.lineHeightPx ??
     (style.lineHeightPercentFontSize != null && style.fontSize != null
       ? round2((style.lineHeightPercentFontSize / 100) * style.fontSize)
       : undefined)
+  const fills = node.fills ?? []
+  // The face the text draws with is the first visible solid fill, which is the
+  // same index its binding is recorded at.
+  const face = fills.findIndex((paint) => paint.visible !== false && paint.type === "SOLID")
+  const id =
+    face < 0
+      ? undefined
+      : (boundId(node, "fills", face) ?? node.boundVariables?.textRangeFills?.[0]?.id)
   return {
-    characters: node.characters,
-    fontSize: style.fontSize,
-    lineHeight,
-    weight: style.fontWeight,
-    cssWeight: cssWeight(style.fontWeight),
-    styleName: style.fontPostScriptName ?? style.fontStyle,
-    color: hexOf(
-      (node.fills ?? []).find((paint) => paint.visible !== false && paint.type === "SOLID"),
-    ),
+    text: {
+      characters: node.characters,
+      fontSize: style.fontSize,
+      lineHeight,
+      weight: style.fontWeight,
+      cssWeight: cssWeight(style.fontWeight),
+      styleName: style.fontPostScriptName ?? style.fontStyle,
+      color: hexOf(fills[face]),
+    },
+    bound: id ? variableName?.(id) : undefined,
   }
 }
 
@@ -356,10 +562,22 @@ function sizingOf(node: RawNode): SpecNode["sizing"] {
 // element measured from the same origin (the `compareOffset` contract).
 export function nodeSpec(
   node: RawNode,
-  { depth = 2, origin }: { depth?: number; origin?: { x: number; y: number } } = {},
+  {
+    depth = 2,
+    origin,
+    variableName,
+  }: {
+    depth?: number
+    origin?: { x: number; y: number }
+    /** Names a bound variable id; absent, the binding is not read. */
+    variableName?: (id: string) => string | undefined
+  } = {},
 ): SpecNode {
   const box = node.absoluteBoundingBox
   const root = origin ?? (box ? { x: box.x, y: box.y } : undefined)
+  const strokes = strokesOf(node, variableName)
+  const fills = fillsOf(node, variableName)
+  const text = textOf(node, variableName)
   const spec: SpecNode = {
     schemaVersion: SCHEMA_VERSION,
     nodeId: node.id,
@@ -371,13 +589,24 @@ export function nodeSpec(
     visible: visibilityOf(node),
     sizing: sizingOf(node),
     layout: layoutOf(node),
-    strokes: strokesOf(node),
-    fills: fillsOf(node),
-    text: textOf(node),
+    strokes: strokes.strokes,
+    fills: fills.fills,
+    text: text.text,
   }
+  const bound = {
+    ...(fills.bound ? { fills: fills.bound } : {}),
+    ...(strokes.bound ? { strokes: strokes.bound } : {}),
+    ...(text.bound ? { color: text.bound } : {}),
+    ...numericBound(node, variableName),
+  }
+  if (Object.keys(bound).length) spec.bound = bound
   if (depth > 0 && node.children?.length) {
     spec.children = node.children.map((child) =>
-      nodeSpec(child, { depth: depth - 1, origin: root }),
+      nodeSpec(child, {
+        depth: depth - 1,
+        origin: root,
+        ...(variableName ? { variableName } : {}),
+      }),
     )
   }
   return spec

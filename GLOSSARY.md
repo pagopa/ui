@@ -43,6 +43,10 @@ _Avoid_: component (for the Figma side), element
 One child of a component set, declaring the axis values (device, state, property) it draws.
 _Avoid_: state, version
 
+**Binding**:
+The Figma variable a property is bound to, as distinct from the value it resolves to. The comparison decides on the value and prints the binding as context.
+_Avoid_: alias (how a value resolves), token (for the Figma side)
+
 **Device**:
 A canonical composition declared by the device vocabulary: mobile, tablet, desktop, or any.
 _Avoid_: breakpoint, resolution

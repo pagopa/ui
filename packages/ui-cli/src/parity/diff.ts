@@ -41,7 +41,16 @@ export type Delta = {
   severity: string
   value?: unknown
   lineHeight?: number
-  token?: { kind: string; name?: string; delta?: number; nearest?: string }
+  token?: {
+    kind: string
+    name?: string
+    delta?: number
+    nearest?: string
+    /** How many tokens carry this value, when more than one does. */
+    shared?: number
+  }
+  /** The variable the source bound the value to, named by the token snapshot. */
+  bound?: string
 }
 
 export type SourceSubject = Partial<SpecNode> & {
@@ -223,8 +232,17 @@ export function classify(
   if (kind === "color") {
     const hex = hexOfColor(value)
     if (!hex || !/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(hex)) return { kind: "inline" }
-    const match = index.color.find((candidate) => candidate.hex === hex)
-    return match ? { kind: "token", name: match.name } : { kind: "inline" }
+    // Several tokens can carry one hex, and in this library they often do. The
+    // value alone then cannot say which one the render painted, so the count
+    // travels with the name: a reader sees `(one of 3)` instead of taking the
+    // first match for the role. The role is the binding, where the source has
+    // one.
+    const matches = index.color.filter((candidate) => candidate.hex === hex)
+    const [match] = matches
+    if (!match) return { kind: "inline" }
+    return matches.length > 1
+      ? { kind: "token", name: match.name, shared: matches.length }
+      : { kind: "token", name: match.name }
   }
   if (typeof value !== "number" || Number.isNaN(value)) return { kind: "inline" }
   const candidates: TokenCandidate[] =
@@ -258,15 +276,31 @@ export function classify(
   return { kind: "inline", nearest: best.name, delta: bestDelta }
 }
 
+// A bound name rides on the delta rather than open a finding of its own: what a
+// reviewer needs is the value that moved *and* the variable the designer bound
+// it to, and the two are one delta.
 function push(
   deltas: Delta[],
   key: string,
   path: string,
   source: unknown,
   render: unknown,
-  severity = "delta",
+  { severity = "delta", bound }: { severity?: string; bound?: string } = {},
 ): void {
-  deltas.push({ path: `${key}.${path}`, source, render, severity })
+  deltas.push({ path: `${key}.${path}`, source, render, severity, ...(bound ? { bound } : {}) })
+}
+
+// The value a note prints: the paint's hex and, where the source binds it, the
+// variable it is bound to. Two paints can share a hex and mean different
+// things, and the note is the one place the reader sees which.
+function paintNote(value: string, bound: string | undefined): string {
+  return bound ? `${value} (bound: ${bound})` : value
+}
+
+// The numeric half of the same note: the measured pixels and the variable the
+// source bound the property to, which is what a designer would change.
+function sizeNote(value: number, bound: string | undefined): string {
+  return bound ? `${value}px (bound: ${bound})` : `${value}px`
 }
 
 // The composition check: the mapped siblings the source declares under the same
@@ -459,7 +493,7 @@ export function compareSubject({
   const deltas: Delta[] = []
   if (!source) throw new Error(`${key}: no source spec`)
   if (!render) {
-    push(deltas, key, "render", "present", "missing", "delta")
+    push(deltas, key, "render", "present", "missing", { severity: "delta" })
     return deltas
   }
   const note = (path: string, value: unknown): void => {
@@ -609,8 +643,14 @@ export function compare({
   return classifyResults(deltas, { residues: recorded, index: vocabulary, strict })
 }
 
-function tokenSuffix(token: Delta["token"]): string {
-  return token ? ` (${token.kind}${token.name ? `: ${token.name}` : ""})` : ""
+function tokenSuffix(delta: Delta): string {
+  const token = delta.token
+  const shared = token?.shared ? ` (one of ${token.shared})` : ""
+  const parts = [
+    token ? `${token.kind}${token.name ? `: ${token.name}${shared}` : ""}` : "",
+    delta.bound ? `bound: ${delta.bound}` : "",
+  ].filter(Boolean)
+  return parts.length ? ` (${parts.join("; ")})` : ""
 }
 
 export function formatResult(result: {
@@ -622,13 +662,13 @@ export function formatResult(result: {
   const lines = [`verdict: ${result.verdict}`]
   for (const delta of result.deltas) {
     lines.push(
-      `  DELTA ${delta.path}: source ${delta.source} render ${delta.render}${tokenSuffix(delta.token)}`,
+      `  DELTA ${delta.path}: source ${delta.source} render ${delta.render}${tokenSuffix(delta)}`,
     )
   }
   for (const advisory of result.advisories ?? []) {
     lines.push(
       `  ADVISORY ${advisory.path}: source ${advisory.source} render ${advisory.render}${tokenSuffix(
-        advisory.token,
+        advisory,
       )}`,
     )
   }
@@ -667,10 +707,13 @@ function compareGeometry({
     const dimensions: Array<"width" | "height"> = textSubject ? ["height"] : ["width", "height"]
     for (const dimension of dimensions) {
       const delta = (render.box[dimension] ?? 0) - (source.box[dimension] ?? 0)
+      const bound = source.bound?.box?.[dimension]
       if (Math.abs(delta) > tolerance) {
-        push(deltas, key, `box.${dimension}`, source.box[dimension], render.box[dimension])
+        push(deltas, key, `box.${dimension}`, source.box[dimension], render.box[dimension], {
+          bound,
+        })
       } else {
-        note(`box.${dimension}`, `${render.box[dimension]}px`)
+        note(`box.${dimension}`, sizeNote(render.box[dimension], bound))
       }
     }
   }
@@ -682,7 +725,7 @@ function compareGeometry({
       const actual = render.offset[axis]
       if (expected == null || actual == null) continue
       if (Math.abs(actual - expected) > tolerance) {
-        push(deltas, key, `offset.${axis}`, expected, actual, "advisory")
+        push(deltas, key, `offset.${axis}`, expected, actual, { severity: "advisory" })
       } else {
         note(`offset.${axis}`, `${actual}px`)
       }
@@ -724,6 +767,7 @@ function compareLayout({
       const expected = sourcePadding[position]
       const actual = render.padding[position]
       if (expected == null || actual == null) continue
+      const bound = source.bound?.padding?.[position]
       const centredEdge =
         edge === "top" || edge === "bottom"
           ? verticalCentred && sameHeight
@@ -735,10 +779,10 @@ function compareLayout({
             `centred content: computed ${actual}px against the source ${expected}px inset`,
           )
         } else {
-          push(deltas, key, `padding.${edge}`, expected, actual)
+          push(deltas, key, `padding.${edge}`, expected, actual, { bound })
         }
       } else {
-        note(`padding.${edge}`, `${actual}px`)
+        note(`padding.${edge}`, sizeNote(actual, bound))
       }
     }
     // A source HORIZONTAL layout spaces its children along the inline axis, a
@@ -749,6 +793,7 @@ function compareLayout({
         ? (render.columnGap ?? render.gap)
         : (render.rowGap ?? render.gap)
     if (source.layout.gap != null && renderGap != null) {
+      const bound = source.bound?.gap
       if (Math.abs(renderGap - source.layout.gap) > tolerance) {
         if (render.childCount === 0) {
           note(
@@ -756,10 +801,10 @@ function compareLayout({
             `leaf element: the source ${source.layout.gap}px gap belongs to its container`,
           )
         } else {
-          push(deltas, key, "gap", source.layout.gap, renderGap)
+          push(deltas, key, "gap", source.layout.gap, renderGap, { bound })
         }
       } else {
-        note("gap", `${renderGap}px`)
+        note("gap", sizeNote(renderGap, bound))
       }
     }
   }
@@ -775,13 +820,15 @@ function comparePaint({
   note,
 }: SubjectComparison) {
   if (!textSubject && source.radius != null && render.radius != null) {
+    const bound = source.bound?.radius
     if (Math.abs(render.radius - source.radius) > tolerance) {
-      push(deltas, key, "radius", source.radius, render.radius)
+      push(deltas, key, "radius", source.radius, render.radius, { bound })
     } else {
-      note("radius", `${render.radius}px`)
+      note("radius", sizeNote(render.radius, bound))
     }
   }
   const stroke = source.strokes?.[0]
+  const strokeBound = source.bound?.strokes?.[0]
   const renderBorder = renderStroke(render)
   if (stroke && renderBorder && !textSubject) {
     if (Math.abs(renderBorder.width - stroke.width) > tolerance) {
@@ -790,19 +837,22 @@ function comparePaint({
       note("border.width", `${renderBorder.width}px`)
     }
     if (stroke.color && hexOfColor(renderBorder.color) !== stroke.color.toLowerCase()) {
-      push(deltas, key, "border.color", stroke.color, hexOfColor(renderBorder.color))
+      push(deltas, key, "border.color", stroke.color, hexOfColor(renderBorder.color), {
+        bound: strokeBound,
+      })
     } else if (stroke.color) {
-      note("border.color", stroke.color)
+      note("border.color", paintNote(stroke.color, strokeBound))
     }
   }
   const fill = source.type === "TEXT" ? undefined : source.fills?.[0]
+  const fillBound = source.bound?.fills?.[0]
   if (fill && render.background) {
     if (/rgba?\([^)]*,\s*0\)$/.test(render.background)) {
       note("background", "transparent: the painted surface is the panel behind")
     } else if (hexOfColor(render.background) !== fill.toLowerCase()) {
-      push(deltas, key, "background", fill, hexOfColor(render.background))
+      push(deltas, key, "background", fill, hexOfColor(render.background), { bound: fillBound })
     } else {
-      note("background", fill)
+      note("background", paintNote(fill, fillBound))
     }
   }
 }
@@ -826,17 +876,22 @@ function compareText({ key, source, render, subject, tolerance, deltas, note }: 
       note("font.weight", `${source.text.styleName} -> ${render.font.weight}`)
     }
     const sourceColor = source.text.color
+    const colorBound = source.bound?.color
     if (sourceColor && render.color) {
       if (hexOfColor(render.color) !== sourceColor.toLowerCase()) {
-        push(deltas, key, "font.color", sourceColor, hexOfColor(render.color))
+        push(deltas, key, "font.color", sourceColor, hexOfColor(render.color), {
+          bound: colorBound,
+        })
       } else {
-        note("font.color", sourceColor)
+        note("font.color", paintNote(sourceColor, colorBound))
       }
     }
     if (subject.compareText === true && source.text.characters && render.text) {
       const expected = source.text.characters.replace(/\s+/g, " ").trim()
       if (!render.text.startsWith(expected.slice(0, 40))) {
-        push(deltas, key, "text", expected.slice(0, 60), render.text.slice(0, 60), "delta")
+        push(deltas, key, "text", expected.slice(0, 60), render.text.slice(0, 60), {
+          severity: "delta",
+        })
       }
     }
   }
