@@ -4,7 +4,9 @@
 // designer bound it to. The comparison has always read the first and dropped
 // the second, so a paint bound to `Color/Icon/Error icon` and one bound to
 // `Color/Status Error/Error 600` were the same value when they shared a hex —
-// which, in this library, is most of the time.
+// which, in this library, is most of the time. The numbers the spec measures —
+// width, height, the four paddings, the gap, the corner radius — carry their
+// binding the same way.
 //
 // Naming the variable needs a map the export does not carry: a node writes the
 // variable's id (`VariableID:…`), the token snapshot writes its name. The map
@@ -20,7 +22,7 @@ import { TOKENS_PATH, TokenSnapshotSchema, type TokenSnapshot } from "../schemas
 export type VariableNames = {
   /** The file the map came from; `undefined` when the workspace has no snapshot. */
   file: string | undefined
-  /** The id a paint carries -> the variable name the file publishes. */
+  /** The id a `boundVariables` field carries -> the variable name the file publishes. */
   names: Map<string, string>
   /** Why an existing snapshot names nothing, when the file itself fails. */
   problem?: string

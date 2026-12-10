@@ -64,8 +64,8 @@ export async function exportTokens(
     },
     ids: live.ids,
     // The variable id -> name map a parity run needs to name the variable a
-    // paint is bound to: `boundVariables` carries the id, the file publishes the
-    // name, and only this read sees both.
+    // paint or a measured number is bound to: `boundVariables` carries the id,
+    // the file publishes the name, and only this read sees both.
     variableNames: live.variableNames ?? {},
     variables: live.variables,
   }

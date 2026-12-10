@@ -49,7 +49,7 @@ export type Delta = {
     /** How many tokens carry this value, when more than one does. */
     shared?: number
   }
-  /** The variable the source bound the paint to, named by the token snapshot. */
+  /** The variable the source bound the value to, named by the token snapshot. */
   bound?: string
 }
 

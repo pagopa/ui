@@ -102,12 +102,12 @@ The comparison decides on the value. The binding rides along as an advisory.
 B would fail a run when the binding and the render's token disagree, and the
 render has no token to disagree with: the capture reads
 `getComputedStyle`'s `backgroundColor`, a resolved rgb string, and never a custom
-property's name (`src/adapters/dom-probe.ts`). The only token in a comparison is
-the source value looked up in the snapshot, so the two names B would put head to
-head are both the source's — the variable the designer bound, and the role the
-lookup picked for the same hex. That is an audit of the library's naming,
-answerable from the source alone with no render at all, and on a third of the
-resolvable bindings the two names disagree — the audit decides which one is
+property's name (`src/adapters/dom-probe.ts`). The token a delta carries is not
+an authored name either: `classifyDeltaToken` classifies `delta.render` — the
+render's resolved value — against `manifest.json`, so the two names B would put
+head to head are the variable the designer bound, and the role the manifest
+assigns to a value. That is an audit of the library's naming, and on a third of
+the resolvable bindings the two names disagree — the audit decides which one is
 right, and a gate would decide by failing.
 
 A is therefore the whole answer to #243: the binding is read, printed, and left

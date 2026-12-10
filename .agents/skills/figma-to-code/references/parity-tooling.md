@@ -50,8 +50,10 @@ owner ([design request](design-request.md)). When several tokens carry a hex the
 class prints `(one of n)`, and the binding is the role.
 
 Names come from the token snapshot's `variableNames`
-([tokens](tokens.md#the-manifest-refresh)). Without that file the spec carries no
-`bound` key and a nearest-token class stands alone; an id the snapshot cannot
+([tokens](tokens.md#the-manifest-refresh)). The two exports are separate:
+refresh the source with `figma export` and run `figma tokens export` beside it,
+or the spec carries no `bound` key and a nearest-token class stands alone,
+silently. An id the snapshot cannot
 name comes from a library the export does not read, and prints nothing.
 
 ## Capturing a state
