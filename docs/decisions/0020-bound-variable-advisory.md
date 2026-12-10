@@ -86,9 +86,10 @@ The comparison decides on the value. The binding rides along as an advisory.
   pixels against the render's, so `TOLERANCE = 2` decides exactly what it decided
   before and the name is context on that decision.
 - The spec compares one radius, so `rectangleCornerRadii` names it only when all
-  four corners share a variable — true of all 1,312 in the pinned export. Corners
-  that disagree leave the radius unnamed, because the spec has one value to
-  annotate and the binding says four.
+  four corners share a variable — true of 1,298 of the 1,312 in the pinned
+  export. The other 14 bind a pair of corners (the Drawers), and corners that
+  disagree — or are simply absent — leave the radius unnamed, because the spec
+  has one value to annotate and the binding does not speak for all four.
 - The printed line, from a real delta:
 
   ```

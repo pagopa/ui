@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { workspaceAt } from "../helpers/cli.mjs"
+import { fixtureTree, workspaceAt } from "../helpers/cli.mjs"
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
@@ -212,6 +212,93 @@ test("a bound number carries the variable the token snapshot names", () => {
     variableName: (id) => one.get(id),
   })
   assert.equal(mixed.bound, undefined)
+
+  // A real Drawer binds two corners: a partial corner set is not a radius
+  // binding either, because the spec compares one radius and the binding would
+  // say four.
+  const drawer = nodeSpec(
+    {
+      ...node,
+      boundVariables: {
+        rectangleCornerRadii: {
+          RECTANGLE_TOP_LEFT_CORNER_RADIUS: alias("VariableID:radius"),
+          RECTANGLE_TOP_RIGHT_CORNER_RADIUS: alias("VariableID:radius"),
+        },
+      },
+    },
+    { depth: 0, variableName: (id) => one.get(id) },
+  )
+  assert.equal(drawer.bound, undefined)
+})
+
+// Figma REST writes `null` for a binding field it has no value for. The parser
+// normalizes them like every other optional field, so a legitimate export still
+// loads and the unbound corners stay unbound.
+test("the nulls around a binding parse as the absence of one", () => {
+  const tree = fixtureTree({
+    "src/catalog/figma/device-policy.json": {
+      axes: ["Device"],
+      any: ["any"],
+      devices: {
+        desktop: { aliases: ["Desktop"], canonicalWidth: 1024, defaultLayoutScope: "viewport" },
+      },
+    },
+    ".figma/live-rest.json": {
+      meta: {
+        components: [
+          {
+            node_id: "1:1",
+            name: "Probe",
+            type: "COMPONENT",
+            containing_frame: { pageId: "1:0", pageName: "Page" },
+          },
+        ],
+        component_sets: [],
+      },
+      nodes: {
+        "1:1": {
+          document: {
+            id: "1:1",
+            name: "Probe",
+            type: "FRAME",
+            fills: [{ type: "SOLID", color: { r: 0, g: 0, b: 1 }, boundVariables: null }],
+            boundVariables: {
+              size: { x: { type: "VARIABLE_ALIAS", id: "VariableID:width" }, y: null },
+              rectangleCornerRadii: {
+                RECTANGLE_TOP_LEFT_CORNER_RADIUS: {
+                  type: "VARIABLE_ALIAS",
+                  id: "VariableID:radius",
+                },
+                RECTANGLE_TOP_RIGHT_CORNER_RADIUS: {
+                  type: "VARIABLE_ALIAS",
+                  id: "VariableID:radius",
+                },
+                RECTANGLE_BOTTOM_LEFT_CORNER_RADIUS: {
+                  type: "VARIABLE_ALIAS",
+                  id: "VariableID:radius",
+                },
+                RECTANGLE_BOTTOM_RIGHT_CORNER_RADIUS: null,
+              },
+            },
+          },
+        },
+      },
+    },
+  })
+  try {
+    const project = loadExport(workspaceAt(tree.root))
+    const spec = nodeSpec(sourceNode(project, "1:1"), {
+      depth: 0,
+      variableName: (id) => ({ "VariableID:width": "Size/Field width" })[id],
+    })
+    assert.deepEqual(spec.fills, ["#0000ff"])
+    assert.deepEqual(spec.bound.box, { width: "Size/Field width" })
+    // A null corner is an unbound corner: the radius stays unnamed, like a
+    // corner that disagrees.
+    assert.equal("radius" in spec.bound, false)
+  } finally {
+    tree.dispose()
+  }
 })
 
 // The fixture's own variant set binds each device's width and its button's

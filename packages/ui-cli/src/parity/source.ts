@@ -120,7 +120,12 @@ const PaintSchema = z.looseObject({
     .looseObject({ r: z.number(), g: z.number(), b: z.number() })
     .nullish()
     .transform((value) => value ?? undefined),
-  boundVariables: z.looseObject({ color: VariableAliasSchema.optional() }).optional(),
+  boundVariables: z
+    .looseObject({
+      color: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+    })
+    .nullish()
+    .transform((value) => value ?? undefined),
 })
 
 const RawNodeSchema: z.ZodType<RawNode> = z.lazy(() =>
@@ -148,21 +153,41 @@ const RawNodeSchema: z.ZodType<RawNode> = z.lazy(() =>
     characters: optionalString,
     boundVariables: z
       .looseObject({
-        fills: z.array(VariableAliasSchema.nullable()).optional(),
-        strokes: z.array(VariableAliasSchema.nullable()).optional(),
-        textRangeFills: z.array(VariableAliasSchema.nullable()).optional(),
+        fills: z
+          .array(VariableAliasSchema.nullable())
+          .nullish()
+          .transform((value) => value ?? undefined),
+        strokes: z
+          .array(VariableAliasSchema.nullable())
+          .nullish()
+          .transform((value) => value ?? undefined),
+        textRangeFills: z
+          .array(VariableAliasSchema.nullable())
+          .nullish()
+          .transform((value) => value ?? undefined),
         size: z
-          .looseObject({ x: VariableAliasSchema.optional(), y: VariableAliasSchema.optional() })
-          .optional(),
-        cornerRadius: VariableAliasSchema.optional(),
-        rectangleCornerRadii: z.record(z.string(), VariableAliasSchema.optional()).optional(),
-        itemSpacing: VariableAliasSchema.optional(),
-        paddingTop: VariableAliasSchema.optional(),
-        paddingRight: VariableAliasSchema.optional(),
-        paddingBottom: VariableAliasSchema.optional(),
-        paddingLeft: VariableAliasSchema.optional(),
+          .looseObject({
+            x: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+            y: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+          })
+          .nullish()
+          .transform((value) => value ?? undefined),
+        cornerRadius: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        rectangleCornerRadii: z
+          .record(
+            z.string(),
+            VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+          )
+          .nullish()
+          .transform((value) => value ?? undefined),
+        itemSpacing: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingTop: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingRight: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingBottom: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
+        paddingLeft: VariableAliasSchema.nullish().transform((value) => value ?? undefined),
       })
-      .optional(),
+      .nullish()
+      .transform((value) => value ?? undefined),
     style: z
       .looseObject({
         fontSize: optionalNumber,
@@ -406,10 +431,20 @@ function namedIds(
 // when every corner shares it.
 const PADDING_KEYS = ["paddingTop", "paddingRight", "paddingBottom", "paddingLeft"] as const
 
+// The four keys Figma writes a per-corner binding under. A Drawer binds two, so
+// a partial record is not a radius binding: the spec compares one radius, and a
+// binding over half the corners would say four.
+const CORNER_KEYS = [
+  "RECTANGLE_TOP_LEFT_CORNER_RADIUS",
+  "RECTANGLE_TOP_RIGHT_CORNER_RADIUS",
+  "RECTANGLE_BOTTOM_LEFT_CORNER_RADIUS",
+  "RECTANGLE_BOTTOM_RIGHT_CORNER_RADIUS",
+] as const
+
 function cornerId(
   radii: Record<string, VariableAlias | undefined> | undefined,
 ): string | undefined {
-  const ids = Object.values(radii ?? {}).map((alias) => alias?.id)
+  const ids = CORNER_KEYS.map((key) => radii?.[key]?.id)
   const first = ids[0]
   return first && ids.every((id) => id === first) ? first : undefined
 }
