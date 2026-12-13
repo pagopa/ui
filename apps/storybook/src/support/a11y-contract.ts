@@ -306,6 +306,12 @@ interface FocusMeasurement {
   diagnostics: string
 }
 
+// The budget a keyboard entry gets to paint its cue again. A programmatic
+// `focus()` is not what the contract measures — the tab is — so this is the
+// time a correct component has to show the ring before the walk reads it as
+// absent, on the same wall-clock reasoning as `until`.
+const FOCUS_CUE_BUDGET = 1000
+
 // The node that owns the focus cue and the colour it paints. The walk diffs the
 // styled chain before and after blurring, so a composite widget that paints the
 // ring on its frame instead of the inner input is measured on the frame it
@@ -327,35 +333,62 @@ async function measureFocusPaint(element: HTMLElement): Promise<FocusMeasurement
   }
   // The paint is read while the cue is on screen: a widget that re-renders on
   // blur may not hand focus back, so a live read after the diff is unreliable.
-  const focused = chain.map((node) => ({ text: snapshot(node), paint: focusPaintOf(node) }))
-  element.blur()
-  await nextFrame()
-  if (document.activeElement === element) {
+  const read = () => chain.map((node) => ({ text: snapshot(node), paint: focusPaintOf(node) }))
+  // The innermost node whose styling changed owns the cue; if it paints nothing
+  // measurable the walk continues outward, because a wrapper may.
+  const cueIn = (onFocus: ReturnType<typeof read>, blurred: string[]) => {
+    for (const [index, focusedEntry] of onFocus.entries()) {
+      if (focusedEntry.text === blurred[index]) continue
+      if (!focusedEntry.paint) continue
+      return { painter: chain[index], paint: focusedEntry.paint }
+    }
+    return null
+  }
+  const blurAndRead = async () => {
     element.blur()
     await nextFrame()
-    if (document.activeElement === element) return null
+    if (document.activeElement === element) {
+      element.blur()
+      await nextFrame()
+      if (document.activeElement === element) return null
+    }
+    return chain.map(snapshot)
   }
-  const blurred = chain.map(snapshot)
+  let focused = read()
+  let blurred = await blurAndRead()
+  if (!blurred) return null
+  let cue = cueIn(focused, blurred)
+  if (!cue) {
+    // A loaded engine can lose the keyboard modality under a programmatic
+    // `focus()`, and the `:focus-visible` ring the diff compares with it: the
+    // component then paints nothing and reads as cue-less. Tabbing is the entry
+    // the contract trusts, so an absent cue is measured again from a fresh
+    // keyboard entry — once, on the budget — before the walk reports it.
+    const absent = blurred
+    try {
+      await focusWithKeyboard(element)
+    } catch {
+      // The keyboard no longer reaches it: the first measurement stands.
+    }
+    if (document.activeElement === element) {
+      await until(
+        () => chain.some((node, index) => snapshot(node) !== absent[index]),
+        FOCUS_CUE_BUDGET,
+      )
+      focused = read()
+      blurred = await blurAndRead()
+      if (!blurred) return null
+      cue = cueIn(focused, blurred)
+    }
+  }
   element.focus()
   await nextFrame()
-  // The innermost node whose styling changed owns the cue; if it paints
-  // nothing measurable the walk continues outward, because a wrapper may.
-  let paint: FocusPaint | null = null
-  let painter = element
-  for (const [index, focusedEntry] of focused.entries()) {
-    if (focusedEntry.text === blurred[index]) continue
-    if (!focusedEntry.paint) continue
-    paint = focusedEntry.paint
-    painter = chain[index]
-    break
+  if (cue) return { painter: cue.painter, paint: cue.paint, diagnostics: "" }
+  return {
+    painter: element,
+    paint: null,
+    diagnostics: `active=${document.activeElement === element} class="${(element.className ?? "").toString().slice(-90)}" focused=[${focused.map((entry) => entry.text).join(" | ")}] blurred=[${blurred.join(" | ")}]`,
   }
-  if (!paint)
-    return {
-      painter,
-      paint,
-      diagnostics: `active=${document.activeElement === element} class="${(element.className ?? "").toString().slice(-90)}" focused=[${focused.map((entry) => entry.text).join(" | ")}] blurred=[${blurred.join(" | ")}]`,
-    }
-  return { painter, paint, diagnostics: "" }
 }
 
 // A focused control must paint a visible cue. Contrast is measured by
