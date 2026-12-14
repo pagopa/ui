@@ -145,7 +145,7 @@
       }
     },
     "1042:18133": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/overlays/dialog.tsx",
         "export": "Dialog",
@@ -153,7 +153,7 @@
         "storyExports": ["SourceCase"],
         "props": {}
       },
-      "note": "2026-11-20 drift: only the Status override of the embedded ProductModule radio instances changed (Active to Selected). The panel geometry, the slots and the artwork are untouched and SourceCase keeps its recorded residues; nothing on the render moved."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: only the Status override of the embedded ProductModule radio instances changed (Active to Selected). The panel geometry, the slots and the artwork are untouched and SourceCase keeps its recorded residues; nothing on the render moved."
     },
     "10444:14812": {
       "status": "implemented",
@@ -452,7 +452,7 @@
         "story": "apps/storybook/src/Pagination.stories.tsx",
         "storyExports": ["FirstPage", "SecondPage", "LastPage"]
       },
-      "note": "2026-11-20 drift: the rows-per-page control is now an instance of the shared Select (48px) instead of a raw frame with .RowPerPageSelect, and .Rows per page is renamed .RowsPerPage; the page buttons are unchanged. The node stays pending until the compact-state, rows-per-page, edge-window and edge-arrow questions are answered: https://github.com/pagopa/ui/issues/37."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: the rows-per-page control is now an instance of the shared Select (48px) instead of a raw frame with .RowPerPageSelect, and .Rows per page is renamed .RowsPerPage; the page buttons are unchanged. The node stays pending until the compact-state, rows-per-page, edge-window and edge-arrow questions are answered: https://github.com/pagopa/ui/issues/37."
     },
     "1278:6527": {
       "status": "pending",
@@ -463,7 +463,7 @@
         "storyExports": ["SourceDesktop", "SourceMobile"],
         "props": {}
       },
-      "note": "Reviewed desktop 1278:6528 (417x800) and mobile 1278:6526 (320x646): mobile matches, desktop uses the nearest 416px token (1px residue); body description, 40px action gap, bottom sheet without a handle, 8px header gap and shadow-32. The 2026-11-20 drift changed nothing in this tree. Pending the shared width/mobile decision and the unreviewed Service detail, Search, Filters and Sort dependencies: https://github.com/pagopa/ui/issues/39."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. Reviewed desktop 1278:6528 (417x800) and mobile 1278:6526 (320x646): mobile matches, desktop uses the nearest 416px token (1px residue); body description, 40px action gap, bottom sheet without a handle, 8px header gap and shadow-32. The 2026-11-20 drift changed nothing in this tree. Pending the shared width/mobile decision and the unreviewed Service detail, Search, Filters and Sort dependencies: https://github.com/pagopa/ui/issues/39."
     },
     "12785:14427": {
       "status": "implemented",
@@ -581,7 +581,7 @@
       "note": "Figma delta 2026-10-14: review new/changed node or dependency before marking implemented. Wave 9 2026-10-16: stays pending with its measurements. The desktop device stays committed (`1344-40672-default-desktop`, `1344:40652`, 645x48: the cell 48 tall with `px-4` and the centred content, the first cell's link 16/22 600 primary; residues: the fixture draws two columns against the source sample's seven fixed cells 114/153/59/59/59/89/112, so the growing first column takes 380.45, and the single-child cell gap is a mapping ignore). The mobile device (`1337:75105`, 272x492) is the row as a card and that card composition is the Table's (`@container/table`): mapped against the Table's mobile render the case verifies (row 498 against 492, the standalone 272 against the table's inset 256, responsive clean), but `check:catalogue` refuses the mapping because the component has no card surface of its own and no honest `storyExports` entry can be declared for it - `SourceMobile` does not render `TableCellRow`, and the node's own export (`CellComposition`) renders the desktop cell row. Decided: the mobile case stays open; the card is covered by the Table's mobile case (`1349-22020-default-mobile`). Unblock: a dedicated story export that renders the row helper inside the card/`@container/table` context; then one mobile case. Design request: `https://github.com/pagopa/ui/issues/38` (open); issue https://github.com/pagopa/ui/issues/38."
     },
     "1349:22020": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/data-display/table.tsx",
         "export": "Table",
@@ -595,7 +595,7 @@
         ],
         "props": {}
       },
-      "note": "2026-11-20 drift: the footer pagination became an instance of the shared Select, so the rows-per-page row is 48px where the raw .RowPerPageSelect frame was 46, and .Rows per page is renamed .RowsPerPage — desktop 852 to 854, mobile 4013 to 4015. The composition, the auto-layout first column, the 15-row mobile fixture and the sorting behaviour confirmed in the 2026-10-27 thread are unchanged; the two cases keep their recorded width and card residues."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: the footer pagination became an instance of the shared Select, so the rows-per-page row is 48px where the raw .RowPerPageSelect frame was 46, and .Rows per page is renamed .RowsPerPage — desktop 852 to 854, mobile 4013 to 4015. The composition, the auto-layout first column, the 15-row mobile fixture and the sorting behaviour confirmed in the 2026-10-27 thread are unchanged; the two cases keep their recorded width and card residues."
     },
     "1360:20138": {
       "status": "implemented",
@@ -739,24 +739,24 @@
       "note": "rendered by TemplateShell demo content; real implementation pending"
     },
     "1909:98992": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "apps/storybook/src/templates/DialogTemplate.tsx",
         "export": "DialogTemplate",
         "story": "apps/storybook/src/DialogTemplate.stories.tsx",
         "storyExports": ["NarrowFrame", "WideFrame"]
       },
-      "note": "2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The dialog panel composition, the three device cases and the Checkbox with label.gap residue stand unchanged."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The dialog panel composition, the three device cases and the Checkbox with label.gap residue stand unchanged."
     },
     "1909:99033": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "apps/storybook/src/templates/SecurityCodeDialog.tsx",
         "export": "SecurityCodeDialog",
         "story": "apps/storybook/src/SecurityCodeDialog.stories.tsx",
         "storyExports": ["NarrowFrame", "WideFrame"]
       },
-      "note": "2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The panel, the code block, the three device cases and the recorded box-height/offset residues stand unchanged."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The panel, the code block, the three device cases and the recorded box-height/offset residues stand unchanged."
     },
     "192:1208": {
       "status": "implemented",
@@ -1007,14 +1007,14 @@
       "note": "rendered by TemplateShell demo content; real implementation pending"
     },
     "1992:127582": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "apps/storybook/src/templates/InformativeDrawer.tsx",
         "export": "InformativeDrawer",
         "story": "apps/storybook/src/InformativeDrawer.stories.tsx",
         "storyExports": ["NarrowFrame", "WideFrame"]
       },
-      "note": "2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The bottom sheet and side panel compositions, the three device cases and the 4px copy residue stand unchanged."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The bottom sheet and side panel compositions, the three device cases and the 4px copy residue stand unchanged."
     },
     "1992:130380": {
       "status": "mocked",
@@ -1589,7 +1589,7 @@
       "note": "Reviewed 2026-10-22 (M5 wave): ten committed cases, one per principal state of the set's `Status` × `Filled` axes plus one Required=False row. Enabled empty (529:6123) and Enabled filled (529:6110) capture `Playground`; the other eight capture `FigmaStateMatrix`, one row per source variant at the 274 source width: Disabled empty (529:6137), Disabled filled (529:6180), Active empty (529:6154, captured focused), Active filled (529:6169, focused), Success filled (529:6191), Error empty (529:6266, 274x70) and Error filled (529:6267, 274x70), plus Enabled empty Required=False (10274:50122, no required marker). All are 274 wide with radius 8; the input is 48 tall except the 50px error control. Field border: grey-650 #636b82 1px when enabled, disabled or success; primary #0b3ee3 when active/focused (the library paints the 1px border plus the 2px focus ring, inside the 2px tolerance); #d13333 on error; never grey-450 (it is not a source field stroke). Mapping artifacts ignored: the source `Input` frame nests its row inset in the `Content` child (12/0/13/0) while the library input owns its own padding, so the vertical padding is ignored; the trailing icon slot reserves its own right padding (success and error). The resting label sits 3px lower in the 50px error control (recorded residue: the source nests it in `Content`, the library centres the label box on the 48px control). The remaining `* Required=False` variants repeat these reviewed compositions with the marker removed; one case proves that axis. Automated a11y and render checks are not screen-reader or browser-zoom certification."
     },
     "602:9417": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/inputs/select-field.tsx",
         "export": "SelectField",
@@ -1611,7 +1611,7 @@
           }
         }
       },
-      "note": "Reviewed 2026-10-15 at the pinned export: the 2026-10-14 delta unpublished the `.HelperText • Select` helper (its instances stay inside the variants) and moved the default icon swap to an external asset; the design fingerprint is unchanged. `SourceFrame` renders both implementations at the 274px source width: 272x48 (`w-68` token, -2px), radius 8, #636b82 stroke, 12px insets, 16/22 semibold label text at 44px, 24px decorative leading art #bbc2d6 and the 24px chevron; the error helper keeps the legible 20px line box against the source 21px. Adaptation `native-selection`: verify the open state by opening the real SelectField through its trigger and waiting for its scoped listbox; the popup is runtime state, not part of the pinned field raster. Adaptation `disabled-required-marker` (disabled keeps required semantics but omits the visible marker) is stated in guides/select-choices.md. Field border: grey-650 #636b82 1px when enabled, disabled or success; primary 2px when active/focused; #d13333 on error; never grey-450 (it is not a source field stroke). Elevation comes only from the Figma shadow scale: `shadow-16` for the listbox popup, never Tailwind `shadow-md/lg/xl`."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. Reviewed 2026-10-15 at the pinned export: the 2026-10-14 delta unpublished the `.HelperText • Select` helper (its instances stay inside the variants) and moved the default icon swap to an external asset; the design fingerprint is unchanged. `SourceFrame` renders both implementations at the 274px source width: 272x48 (`w-68` token, -2px), radius 8, #636b82 stroke, 12px insets, 16/22 semibold label text at 44px, 24px decorative leading art #bbc2d6 and the 24px chevron; the error helper keeps the legible"
     },
     "61:2786": {
       "status": "implemented",
@@ -2308,7 +2308,7 @@
       }
     },
     "9624:10625": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/data-display/table-list.tsx",
         "export": "TableList",
@@ -2322,7 +2322,7 @@
           "EmptyCustomPictogram"
         ]
       },
-      "note": "2026-11-20 drift: the embedded pagination footer is now a shared Select instance, so the rows-per-page row is 48px where the frame was 46 and .Rows per page is renamed .RowsPerPage — desktop 568 to 570, mobile 1238 to 1240. The row titles, the shared 48px actions and the separate Empty Device=Any story are unchanged; the cases keep their recorded title-wrap and footer residues."
+      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: the embedded pagination footer is now a shared Select instance, so the rows-per-page row is 48px where the frame was 46 and .Rows per page is renamed .RowsPerPage — desktop 568 to 570, mobile 1238 to 1240. The row titles, the shared 48px actions and the separate Empty Device=Any story are unchanged; the cases keep their recorded title-wrap and footer residues."
     },
     "9640:793": {
       "status": "implemented",
