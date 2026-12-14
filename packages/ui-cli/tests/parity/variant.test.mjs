@@ -48,7 +48,7 @@ const SET = {
   ],
 }
 
-function fixture() {
+function fixture(document = SET) {
   return fixtureTree({
     "src/figma.generated.css": ":root {\n  --text-body-small: 0.875rem;\n}\n",
     "src/manifest.json": { variables: {} },
@@ -102,7 +102,7 @@ function fixture() {
           },
         ],
       },
-      nodes: { "10:1": { document: SET } },
+      nodes: { "10:1": { document } },
     },
   })
 }
@@ -211,6 +211,48 @@ test("a state value the set does not declare refuses instead of falling back", a
       () =>
         check(workspaceOf(tree), { nodeId: "10:1", state: "hover" }, { capture: async () => ({}) }),
       /declares no state "hover"/,
+    )
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("a state no variant declares refuses even when the set has one variant", async () => {
+  const tree = fixture({
+    ...SET,
+    children: [variant("10:2", "Status=Enabled, Filled=True")],
+  })
+  try {
+    await assert.rejects(
+      () =>
+        check(workspaceOf(tree), { nodeId: "10:1", state: "hover" }, { capture: async () => ({}) }),
+      /declares no state "hover"/,
+    )
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("--variant refuses to combine with --all-devices or several devices", async () => {
+  const tree = fixture()
+  try {
+    await assert.rejects(
+      () =>
+        check(
+          workspaceOf(tree),
+          { nodeId: "10:1", variant: "10:3", allDevices: true },
+          { capture: async () => ({}) },
+        ),
+      /--variant picks one variant: drop --all-devices/,
+    )
+    await assert.rejects(
+      () =>
+        check(
+          workspaceOf(tree),
+          { nodeId: "10:1", variant: "10:3", device: "desktop", allDevices: true },
+          { capture: async () => ({}) },
+        ),
+      /--all-devices covers every declared device: drop --device/,
     )
   } finally {
     tree.dispose()

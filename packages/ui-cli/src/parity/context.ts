@@ -41,6 +41,8 @@ export function requestedDevices(
     .filter(Boolean)
   if (options.allDevices && requested.length)
     throw new UsageError("--all-devices covers every declared device: drop --device")
+  if (options.allDevices && options.variant)
+    throw new UsageError("--variant picks one variant: drop --all-devices")
   if (!options.nodeId) return undefined
   const node = inventoryNode(workspace, options.nodeId)
   const declared = node ? requiredDevices(devicePolicy(workspace), node) : []
@@ -59,5 +61,8 @@ export function requestedDevices(
     throw new UsageError(
       `${options.nodeId} declares ${declared.join(", ")}: "${unknown}" is not among them`,
     )
-  return declared.filter((device) => requested.includes(device))
+  const resolved = declared.filter((device) => requested.includes(device))
+  if (options.variant && resolved.length > 1)
+    throw new UsageError("--variant picks one variant: pass at most one --device")
+  return resolved
 }

@@ -697,23 +697,31 @@ export function variantsWhere(
   }
 }
 
+function matchesValue(state: Record<string, string>, token: string): boolean {
+  return Object.values(state).some((value) => {
+    const declared = value.toLowerCase()
+    return declared === token || declared.includes(token)
+  })
+}
+
+function pipeTokens(wanted: string): string[] {
+  return wanted
+    .split("|")
+    .map((token) => token.trim())
+    .filter(Boolean)
+}
+
 // One variant's declared axes against a state token: multi-axis tokens split
-// by `|`, an exact value, a partial token (`md`), or the natural-language alias
-// for a boolean axis.
+// by `|`, a declared value or partial token (`md`), or the natural-language
+// alias for a boolean axis.
 function declaresState(state: Record<string, string>, wanted: string): boolean {
-  const values = Object.values(state).map((value) => value.toLowerCase())
-  const matches = (token: string) =>
-    values.some((value) => value === token || value.includes(token))
   if (wanted.includes("|")) {
     // Multi-axis sets (`Device=MD Desktop, Message=Thank you page`): every
     // token must match one of the declared values.
-    const tokens = wanted
-      .split("|")
-      .map((token) => token.trim())
-      .filter(Boolean)
-    if (tokens.length && tokens.every(matches)) return true
+    const tokens = pipeTokens(wanted)
+    if (tokens.length && tokens.every((token) => matchesValue(state, token))) return true
   }
-  if (matches(wanted)) return true
+  if (matchesValue(state, wanted)) return true
   return (
     ("filled" === wanted && state.Filled === "True") ||
     ("empty" === wanted && state.Filled === "False")
@@ -728,9 +736,29 @@ function declaresState(state: Record<string, string>, wanted: string): boolean {
 function stateMatches(variants: VariantInfo[], state: string | undefined): VariantInfo[] {
   const wanted = (state ?? "").toLowerCase()
   if (!wanted) return variants
-  const matched = variants.filter((item) => declaresState(item.state, wanted))
+  if (wanted.includes("|")) {
+    const tokens = pipeTokens(wanted)
+    const match = variants.filter((item) =>
+      tokens.every((token) => matchesValue(item.state, token)),
+    )
+    if (match.length) return match
+  }
+  const exact = variants.filter((item) =>
+    Object.values(item.state).some((value) => value.toLowerCase() === wanted),
+  )
+  if (exact.length) return exact
+  const partial = variants.filter((item) =>
+    Object.values(item.state).some((value) => value.toLowerCase().includes(wanted)),
+  )
+  if (partial.length) return partial
+  const alias = variants.filter(
+    (item) =>
+      ("filled" === wanted && item.state.Filled === "True") ||
+      ("empty" === wanted && item.state.Filled === "False"),
+  )
+  if (alias.length) return alias
   // A state token the set does not declare names the case without narrowing it.
-  return matched.length ? matched : variants
+  return variants
 }
 
 // Whether any variant declares the queried state. A token that declares

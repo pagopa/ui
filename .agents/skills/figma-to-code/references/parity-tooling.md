@@ -7,8 +7,10 @@ verdict belongs to the session that asked for it and a later session must ask
 again. `check` and `source` read `--input`, else `figma.snapshot`; `check` and
 `render` need Storybook (`STORYBOOK_URL=<url>`, default `http://localhost:6006`).
 `--device <name>` is repeatable and narrows a run to the named declared devices;
-`--all-devices` names the default, and `align` compares every declared device
-in one invocation before running the preflight a node needs
+`--all-devices` names every declared device, and for `align` it is the default.
+`align` compares every declared device in one invocation before running the
+preflight a node needs; `parity check` takes `--all-devices` or `--device` to
+compare declared devices, and leaves the device unpinned without either
 ([commands](commands.md)). `--story` takes the story id or a declared export
 name. The source
 reader is the only reader of the source; `check --screenshot <file>` renders to

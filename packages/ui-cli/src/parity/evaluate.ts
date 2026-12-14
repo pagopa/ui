@@ -72,15 +72,12 @@ function resolveVariant(workspace: Workspace, spec: CaseSpec, node: RawNode): Va
   const base = narrowed ?? node
   const variants = variantsOf(base)
   const matched = variantMatches(base, { state: spec.state })
-  const [only] = matched
-  if (only && matched.length === 1) return only
-  throw new UsageError(
-    variantChoiceMessage(spec, matched, {
-      undeclaredState: Boolean(
-        spec.state && variants.length && !stateDeclared(variants, spec.state),
-      ),
-    }),
+  const undeclaredState = Boolean(
+    spec.state && variants.length && !stateDeclared(variants, spec.state),
   )
+  const [only] = matched
+  if (only && matched.length === 1 && !undeclaredState) return only
+  throw new UsageError(variantChoiceMessage(spec, matched, { undeclaredState }))
 }
 
 // The candidates a run has to choose between, in declaration order: the message
@@ -91,7 +88,7 @@ function variantChoiceMessage(
   { undeclaredState = false }: { undeclaredState?: boolean } = {},
 ): string {
   const head = undeclaredState
-    ? `${spec.nodeId} declares no state "${spec.state}": ` +
+    ? `${spec.nodeId}${spec.device ? ` (${spec.device})` : ""} declares no state "${spec.state}": ` +
       `pass --variant <nodeId> or a declared --state "<value>"`
     : matched.length
       ? `${spec.nodeId} leaves ${matched.length} variants${spec.state ? ` for --state "${spec.state}"` : ""}: ` +

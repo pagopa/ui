@@ -417,6 +417,32 @@ test("align compares every declared device in one run, and --device narrows it",
   }
 })
 
+test("a multi-device run keeps the residue verdict when every run only has residues", async () => {
+  const tree = fixture()
+  try {
+    withSecondDevice(tree)
+    const result = await align(
+      workspaceOf(tree),
+      {
+        nodeId: "1:1",
+        residues: [{ path: "field.padding.top", reason: "fixture residue with its reason" }],
+      },
+      {
+        diagnose: diagnoseWith(tree, (render) => ({
+          ...render,
+          padding: [0, ...render.padding.slice(1)],
+        })),
+      },
+    )
+    const out = result.out.join("\n")
+    assert.equal(result.code, 0, out)
+    assert.equal(result.diagnostic.data.verdict, "verified-with-residues")
+    assert.match(out, /devices desktop verified-with-residues · mobile verified-with-residues/)
+  } finally {
+    tree.dispose()
+  }
+})
+
 test("an unknown device fails at the preflight, naming the declared ones", async () => {
   const tree = fixture()
   try {

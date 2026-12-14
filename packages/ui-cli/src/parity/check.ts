@@ -91,13 +91,21 @@ export async function check(
   }
   const source = { file: project.file, origin: project.origin }
   const [single] = runs
+  const blocking = runs.some(
+    (run) => run.report.verdict === "review-required" || run.report.deltas.length > 0,
+  )
+  const verdict = blocking
+    ? "review-required"
+    : runs.some((run) => run.report.verdict === "verified-with-residues")
+      ? "verified-with-residues"
+      : "verified"
   const data =
     runs.length === 1
       ? { ...single, source }
       : {
           runs: runs.map((run) => ({ ...run, source })),
           source,
-          verdict: runs.some((run) => run.report.deltas.length) ? "review-required" : "verified",
+          verdict,
         }
   if (options.json) out.push(JSON.stringify(data, null, 2))
   else if (runs.length > 1) {
@@ -106,5 +114,5 @@ export async function check(
       `devices ${runs.map((run) => `${run.report.device ?? "default"} ${run.report.verdict}`).join(" · ")}`,
     )
   }
-  return output(runs.some((run) => run.report.deltas.length) ? 3 : 0, out, warnings, data)
+  return output(blocking ? 3 : 0, out, warnings, data)
 }

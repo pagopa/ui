@@ -71,10 +71,6 @@ export function planAlignment(workspace: Workspace, options: DiagnoseOptions): A
   const policy = devicePolicy(workspace)
   const devices = requiredDevices(policy, node)
   const requested = requestedDevices(workspace, { ...options, nodeId })
-  if (options.variant && options.allDevices)
-    throw new UsageError("--variant picks one variant: drop --all-devices")
-  if (options.variant && requested && requested.length > 1)
-    throw new UsageError("--variant picks one variant: pass at most one --device")
   // A run with no `--device` compares every declared device; `--variant`
   // already fixes the device and runs once.
   const runs = requested ?? (options.variant ? [] : devices)
