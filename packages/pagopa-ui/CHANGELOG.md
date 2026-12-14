@@ -1,3 +1,13 @@
+## 0.1.17 (2026-12-14)
+
+### 🚀 Features
+
+- fix(select): keep the error-state chevron on the foreground colour ([#250](https://github.com/pagopa/ui/pull/250))
+
+### ❤️ Thank You
+
+- gunzip
+
 ## 0.1.16 (2026-12-08)
 
 ### 🚀 Features
