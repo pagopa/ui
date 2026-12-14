@@ -1589,7 +1589,7 @@
       "note": "Reviewed 2026-10-22 (M5 wave): ten committed cases, one per principal state of the set's `Status` × `Filled` axes plus one Required=False row. Enabled empty (529:6123) and Enabled filled (529:6110) capture `Playground`; the other eight capture `FigmaStateMatrix`, one row per source variant at the 274 source width: Disabled empty (529:6137), Disabled filled (529:6180), Active empty (529:6154, captured focused), Active filled (529:6169, focused), Success filled (529:6191), Error empty (529:6266, 274x70) and Error filled (529:6267, 274x70), plus Enabled empty Required=False (10274:50122, no required marker). All are 274 wide with radius 8; the input is 48 tall except the 50px error control. Field border: grey-650 #636b82 1px when enabled, disabled or success; primary #0b3ee3 when active/focused (the library paints the 1px border plus the 2px focus ring, inside the 2px tolerance); #d13333 on error; never grey-450 (it is not a source field stroke). Mapping artifacts ignored: the source `Input` frame nests its row inset in the `Content` child (12/0/13/0) while the library input owns its own padding, so the vertical padding is ignored; the trailing icon slot reserves its own right padding (success and error). The resting label sits 3px lower in the 50px error control (recorded residue: the source nests it in `Content`, the library centres the label box on the 48px control). The remaining `* Required=False` variants repeat these reviewed compositions with the marker removed; one case proves that axis. Automated a11y and render checks are not screen-reader or browser-zoom certification."
     },
     "602:9417": {
-      "status": "pending",
+      "status": "implemented",
       "target": {
         "module": "src/components/inputs/select-field.tsx",
         "export": "SelectField",
@@ -1611,7 +1611,7 @@
           }
         }
       },
-      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. Reviewed 2026-10-15 at the pinned export: the 2026-10-14 delta unpublished the `.HelperText • Select` helper (its instances stay inside the variants) and moved the default icon swap to an external asset; the design fingerprint is unchanged. `SourceFrame` renders both implementations at the 274px source width: 272x48 (`w-68` token, -2px), radius 8, #636b82 stroke, 12px insets, 16/22 semibold label text at 44px, 24px decorative leading art #bbc2d6 and the 24px chevron; the error helper keeps the legible"
+      "note": "The set's one design change is the chevron on the four Status=Error variants: its vector moved from #0b3ee3 to #0e0f13, like the Enabled ones. The InputChip rename and the label-container width follow a name and a text. Both SelectField and MultiSelectField now paint the trigger chevron text-foreground unless the chooser is open (text-primary) or the field is disabled (text-muted-foreground), so an error field no longer adds a primary accent to its red border and message. Verified 2026-12-14 against SourceStates at the field root: no delta, responsive clean."
     },
     "61:2786": {
       "status": "implemented",

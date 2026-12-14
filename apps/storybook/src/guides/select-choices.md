@@ -26,6 +26,12 @@ is laid out in the frame it opens, with no mount transition, so a reduced-motion
 user sees no invented motion. The trigger stays content-driven and keeps its
 accessible minimum height and shared corner token.
 
+The trigger chevron follows the field, not the state colour: it is the muted
+foreground when the field is disabled, the primary colour while the chooser is
+open, and the standard foreground otherwise. An error field therefore keeps a
+foreground chevron beside its red border and message instead of adding a second
+red accent.
+
 In the multiselect, each chip's trailing control removes that option without
 opening the chooser. The trigger is one button, so the control is a pointer target,
 not a nested button (invalid HTML and ambiguous for assistive technology): keyboard
