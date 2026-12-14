@@ -442,3 +442,41 @@ test("--capture rejects a story export the target does not declare", async () =>
     tree.dispose()
   }
 })
+
+// `align` captures the first declared story export when the target pins none.
+// A node with several exports gets a warning naming that default so the session
+// pins the component story before the first comparison, not after it.
+test("record warns when several story exports leave align on the first one", async () => {
+  const tree = fixtureTree({
+    ...baseFiles(),
+    [`${STORIES_ROOT}/Control.stories.tsx`]:
+      `${STORY}\nexport const AllStatuses = {\n` +
+      '  parameters: { design: { type: "figma", url: figmaEmbedUrl("1:1") } },\n' +
+      "  render: () => <Control />,\n}\n",
+  })
+  try {
+    const result = await runCli(
+      ["record", "1:1", ...TARGET, "--story-exports", "Playground,AllStatuses"],
+      { root: tree.root, env: ENV },
+    )
+    assert.equal(result.status, 0, result.stdout + result.stderr)
+    assert.match(result.stderr, /declares 2 story exports: align captures "Playground" by default/)
+
+    const pinned = await runCli(
+      [
+        "record",
+        "1:1",
+        ...TARGET,
+        "--story-exports",
+        "Playground,AllStatuses",
+        "--capture",
+        JSON.stringify({ storyExport: "AllStatuses" }),
+      ],
+      { root: tree.root, env: ENV },
+    )
+    assert.equal(pinned.status, 0, pinned.stdout + pinned.stderr)
+    assert.doesNotMatch(pinned.stderr, /declares 2 story exports/)
+  } finally {
+    tree.dispose()
+  }
+})

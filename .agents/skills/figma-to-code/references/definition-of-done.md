@@ -40,10 +40,10 @@ the pending, `new`, `stale` and `removed` cards it prints are findings of the
 node, reported and not counted as a failure. `--strict` fails on that drift, for
 the caller that wants the ledger closed rather than reported.
 
-With Storybook answering, run `pnpm ui-cli align <nodeId> --device <device>` for
-**each** touched node on **each** device the inventory declares: one run reads the
-target, the story and the declared devices, probes Storybook and compares
-([commands.md](commands.md)). Nothing is stored between runs, so the comparison
+With Storybook answering, run `pnpm ui-cli align <nodeId>` for **each** touched
+node: one run reads the target, the story and every declared device, probes
+Storybook and compares each device ([commands.md](commands.md)). Repeat
+`--device <name>` only to narrow a device's pass. Nothing is stored between runs, so the comparison
 is this session's and Nx reuses nothing: the numbers are read now or not at all.
 Write the decision and its documents with
 `pnpm ui-cli record <nodeId> --status <status>`, which is atomic and idempotent,

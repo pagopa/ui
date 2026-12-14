@@ -697,6 +697,29 @@ export function variantsWhere(
   }
 }
 
+// One variant's declared axes against a state token: multi-axis tokens split
+// by `|`, an exact value, a partial token (`md`), or the natural-language alias
+// for a boolean axis.
+function declaresState(state: Record<string, string>, wanted: string): boolean {
+  const values = Object.values(state).map((value) => value.toLowerCase())
+  const matches = (token: string) =>
+    values.some((value) => value === token || value.includes(token))
+  if (wanted.includes("|")) {
+    // Multi-axis sets (`Device=MD Desktop, Message=Thank you page`): every
+    // token must match one of the declared values.
+    const tokens = wanted
+      .split("|")
+      .map((token) => token.trim())
+      .filter(Boolean)
+    if (tokens.length && tokens.every(matches)) return true
+  }
+  if (matches(wanted)) return true
+  return (
+    ("filled" === wanted && state.Filled === "True") ||
+    ("empty" === wanted && state.Filled === "False")
+  )
+}
+
 // `--state` narrows a set the way the source states it: exact match on a
 // declared value wins; then the natural-language aliases (`filled` ->
 // `Filled=True`, `empty` -> `Filled=False`) so the command line reads the way
@@ -705,38 +728,18 @@ export function variantsWhere(
 function stateMatches(variants: VariantInfo[], state: string | undefined): VariantInfo[] {
   const wanted = (state ?? "").toLowerCase()
   if (!wanted) return variants
-  if (wanted.includes("|")) {
-    // Multi-axis sets (`Device=MD Desktop, Message=Thank you page`): every
-    // token must match one of the declared values.
-    const tokens = wanted
-      .split("|")
-      .map((token) => token.trim())
-      .filter(Boolean)
-    const match = variants.filter((item) =>
-      tokens.every((token) =>
-        Object.values(item.state).some(
-          (value) => value.toLowerCase() === token || value.toLowerCase().includes(token),
-        ),
-      ),
-    )
-    if (match.length) return match
-  }
-  const exact = variants.filter((item) =>
-    Object.values(item.state).some((value) => value.toLowerCase() === wanted),
-  )
-  if (exact.length) return exact
-  const partial = variants.filter((item) =>
-    Object.values(item.state).some((value) => value.toLowerCase().includes(wanted)),
-  )
-  if (partial.length) return partial
-  const alias = variants.filter(
-    (item) =>
-      ("filled" === wanted && item.state.Filled === "True") ||
-      ("empty" === wanted && item.state.Filled === "False"),
-  )
-  if (alias.length) return alias
+  const matched = variants.filter((item) => declaresState(item.state, wanted))
   // A state token the set does not declare names the case without narrowing it.
-  return variants
+  return matched.length ? matched : variants
+}
+
+// Whether any variant declares the queried state. A token that declares
+// nothing is a typo or an axis this set does not carry, and a run that leaves
+// every variant for it must say so instead of offering a choice it ignored.
+export function stateDeclared(variants: VariantInfo[], state: string | undefined): boolean {
+  const wanted = (state ?? "").toLowerCase()
+  if (!wanted) return true
+  return variants.some((item) => declaresState(item.state, wanted))
 }
 
 // Every variant a query leaves, so a caller can tell a decision from a guess:

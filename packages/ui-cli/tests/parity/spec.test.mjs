@@ -39,6 +39,16 @@ test("a flag wins over the capture scope, key by key", () => {
   assert.equal(spec.subjectRoot, "Alert", "the key the flags omit still comes from the scope")
 })
 
+test("--story accepts a declared export name as well as the story id", () => {
+  const byName = specFromOptions(known, { nodeId: "1:1", storyId: "Playground" })
+  assert.equal(byName.storyId, "components-alert--playground")
+  const byId = specFromOptions(known, {
+    nodeId: "1:1",
+    storyId: "components-alert--playground",
+  })
+  assert.equal(byId.storyId, "components-alert--playground")
+})
+
 test("a target with no scope keeps the first declared story and no root", () => {
   const spec = specFromOptions(known, { nodeId: "1:1" })
   assert.equal(spec.storyId, "components-alert--all-statuses")

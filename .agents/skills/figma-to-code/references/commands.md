@@ -18,16 +18,22 @@ One run does every read the comparison needs, in the order that fails fastest:
    export the case captures. The target's `capture` scope (see
    [`--capture`](#--capture--where-align-looks-by-default)) picks the story export
    and the compared element when no flag does.
-3. The declared devices, from the inventory's set and the device policy.
+3. The declared devices, from the inventory's set and the device policy. One
+   invocation runs every declared device; `--device <name>` is repeatable and
+   narrows the run to the named devices, and an undeclared name fails here with
+   the declared list.
 4. The Storybook probe, when a URL is given (`STORYBOOK_URL`). A silent storybook
    stops the run before a browser is opened, so a missing story costs a message.
 5. The comparison itself (`parity check`), under the case arguments:
-   `--state`, `--variant`, `--device`, `--width`, `--strict`, `--residue`,
-   `--ignore`, `--screenshot`, `--compare-text`. Signatures and result fields are
-   [parity tooling](parity-tooling.md).
+   `--state`, `--variant`, `--device`, `--all-devices`, `--story`, `--width`,
+   `--strict`, `--residue`, `--ignore`, `--screenshot`, `--compare-text`.
+   `--story` takes the story id or a declared export name. Signatures and result
+   fields are [parity tooling](parity-tooling.md).
 
-It prints the plan — node, page, status, story, export, declared devices, probe —
-then the comparison. `--json` prints `{plan, diagnostic}` for a machine read.
+It prints the plan — node, page, status, story, export, declared devices, the
+devices it runs, probe — then one comparison per device and a verdict line per
+device. `--json` prints `{plan, diagnostic}` for one run and `{plan, diagnostic}`
+with `diagnostic.data.runs` when several devices run.
 
 Nothing is written: no case, no bundle, no baseline, no file anywhere in the tree.
 The verdict belongs to the run that asked for it, so **a second run says the same
@@ -37,8 +43,10 @@ Exit codes are the comparison's: `0` pass, `1` violation, `2` cannot run (usage,
 missing input, refused capture, silent Storybook), `3` reconciliation required. A
 `2` is a fix to the run, not a delta.
 
-Until the set's every declared device has a closing run, the node owes a device
-loop; `align --device <name>` per device is that loop
+The default run is the whole device loop: every declared device is compared in
+the same invocation, so a node with two declared devices needs no second call.
+`--device <name>` repeated narrows it; `--all-devices` is the explicit spelling
+of the default and refuses to combine with `--device` or `--variant`
 ([devices](devices/loop.md)).
 
 ## `record <nodeId> --status implemented` — one atomic write
@@ -49,7 +57,9 @@ loop; `align --device <name>` per device is that loop
 entails — the registry, the page surface, the story titles and the consumer
 map — then regenerates the catalogue and reports what the
 written documents still say: `warn:` lines for a target that reads oddly,
-`stale:` for a residue the write left behind, and the catalogue verdict.
+`stale:` for a residue the write left behind, and the catalogue verdict. A
+target declaring several `storyExports` warns that `align` captures the first
+one by default until `--capture` pins the component story.
 
 Run precedence:
 

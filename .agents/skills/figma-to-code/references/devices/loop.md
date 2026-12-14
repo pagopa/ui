@@ -5,17 +5,17 @@
    values carry no device axis.
 2. **Read each device's tree** at `--depth 3` or with `get_screenshot`: which
    layers disappear, which sizes and gaps change, one band or a stack.
-3. **Compare per device**, one run each: `pnpm ui-cli align <nodeId> --device
-   <name>` reads the target and the declared devices, resolves the declared width
-   and viewport together, then refines its story, state and subjects
-   ([commands](../commands.md)). Name `--device` or `--variant` explicitly;
-   without one you are measuring the frame the story happens to draw.
+3. **Compare per device in one run**: `pnpm ui-cli align <nodeId>` reads the
+   target and every declared device, resolves each declared width and viewport
+   together, then refines its story, state and subjects; one verdict per device
+   prints in the same invocation ([commands](../commands.md)). Repeat `--device
+   <name>` to narrow, and pass `--variant` or `--state` when a variant is
+   ambiguous. A node that declares no device measures the frame the story draws.
 4. **Diff device by device**: a layer hidden on one device is not a delta on
    another.
-5. **Close each device on its own terms.** A declared device is compared once per
-   declared device in the session that aligns the node; the run writes nothing, so
-   the device verdict is the numbers you report, not an entry anyone can read
-   later.
+5. **Close each device on its own terms.** Every declared device has a verdict
+   from the session's closing `align` run; the run writes nothing, so the device
+   verdict is the numbers you report, not an entry anyone can read later.
 
 **Done when** every declared device has a closing run with no unexplained delta —
 each remaining residue carrying a reason — or the divergence is recorded as a

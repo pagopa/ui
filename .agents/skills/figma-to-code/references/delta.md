@@ -3,7 +3,10 @@
 ## Steps
 
 1. `pnpm ui-cli figma status` and `pnpm ui-cli figma plan` name what moved.
-   A plan is evidence, not a decision.
+   A plan is evidence, not a decision. For machine reads use
+   `pnpm --silent ui-cli figma plan --json` (or `--input=<snapshot> --json` for a
+   pinned snapshot) so the package-manager banner stays out of the JSON; REST
+   pins the file `--save=<file>` names (default `.figma/live-rest.json`).
 2. `pnpm ui-cli figma brief --node <nodeId> --card` reads the bounded node card;
    `--queue` orders the delta's cards in dependency order. It is scoped to the delta and names what it omitted and
    truncated. Report its `implementationOrder` and both counts, an omitted

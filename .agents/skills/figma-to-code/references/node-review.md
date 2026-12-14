@@ -23,10 +23,10 @@ bulk re-approval.
    change: the source the change touches.
    **Done when** the source variants to compare are listed.
 
-3. **Align, per declared device.** `pnpm ui-cli align <nodeId> --device <name>`
-   for each device the inventory declares: one run reads the target, the story and
-   the devices, probes Storybook and compares, following the parity route in
-   `visual-parity.md` ([commands.md](commands.md)). Nothing was stored to re-run:
+3. **Align on every declared device.** `pnpm ui-cli align <nodeId>` reads the
+   target, the story and every declared device in one run, probes Storybook and
+   compares each device, following the parity route in `visual-parity.md`
+   ([commands.md](commands.md)); repeat `--device <name>` only to narrow. Nothing was stored to re-run:
    the comparison is this session's pin against this session's render, and a
    residue the note recorded under conditions that no longer hold (an old font, a
    removed dependency) is re-measured, never re-approved.

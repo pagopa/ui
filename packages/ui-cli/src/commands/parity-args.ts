@@ -10,7 +10,8 @@ export const caseArgs = {
   input: stringArg,
   state: stringArg,
   variant: stringArg,
-  device: stringArg,
+  device: { type: "string", description: "Declared device to compare; repeat for several" },
+  "all-devices": { ...booleanArg, description: "Compare every device the node declares" },
   "layout-scope": stringArg,
   story: stringArg,
   export: stringArg,
@@ -67,12 +68,16 @@ export function caseOptions(
   raw: readonly string[],
 ): DiagnoseOptions {
   const subjects = pairs(repeated(raw, "subject"))
+  const devices = repeated(raw, "device")
+    .map((device) => device.trim().toLowerCase())
+    .filter(Boolean)
   return {
     nodeId: text(args.node),
     input: text(args.input),
     state: text(args.state),
     variant: text(args.variant),
-    device: text(args.device)?.trim().toLowerCase(),
+    device: devices.length ? devices : undefined,
+    allDevices: args["all-devices"] || undefined,
     layoutScope: scope(args["layout-scope"]),
     storyId: text(args.story),
     export: text(args.export),

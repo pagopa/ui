@@ -21,18 +21,21 @@ exit codes and result fields are in [parity-tooling.md](parity-tooling.md).
 **Done when** the source is current, Storybook answers, and the node ids are
 written down with their variants and declared devices.
 
-## The loop (per node, per declared device)
+## The loop (per node)
 
-One command, `align`, once the target and the declared devices are known
+One command, `align`, once the target and the declared devices are known. It
+compares every declared device in the same run; narrow with `--device <name>`
+(repeatable) when a device needs its own state or flags
 ([commands](commands.md)).
 
 1. **Source numbers.** `parity source <nodeId> --compact --depth 3`, `--json` for
    the variant list, `--png` for the pinned source image.
-2. **First capture.** `align <nodeId> --device <name> --state <state>` with
-   `--expect-state`, `--width` and `--strict` on this first run: strict is the
-   only pass that catches a swapped stack whose sizes match. The run reports the
-   target, the story and the devices it read before it captures, so a wrong story
-   or a missing device costs a message and not a browser session. For pointer
+2. **First capture.** `align <nodeId> --state <state>` with `--expect-state`,
+   `--width` and `--strict` on this first run: strict is the only pass that
+   catches a swapped stack whose sizes match. The run reports the target, the
+   story and the devices it read before it captures, so a wrong story or a
+   missing device costs a message and not a browser session. `--story` takes the
+   story id or a declared export name. For pointer
    hover, use the [`:hover` state-evidence contract](parity-tooling.md#capturing-a-state).
    Exit 2 is a run to fix — no evidence, a silent Storybook, a node outside the
    inventory — not a delta. Two refusals have a flag behind them: a portalled
@@ -50,10 +53,11 @@ One command, `align`, once the target and the declared devices are known
    passes per story and device**, then stop and report. Never accept a deviation because it
    looks right.
 5. **Read it twice.** Re-run `align` after the last fix, with the same state,
-   width and device as the first run: the second pass is what you report, not the
-   command line you first typed. The run writes nothing, so this second pass is
-   the only record of the first. **Done when** the closing run shows no
-   unexplained delta, and the residues it still prints each carry a reason.
+   width and device flags as the first run: the second pass is what you report,
+   not the command line you first typed. The run writes nothing, so this second
+   pass is the only record of the first. **Done when** the closing run shows no
+   unexplained delta on any declared device, and the residues it still prints
+   each carry a reason.
 
 ## Close the wave
 

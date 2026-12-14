@@ -13,6 +13,7 @@ import {
   offsetBetween,
   pickVariant,
   sourceNode,
+  stateDeclared,
   variantMatches,
   variantsOf,
   variantsWhere,
@@ -68,20 +69,35 @@ function resolveVariant(workspace: Workspace, spec: CaseSpec, node: RawNode): Va
   if (narrowed && !(narrowed.children ?? []).length) {
     throw new UsageError(`${spec.nodeId} has no variant that declares "${spec.device}"`)
   }
-  const matched = variantMatches(narrowed ?? node, { state: spec.state })
+  const base = narrowed ?? node
+  const variants = variantsOf(base)
+  const matched = variantMatches(base, { state: spec.state })
   const [only] = matched
   if (only && matched.length === 1) return only
-  throw new UsageError(variantChoiceMessage(spec, matched))
+  throw new UsageError(
+    variantChoiceMessage(spec, matched, {
+      undeclaredState: Boolean(
+        spec.state && variants.length && !stateDeclared(variants, spec.state),
+      ),
+    }),
+  )
 }
 
 // The candidates a run has to choose between, in declaration order: the message
 // a person reads before selecting one.
-function variantChoiceMessage(spec: CaseSpec, matched: VariantInfo[]): string {
-  const head = matched.length
-    ? `${spec.nodeId} leaves ${matched.length} variants${spec.state ? ` for --state "${spec.state}"` : ""}: ` +
-      `pass --variant <nodeId> or --state "<value>"`
-    : `${spec.nodeId} has no variant${spec.state ? ` that declares "${spec.state}"` : ""}: ` +
-      `pass --variant <nodeId>`
+function variantChoiceMessage(
+  spec: CaseSpec,
+  matched: VariantInfo[],
+  { undeclaredState = false }: { undeclaredState?: boolean } = {},
+): string {
+  const head = undeclaredState
+    ? `${spec.nodeId} declares no state "${spec.state}": ` +
+      `pass --variant <nodeId> or a declared --state "<value>"`
+    : matched.length
+      ? `${spec.nodeId} leaves ${matched.length} variants${spec.state ? ` for --state "${spec.state}"` : ""}: ` +
+        `pass --variant <nodeId> or --state "<value>"`
+      : `${spec.nodeId} has no variant${spec.state ? ` that declares "${spec.state}"` : ""}: ` +
+        `pass --variant <nodeId>`
   const shown = matched.slice(0, 8).map((item) => `  ${item.nodeId}  ${item.name}`)
   const rest = matched.length - shown.length
   return [head, ...shown, ...(rest > 0 ? [`  and ${rest} more`] : [])].join("\n")

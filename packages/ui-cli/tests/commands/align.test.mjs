@@ -163,6 +163,7 @@ test("one invocation answers the preflight and the comparison, and writes nothin
       storyId: "fixture--playground",
       export: "Fixture",
       devices: ["desktop"],
+      runs: ["desktop"],
     })
     assert.match(out, /1:1 "Fixture" · Components · implemented/)
     assert.match(out, /story fixture--playground · Fixture/)
@@ -342,7 +343,7 @@ test("the command is one positional node and reports a usage error for anything 
     const help = await runCli(["align", "--help"], { root: tree.root })
     assert.equal(help.status, 0)
     assert.match(help.stdout, /Preflight, capture and diagnose one node/)
-    for (const flag of ["--story", "--export", "--device", "--notes", "--json"])
+    for (const flag of ["--story", "--export", "--device", "--all-devices", "--notes", "--json"])
       assert.match(help.stdout, new RegExp(flag))
 
     const missing = await runCli(["align"], { root: tree.root })
@@ -351,6 +352,102 @@ test("the command is one positional node and reports a usage error for anything 
     const unknown = await runCli(["align", "9:9"], { root: tree.root })
     assert.equal(unknown.status, 2, unknown.stdout)
     assert.match(unknown.stderr, /9:9 is not in the inventory/)
+  } finally {
+    tree.dispose()
+  }
+})
+
+// A second declared device turns one `align` call into one run per device: the
+// session reads a verdict for each without asking twice.
+function withSecondDevice(tree) {
+  const policyPath = `${tree.root}/src/catalog/figma/device-policy.json`
+  const policy = JSON.parse(readFileSync(policyPath, "utf8"))
+  policy.devices.mobile = {
+    aliases: ["Mobile"],
+    canonicalWidth: 320,
+    defaultLayoutScope: "viewport",
+  }
+  writeFileSync(policyPath, JSON.stringify(policy))
+  const inventoryPath = `${tree.root}/src/catalog/figma/inventory.json`
+  const inventory = JSON.parse(readFileSync(inventoryPath, "utf8"))
+  inventory.components[0].variants.push({
+    nodeId: "1:4",
+    name: "Mobile",
+    device: "mobile",
+    designFingerprint: "b".repeat(64),
+  })
+  writeFileSync(inventoryPath, JSON.stringify(inventory))
+}
+
+test("align compares every declared device in one run, and --device narrows it", async () => {
+  const tree = fixture()
+  try {
+    withSecondDevice(tree)
+    const all = await align(workspaceOf(tree), { nodeId: "1:1" }, { diagnose: diagnoseWith(tree) })
+    const out = all.out.join("\n")
+    assert.equal(all.code, 0, out)
+    assert.deepEqual(all.plan.devices, ["desktop", "mobile"])
+    assert.deepEqual(all.plan.runs, ["desktop", "mobile"])
+    assert.match(out, /devices desktop, mobile \(2 declared\)/)
+    assert.doesNotMatch(out, /^runs /m)
+    assert.equal(all.diagnostic.data.runs.length, 2)
+    assert.deepEqual(
+      all.diagnostic.data.runs.map((run) => run.report.device),
+      ["desktop", "mobile"],
+    )
+    assert.match(out, /devices desktop verified · mobile verified/)
+
+    const one = await align(
+      workspaceOf(tree),
+      { nodeId: "1:1", device: ["mobile"] },
+      { diagnose: diagnoseWith(tree) },
+    )
+    assert.equal(one.diagnostic.data.report.device, "mobile")
+    assert.match(one.out.join("\n"), /runs mobile/)
+    assert.doesNotMatch(one.out.join("\n"), /devices desktop verified/)
+
+    const repeated = await align(
+      workspaceOf(tree),
+      { nodeId: "1:1", device: ["desktop", "mobile"] },
+      { diagnose: diagnoseWith(tree) },
+    )
+    assert.deepEqual(repeated.plan.runs, ["desktop", "mobile"])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("an unknown device fails at the preflight, naming the declared ones", async () => {
+  const tree = fixture()
+  try {
+    withSecondDevice(tree)
+    await assert.rejects(
+      () =>
+        align(
+          workspaceOf(tree),
+          { nodeId: "1:1", device: "watch" },
+          { diagnose: async () => assert.fail("no capture") },
+        ),
+      /1:1 declares desktop, mobile: "watch" is not among them/,
+    )
+    await assert.rejects(
+      () =>
+        align(
+          workspaceOf(tree),
+          { nodeId: "1:1", device: "desktop", allDevices: true },
+          { diagnose: async () => assert.fail("no capture") },
+        ),
+      /--all-devices covers every declared device: drop --device/,
+    )
+    await assert.rejects(
+      () =>
+        align(
+          workspaceOf(tree),
+          { nodeId: "1:1", variant: "1:3", allDevices: true },
+          { diagnose: async () => assert.fail("no capture") },
+        ),
+      /--variant picks one variant: drop --all-devices/,
+    )
   } finally {
     tree.dispose()
   }

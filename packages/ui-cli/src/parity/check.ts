@@ -9,7 +9,7 @@
 
 import type { Workspace } from "../adapters/workspace.ts"
 import { UsageError } from "../lib/command.ts"
-import { registryCase } from "./context.ts"
+import { registryCase, requestedDevices } from "./context.ts"
 import { formatResult } from "./diff.ts"
 import { evaluateCase } from "./evaluate.ts"
 import { responsiveCounts, responsiveSummary, scopeSummary } from "./format.ts"
@@ -53,34 +53,58 @@ export async function check(
   deps: DiagnoseDeps = {},
 ): Promise<ParityOutput> {
   if (!options.nodeId) throw new UsageError("check requires --node <id>")
-  const spec = specFromOptions(registryCase(workspace, String(options.nodeId)), options)
+  const known = registryCase(workspace, String(options.nodeId))
   const project = loadExport(workspace, options.input)
+  const requested = requestedDevices(workspace, options)
+  const devices = requested?.length ? requested : [undefined]
   const out: string[] = []
   if (!options.json) out.push(`source: ${project.file} (${project.origin})`)
-  const {
-    report,
-    probe,
-    mapping,
-    err: warnings,
-  } = await (deps.evaluate ?? evaluateCase)(workspace, spec, { project, ...deps })
-  const data = {
-    report,
-    probe,
-    spec,
-    source: { file: project.file, origin: project.origin },
-    mapping,
-  }
-  if (options.json) out.push(JSON.stringify(data, null, 2))
-  else {
-    out.push(...formatCaseResult(report, { notes: options.notes }))
-    if (mapping.length) {
-      const shown = mapping.slice(0, 6).join(", ")
-      const more = mapping.length > 6 ? `, +${mapping.length - 6} more` : ""
-      out.push(
-        `  mapping: ${mapping.length} source frame(s) with padding not mapped (${shown}${more}) ` +
-          "— map them as --subject or record the adaptation",
-      )
+  const warnings: string[] = []
+  const runs: Array<{
+    report: CaseReport
+    probe: Record<string, unknown>
+    spec: ReturnType<typeof specFromOptions>
+    mapping: string[]
+  }> = []
+  for (const device of devices) {
+    const spec = specFromOptions(known, { ...options, device })
+    const evaluated = await (deps.evaluate ?? evaluateCase)(workspace, spec, { project, ...deps })
+    runs.push({
+      report: evaluated.report,
+      probe: evaluated.probe,
+      spec,
+      mapping: evaluated.mapping,
+    })
+    warnings.push(...(evaluated.err ?? []))
+    if (!options.json) {
+      if (runs.length > 1) out.push("")
+      out.push(...formatCaseResult(evaluated.report, { notes: options.notes }))
+      if (evaluated.mapping.length) {
+        const shown = evaluated.mapping.slice(0, 6).join(", ")
+        const more = evaluated.mapping.length > 6 ? `, +${evaluated.mapping.length - 6} more` : ""
+        out.push(
+          `  mapping: ${evaluated.mapping.length} source frame(s) with padding not mapped (${shown}${more}) ` +
+            "— map them as --subject or record the adaptation",
+        )
+      }
     }
   }
-  return output(report.deltas.length ? 3 : 0, out, warnings ?? [], data)
+  const source = { file: project.file, origin: project.origin }
+  const [single] = runs
+  const data =
+    runs.length === 1
+      ? { ...single, source }
+      : {
+          runs: runs.map((run) => ({ ...run, source })),
+          source,
+          verdict: runs.some((run) => run.report.deltas.length) ? "review-required" : "verified",
+        }
+  if (options.json) out.push(JSON.stringify(data, null, 2))
+  else if (runs.length > 1) {
+    out.push("")
+    out.push(
+      `devices ${runs.map((run) => `${run.report.device ?? "default"} ${run.report.verdict}`).join(" · ")}`,
+    )
+  }
+  return output(runs.some((run) => run.report.deltas.length) ? 3 : 0, out, warnings, data)
 }

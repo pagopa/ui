@@ -210,7 +210,7 @@ test("a state value the set does not declare refuses instead of falling back", a
     await assert.rejects(
       () =>
         check(workspaceOf(tree), { nodeId: "10:1", state: "hover" }, { capture: async () => ({}) }),
-      /leaves 3 variants for --state "hover"/,
+      /declares no state "hover"/,
     )
   } finally {
     tree.dispose()
