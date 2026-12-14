@@ -1651,7 +1651,7 @@
           "kind": "COMPONENT_SET",
           "inLibrary": true,
           "decision": "pending",
-          "reason": "2026-11-20 drift: the rows-per-page control is now an instance of the shared Select (48px) instead of a raw frame with .RowPerPageSelect, and .Rows per page is renamed .RowsPerPage; the page buttons are unchanged. The node stays pending until the compact-state, rows-per-page, edge-window and edge-arrow questions are answered: https://github.com/pagopa/ui/issues/37."
+          "reason": "Figma delta 2026-12-14: the rows-per-page label becomes Italian (Elementi per pagina) and its Select label container widens from 39 to 62px; the component renders neither, so the change is consumer copy, and the page buttons and group geometry are untouched. Aligning First page reports one field.gap 8 to 0 for the same reason: the gap belongs to the source frame that holds rows-per-page. Still blocked by the compact-state, rows-per-page, edge-window and edge-arrow questions: https://github.com/pagopa/ui/issues/37."
         },
         {
           "nodeId": "1504:9763",
@@ -2449,7 +2449,8 @@
           "name": "Dialog",
           "kind": "COMPONENT_SET",
           "inLibrary": true,
-          "decision": "shipped"
+          "decision": "pending",
+          "reason": "Figma delta 2026-12-14: queued by the drift refresh, the review decides"
         }
       ],
       "compositions": []
@@ -3663,14 +3664,16 @@
           "name": "Diaolog",
           "kind": "COMPONENT_SET",
           "inLibrary": true,
-          "decision": "shipped"
+          "decision": "pending",
+          "reason": "Figma delta 2026-12-14: queued by the drift refresh, the review decides"
         },
         {
           "nodeId": "1909:99033",
           "name": "Security Code Dialog",
           "kind": "COMPONENT_SET",
           "inLibrary": true,
-          "decision": "shipped"
+          "decision": "pending",
+          "reason": "Figma delta 2026-12-14: queued by the drift refresh, the review decides"
         },
         {
           "nodeId": "1931:112838",
@@ -3701,7 +3704,8 @@
           "name": "Informative Drawer",
           "kind": "COMPONENT_SET",
           "inLibrary": true,
-          "decision": "shipped"
+          "decision": "pending",
+          "reason": "Figma delta 2026-12-14: queued by the drift refresh, the review decides"
         },
         {
           "nodeId": "1992:130380",

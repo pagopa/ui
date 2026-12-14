@@ -97,11 +97,7 @@ function SelectField({
     <TriggerChevron
       size={24}
       className={
-        disabled
-          ? "pui:text-muted-foreground"
-          : open || error
-            ? "pui:text-primary"
-            : "pui:text-foreground"
+        disabled ? "pui:text-muted-foreground" : open ? "pui:text-primary" : "pui:text-foreground"
       }
     />
   )

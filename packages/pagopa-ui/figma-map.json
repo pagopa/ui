@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "syncedAt": "2026-12-07",
+  "syncedAt": "2026-12-14",
   "nodes": {
     "50:1700": {
       "figma": "White Template",
@@ -2624,7 +2624,7 @@
       "figma": "Dialog",
       "page": "• Dialog 🟠",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [
         "Dialog"
       ],
@@ -2948,7 +2948,7 @@
       "figma": "Diaolog",
       "page": "◆ KEY TEMPLATE",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [],
       "unexported": [
         "DialogTemplate"
@@ -2959,7 +2959,7 @@
       "figma": "Security Code Dialog",
       "page": "◆ KEY TEMPLATE",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [],
       "unexported": [
         "SecurityCodeDialog"
@@ -3000,7 +3000,7 @@
       "figma": "Informative Drawer",
       "page": "◆ KEY TEMPLATE",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [],
       "unexported": [
         "InformativeDrawer"
