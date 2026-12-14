@@ -47,7 +47,8 @@ The default run is the whole device loop: every declared device is compared in
 the same invocation, so a node with two declared devices needs no second call.
 `--device <name>` repeated narrows it; `--all-devices` is the explicit spelling
 of the default and refuses to combine with `--device` or `--variant`
-([devices](devices/loop.md)).
+([devices](devices/loop.md)). `--screenshot` captures one device, so it refuses
+a run with several devices until `--device` narrows it.
 
 ## `record <nodeId> --status implemented` — one atomic write
 

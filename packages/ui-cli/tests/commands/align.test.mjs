@@ -10,6 +10,7 @@ import { test } from "node:test"
 
 import { align } from "../../src/figma/align.ts"
 import { check } from "../../src/parity/check.ts"
+import { requestedDevices } from "../../src/parity/context.ts"
 import { loadExport, nodeSpec } from "../../src/parity/source.ts"
 import { fixtureTree, runCli, workspaceAt } from "../helpers/cli.mjs"
 import { snapshot } from "../helpers/snapshot.mjs"
@@ -412,6 +413,64 @@ test("align compares every declared device in one run, and --device narrows it",
       { diagnose: diagnoseWith(tree) },
     )
     assert.deepEqual(repeated.plan.runs, ["desktop", "mobile"])
+  } finally {
+    tree.dispose()
+  }
+})
+
+test("device selection defaults to every declared device, and --screenshot needs one", async () => {
+  const tree = fixture()
+  try {
+    withSecondDevice(tree)
+    const workspace = workspaceOf(tree)
+    assert.deepEqual(requestedDevices(workspace, { nodeId: "1:1" }), ["desktop", "mobile"])
+    assert.equal(requestedDevices(workspace, { nodeId: "1:1", variant: "1:1" }), undefined)
+    assert.deepEqual(
+      requestedDevices(workspace, { nodeId: "1:1", variant: "1:1", device: "mobile" }),
+      ["mobile"],
+    )
+    assert.throws(
+      () =>
+        requestedDevices(workspace, {
+          nodeId: "1:1",
+          variant: "1:1",
+          device: ["desktop", "mobile"],
+        }),
+      /--variant picks one variant: pass at most one --device/,
+    )
+    assert.throws(
+      () => requestedDevices(workspace, { nodeId: "1:1", screenshot: "out.png" }),
+      /--screenshot captures one device: pass --device <name>/,
+    )
+
+    const all = await check(workspace, { nodeId: "1:1" }, { capture: async () => probe(tree) })
+    assert.deepEqual(
+      all.data.runs.map((run) => run.report.device),
+      ["desktop", "mobile"],
+    )
+
+    await assert.rejects(
+      () =>
+        check(
+          workspace,
+          { nodeId: "1:1", screenshot: "out.png" },
+          { capture: async () => assert.fail("no capture") },
+        ),
+      /--screenshot captures one device: pass --device <name>/,
+    )
+    const washed = await check(
+      workspace,
+      { nodeId: "1:1", variant: "1:1", screenshot: "out.png" },
+      { capture: async () => probe(tree) },
+    )
+    assert.equal(washed.data.report.variant, "1:1")
+
+    const one = await check(
+      workspace,
+      { nodeId: "1:1", device: "mobile", screenshot: "out.png" },
+      { capture: async () => probe(tree) },
+    )
+    assert.equal(one.data.report.device, "mobile")
   } finally {
     tree.dispose()
   }

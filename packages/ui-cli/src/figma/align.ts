@@ -70,10 +70,9 @@ export function planAlignment(workspace: Workspace, options: DiagnoseOptions): A
   const spec = specFromOptions(known, options)
   const policy = devicePolicy(workspace)
   const devices = requiredDevices(policy, node)
-  const requested = requestedDevices(workspace, { ...options, nodeId })
-  // A run with no `--device` compares every declared device; `--variant`
-  // already fixes the device and runs once.
-  const runs = requested ?? (options.variant ? [] : devices)
+  // Every declared device runs by default; `--variant` fixes one composition
+  // and a node with no declared devices runs once unpinned.
+  const runs = requestedDevices(workspace, { ...options, nodeId }) ?? []
   return {
     nodeId,
     name: node.name,

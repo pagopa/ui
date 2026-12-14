@@ -30,8 +30,9 @@ export function registryCase(workspace: Workspace, nodeId: string) {
 
 // The declared devices a run compares: `--device` narrows to the names given
 // (repeatable), `--all-devices` asks for every one the set declares, and no
-// flag leaves the run unpinned (a node with no declared devices still captures
-// its single frame).
+// flag compares every declared device too. `--variant` fixes one composition,
+// so it runs once unless `--device` names one declared device; a node with no
+// declared devices still captures its single unpinned frame.
 export function requestedDevices(
   workspace: Workspace,
   options: DiagnoseOptions,
@@ -46,23 +47,35 @@ export function requestedDevices(
   if (!options.nodeId) return undefined
   const node = inventoryNode(workspace, options.nodeId)
   const declared = node ? requiredDevices(devicePolicy(workspace), node) : []
+  let resolved: string[] | undefined
   if (options.allDevices) {
     if (!declared.length)
       throw new UsageError(
         `${options.nodeId} declares no device: --all-devices has nothing to resolve`,
       )
-    return declared
+    resolved = declared
+  } else if (!requested.length) {
+    resolved = options.variant || !declared.length ? undefined : declared
+  } else {
+    if (!declared.length)
+      throw new UsageError(`${options.nodeId} declares no device: --device has nothing to resolve`)
+    const unknown = requested.find((device) => !declared.includes(device))
+    if (unknown)
+      throw new UsageError(
+        `${options.nodeId} declares ${declared.join(", ")}: "${unknown}" is not among them`,
+      )
+    resolved = declared.filter((device) => requested.includes(device))
+    if (options.variant && resolved.length > 1)
+      throw new UsageError("--variant picks one variant: pass at most one --device")
   }
-  if (!requested.length) return undefined
-  if (!declared.length)
-    throw new UsageError(`${options.nodeId} declares no device: --device has nothing to resolve`)
-  const unknown = requested.find((device) => !declared.includes(device))
-  if (unknown)
-    throw new UsageError(
-      `${options.nodeId} declares ${declared.join(", ")}: "${unknown}" is not among them`,
-    )
-  const resolved = declared.filter((device) => requested.includes(device))
-  if (options.variant && resolved.length > 1)
-    throw new UsageError("--variant picks one variant: pass at most one --device")
+  requireSingleScreenshotDevice(options, resolved)
   return resolved
+}
+
+function requireSingleScreenshotDevice(
+  options: DiagnoseOptions,
+  resolved: string[] | undefined,
+): void {
+  if (options.screenshot && resolved && resolved.length > 1)
+    throw new UsageError("--screenshot captures one device: pass --device <name>")
 }
