@@ -2855,7 +2855,7 @@
       "figma": "Table",
       "page": "• Table 🟠",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [
         "Table"
       ],
@@ -3393,7 +3393,7 @@
       "figma": "TableList",
       "page": "• Table 🟠",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [
         "TableList"
       ],

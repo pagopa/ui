@@ -581,7 +581,7 @@
       "note": "Figma delta 2026-10-14: review new/changed node or dependency before marking implemented. Wave 9 2026-10-16: stays pending with its measurements. The desktop device stays committed (`1344-40672-default-desktop`, `1344:40652`, 645x48: the cell 48 tall with `px-4` and the centred content, the first cell's link 16/22 600 primary; residues: the fixture draws two columns against the source sample's seven fixed cells 114/153/59/59/59/89/112, so the growing first column takes 380.45, and the single-child cell gap is a mapping ignore). The mobile device (`1337:75105`, 272x492) is the row as a card and that card composition is the Table's (`@container/table`): mapped against the Table's mobile render the case verifies (row 498 against 492, the standalone 272 against the table's inset 256, responsive clean), but `check:catalogue` refuses the mapping because the component has no card surface of its own and no honest `storyExports` entry can be declared for it - `SourceMobile` does not render `TableCellRow`, and the node's own export (`CellComposition`) renders the desktop cell row. Decided: the mobile case stays open; the card is covered by the Table's mobile case (`1349-22020-default-mobile`). Unblock: a dedicated story export that renders the row helper inside the card/`@container/table` context; then one mobile case. Design request: `https://github.com/pagopa/ui/issues/38` (open); issue https://github.com/pagopa/ui/issues/38."
     },
     "1349:22020": {
-      "status": "pending",
+      "status": "implemented",
       "target": {
         "module": "src/components/data-display/table.tsx",
         "export": "Table",
@@ -595,7 +595,7 @@
         ],
         "props": {}
       },
-      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: the footer pagination became an instance of the shared Select, so the rows-per-page row is 48px where the raw .RowPerPageSelect frame was 46, and .Rows per page is renamed .RowsPerPage — desktop 852 to 854, mobile 4013 to 4015. The composition, the auto-layout first column, the 15-row mobile fixture and the sorting behaviour confirmed in the 2026-10-27 thread are unchanged; the two cases keep their recorded width and card residues."
+      "note": "Figma delta 2026-12-14: the node is unchanged in the source, so implemented is restored. Desktop verified at [data-slot=table] 852x852.5 with p-2, gap-2 and radius-2. Mobile verified-with-residues: whole-set height 4015 vs 7636 because the mockup truncates the list at 8 rows and the fixture draws a page of 15; row 492 vs 498 and row gap 8 vs 0 because the component stacks every cell in one column and paints the separation as mt-2 on the actions cell."
     },
     "1360:20138": {
       "status": "implemented",
@@ -2308,7 +2308,7 @@
       }
     },
     "9624:10625": {
-      "status": "pending",
+      "status": "implemented",
       "target": {
         "module": "src/components/data-display/table-list.tsx",
         "export": "TableList",
@@ -2322,7 +2322,7 @@
           "EmptyCustomPictogram"
         ]
       },
-      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: the embedded pagination footer is now a shared Select instance, so the rows-per-page row is 48px where the frame was 46 and .Rows per page is renamed .RowsPerPage — desktop 568 to 570, mobile 1238 to 1240. The row titles, the shared 48px actions and the separate Empty Device=Any story are unchanged; the cases keep their recorded title-wrap and footer residues."
+      "note": "Figma delta 2026-12-14: the node is unchanged in the source, so implemented is restored. Desktop verified-with-residues at [data-slot=table-list] 558 vs 570 and mobile 1342 vs 1240: the mockup's four cards measure 94/116/138/94 (mobile 256/278/322/256) because its titles wrap differently, and the fixture keeps its copy fixed. The 32px gap between rows and pagination and the pagination placement match on both devices."
     },
     "9640:793": {
       "status": "implemented",
