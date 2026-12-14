@@ -11,7 +11,7 @@ import type { Workspace } from "../adapters/workspace.ts"
 import { storybookAnswers } from "../adapters/storybook.ts"
 import { UsageError } from "../lib/command.ts"
 import { check, type DiagnoseDeps } from "../parity/check.ts"
-import { devicePolicy, inventoryNode, registryCase } from "../parity/context.ts"
+import { devicePolicy, inventoryNode, registryCase, requestedDevices } from "../parity/context.ts"
 import type { ParityOutput } from "../parity/output.ts"
 import { specFromOptions } from "../parity/spec.ts"
 import type { DiagnoseOptions } from "../parity/types.ts"
@@ -28,6 +28,8 @@ export type AlignPlan = {
   root?: string
   /** The devices the set declares, in policy order; empty when it declares none. */
   devices: string[]
+  /** The device runs this invocation will compare, in policy order. */
+  runs: string[]
 }
 
 /** Everything `align` needs beyond the command line: the network and the probe. */
@@ -68,6 +70,9 @@ export function planAlignment(workspace: Workspace, options: DiagnoseOptions): A
   const spec = specFromOptions(known, options)
   const policy = devicePolicy(workspace)
   const devices = requiredDevices(policy, node)
+  // Every declared device runs by default; `--variant` fixes one composition
+  // and a node with no declared devices runs once unpinned.
+  const runs = requestedDevices(workspace, { ...options, nodeId }) ?? []
   return {
     nodeId,
     name: node.name,
@@ -77,6 +82,7 @@ export function planAlignment(workspace: Workspace, options: DiagnoseOptions): A
     export: spec.export,
     ...(spec.root && { root: spec.root }),
     devices,
+    runs,
   }
 }
 
@@ -88,6 +94,8 @@ export function formatAlign(plan: AlignPlan, storybook?: { url: string }): strin
       ? `devices ${plan.devices.join(", ")} (${plan.devices.length} declared)`
       : "devices none declared",
   ]
+  if (plan.runs.length && plan.runs.join() !== plan.devices.join())
+    out.push(`runs ${plan.runs.join(", ")}`)
   if (storybook) out.push(`storybook ${storybook.url} answers`)
   return out
 }
@@ -109,7 +117,12 @@ export async function align(
   }
   const diagnostic = await (deps.diagnose ?? check)(
     workspace,
-    { ...options, nodeId: plan.nodeId },
+    {
+      ...options,
+      nodeId: plan.nodeId,
+      device: plan.runs.length ? plan.runs : undefined,
+      allDevices: false,
+    },
     { capture: deps.capture },
   )
   return {

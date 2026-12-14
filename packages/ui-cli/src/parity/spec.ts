@@ -18,6 +18,16 @@ function withCaptureScope(known: CaseRow, options: DiagnoseOptions): DiagnoseOpt
   }
 }
 
+// `--story` accepts either the Storybook id or a declared story export name, so
+// a session that read `Playground` in the target does not have to translate it.
+function storyIdFrom(known: CaseRow, story: string | undefined): string | undefined {
+  if (!story) return undefined
+  if (known.storyIds?.includes(story)) return story
+  const index = known.exports?.indexOf(story) ?? -1
+  const mapped = index >= 0 ? known.storyIds?.[index] : undefined
+  return mapped ?? story
+}
+
 // The flags of one ephemeral `check` run as the spec the comparison needs: the
 // registry target supplies the identity and the story, the command line narrows
 // it. Nothing here is written down, so a value the flags omit is either the
@@ -25,7 +35,7 @@ function withCaptureScope(known: CaseRow, options: DiagnoseOptions): DiagnoseOpt
 export function specFromOptions(known: CaseRow, flags: DiagnoseOptions): CaseSpec {
   const options = withCaptureScope(known, flags)
   if (!known) throw new UsageError("case: no registry target")
-  const storyId_ = options.storyId ?? known.storyIds?.[0]
+  const storyId_ = storyIdFrom(known, options.storyId) ?? known.storyIds?.[0]
   if (!storyId_)
     throw new UsageError(`${known?.nodeId ?? "case"}: no declared story export to capture`)
   const exportName = options.export ?? known.export
@@ -35,7 +45,7 @@ export function specFromOptions(known: CaseRow, flags: DiagnoseOptions): CaseSpe
     export: exportName,
     storyId: storyId_,
     state: options.state,
-    device: options.device,
+    device: typeof options.device === "string" ? options.device : undefined,
     layoutScope: options.layoutScope,
     variant: options.variant,
     width: options.width,

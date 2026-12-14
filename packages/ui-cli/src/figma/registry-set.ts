@@ -141,6 +141,17 @@ export async function setRegistry(workspace: Workspace, options: RegistryOptions
   const entry = buildEntry(old, options, node)
   registry.entries[node.nodeId] = entry
   const warnings: string[] = []
+  const storyExports = entry.target?.storyExports ?? []
+  if (
+    entry.status === "implemented" &&
+    storyExports.length > 1 &&
+    !entry.target?.capture?.storyExport
+  ) {
+    warnings.push(
+      `${node.nodeId} declares ${storyExports.length} story exports: align captures "${storyExports[0]}" by default; ` +
+        `add --capture '{"storyExport":"<name>"}' to pin another story`,
+    )
+  }
   const surfaceFile = workspace.path(SURFACE_PATH)
   const surface = fs.existsSync(surfaceFile) ? readJson(surfaceFile, PageSurfaceSchema) : null
   const page = surface?.pages.find((item) => item.pageId === node.pageId)

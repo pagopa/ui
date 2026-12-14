@@ -66,9 +66,13 @@ export type Scope = {
   widthTarget: string | undefined
 }
 
-export type DiagnoseOptions = Partial<CaseSpec> & {
+export type DiagnoseOptions = Omit<Partial<CaseSpec>, "device"> & {
   nodeId?: string
   input?: string
+  /** One declared device, or every device a run should compare. */
+  device?: string | string[]
+  /** Compare every device the inventory node declares. */
+  allDevices?: boolean
   notes?: boolean
   json?: boolean
 }

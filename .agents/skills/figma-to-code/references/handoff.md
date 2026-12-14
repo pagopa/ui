@@ -42,7 +42,9 @@ requested node has its delta class, target, constraints and devices.
 Follow the handoff's `implementationOrder`, dependencies first, one node at a
 time; `delta.md` holds the queue read and the decision procedure.
 Use `pnpm ui-cli figma brief --queue --refresh` for the delta's own briefs, and
-the node brief again when a node's context changes.
+`pnpm ui-cli figma brief --node <nodeId> --card` as the first gate for each node
+— including a delta card that reports no change — so a stale target, a changed
+rule or a changed device shows before a file is opened.
 
 Record decisions through `record` (`catalogue/statuses.md`), one atomic run per
 node. Cases, rules and guides travel with the implementation. Source/render

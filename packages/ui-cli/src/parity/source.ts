@@ -697,6 +697,37 @@ export function variantsWhere(
   }
 }
 
+function matchesValue(state: Record<string, string>, token: string): boolean {
+  return Object.values(state).some((value) => {
+    const declared = value.toLowerCase()
+    return declared === token || declared.includes(token)
+  })
+}
+
+function pipeTokens(wanted: string): string[] {
+  return wanted
+    .split("|")
+    .map((token) => token.trim())
+    .filter(Boolean)
+}
+
+// One variant's declared axes against a state token: multi-axis tokens split
+// by `|`, a declared value or partial token (`md`), or the natural-language
+// alias for a boolean axis.
+function declaresState(state: Record<string, string>, wanted: string): boolean {
+  if (wanted.includes("|")) {
+    // Multi-axis sets (`Device=MD Desktop, Message=Thank you page`): every
+    // token must match one of the declared values.
+    const tokens = pipeTokens(wanted)
+    if (tokens.length && tokens.every((token) => matchesValue(state, token))) return true
+  }
+  if (matchesValue(state, wanted)) return true
+  return (
+    ("filled" === wanted && state.Filled === "True") ||
+    ("empty" === wanted && state.Filled === "False")
+  )
+}
+
 // `--state` narrows a set the way the source states it: exact match on a
 // declared value wins; then the natural-language aliases (`filled` ->
 // `Filled=True`, `empty` -> `Filled=False`) so the command line reads the way
@@ -706,18 +737,9 @@ function stateMatches(variants: VariantInfo[], state: string | undefined): Varia
   const wanted = (state ?? "").toLowerCase()
   if (!wanted) return variants
   if (wanted.includes("|")) {
-    // Multi-axis sets (`Device=MD Desktop, Message=Thank you page`): every
-    // token must match one of the declared values.
-    const tokens = wanted
-      .split("|")
-      .map((token) => token.trim())
-      .filter(Boolean)
+    const tokens = pipeTokens(wanted)
     const match = variants.filter((item) =>
-      tokens.every((token) =>
-        Object.values(item.state).some(
-          (value) => value.toLowerCase() === token || value.toLowerCase().includes(token),
-        ),
-      ),
+      tokens.every((token) => matchesValue(item.state, token)),
     )
     if (match.length) return match
   }
@@ -737,6 +759,15 @@ function stateMatches(variants: VariantInfo[], state: string | undefined): Varia
   if (alias.length) return alias
   // A state token the set does not declare names the case without narrowing it.
   return variants
+}
+
+// Whether any variant declares the queried state. A token that declares
+// nothing is a typo or an axis this set does not carry, and a run that leaves
+// every variant for it must say so instead of offering a choice it ignored.
+export function stateDeclared(variants: VariantInfo[], state: string | undefined): boolean {
+  const wanted = (state ?? "").toLowerCase()
+  if (!wanted) return true
+  return variants.some((item) => declaresState(item.state, wanted))
 }
 
 // Every variant a query leaves, so a caller can tell a decision from a guess:

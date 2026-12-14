@@ -6,12 +6,16 @@ compares the two. Nothing is written — no case, no bundle, no baseline — so 
 verdict belongs to the session that asked for it and a later session must ask
 again. `check` and `source` read `--input`, else `figma.snapshot`; `check` and
 `render` need Storybook (`STORYBOOK_URL=<url>`, default `http://localhost:6006`).
-`--node <id> --device <name>` narrows a run to one declared device, and
-`align` is the same comparison preceded by the preflight a node needs
-([commands](commands.md)). The source
-reader is the only reader of the source; `check --screenshot <file>` renders to
-look at; trust `check` over the render module's `--root` (which forces
-`display:block`).
+`--device <name>` is repeatable and narrows a run to the named declared devices;
+`--all-devices` names every declared device, and both `align` and `parity check`
+compare every declared device by default. `align` compares every declared device
+in one invocation before running the preflight a node needs; `parity check`
+leaves the device unpinned only when the node declares none or `--variant` picks
+one composition ([commands](commands.md)). `--story` takes the story id or a
+declared export name. The source reader is the only reader of the source;
+`check --screenshot <file>` renders one device to look at, so it refuses a run
+with several devices (`--device <name>` narrows it); trust `check` over the
+render module's `--root` (which forces `display:block`).
 
 ## Exit codes
 
@@ -75,15 +79,18 @@ the full selector as state evidence.
 
 ## Devices
 
-A node whose set declares a device axis is compared once per declared device:
-`--device <name>` resolves through the device vocabulary and sets the width and
-the viewport together, so the same story is measured at the declared width
-rather than at a width you chose. Without `--device` the run measures the
-story's own frame and reports the responsive bands.
+A node whose set declares a device axis is compared once per declared device by
+default: each run resolves the device through the vocabulary and sets the width
+and the viewport together, so the same story is measured at the declared width
+rather than at a width you chose. `--device <name>` (repeatable) narrows to those
+devices; `--all-devices` refuses to combine with `--device` or `--variant`. A
+node that declares no device measures the story's own frame and reports the
+responsive bands.
 
 ## Case mapping
 
-`--node` finds the registry target (module, export, story, `storyExports`); a plain
+`--node` finds the registry target (module, export, story, `storyExports`);
+`--story` takes the story id or a declared export name; a plain
 component is its own single variant (`--variant <node id>`). When the target
 records a `capture` scope ([commands](commands.md#--capture--where-align-looks-by-default)),
 its story export and `root` apply unless a flag names others. `--root` is the compared element; `--subject-root <layer>` maps the
@@ -101,9 +108,10 @@ A set a query leaves with more than one variant stops before capturing, exit `2`
 and lists the candidates as `<node id>  <declared name>`. A silent pick compares
 whichever comes first — on a dropdown, the closed trigger rather than the open
 panel — so the run refuses instead. Narrow with `--variant <node id>`, copied off
-that message, or with a `--state` whose declared value leaves exactly one; a
-token the set does not declare (`--state hover`) leaves every variant and refuses
-the same way.
+that message, or with a `--state` whose declared value leaves exactly one. A
+token no variant declares (`--state hover` on a set without it) refuses with
+`declares no state "hover"` and lists the candidates, so a typo never falls
+back to the first variant.
 
 ## Portalled overlays
 

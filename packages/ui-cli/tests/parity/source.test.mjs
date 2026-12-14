@@ -14,6 +14,7 @@ import {
   namedLeaves,
   nodeSpec,
   pickVariant,
+  stateDeclared,
   variantMatches,
   sourceNode,
   variantsOf,
@@ -480,4 +481,24 @@ test("textOf converts lineHeightPercentFontSize to pixels and ignores hidden sol
   })
   assert.equal(spec.text.lineHeight, 24)
   assert.equal(spec.text.color, "#0000ff")
+})
+
+test("an exact state value wins over a partial match and still counts as declared", () => {
+  const component = (id, name) => ({
+    id,
+    name,
+    type: "COMPONENT",
+    absoluteBoundingBox: { x: 0, y: 0, width: 320, height: 48 },
+  })
+  const set = {
+    id: "20:1",
+    name: "Sizes",
+    type: "COMPONENT_SET",
+    children: [component("20:2", "Device=Desktop Large"), component("20:3", "Device=Desktop")],
+  }
+  assert.deepEqual(
+    variantMatches(set, { state: "desktop" }).map((item) => item.nodeId),
+    ["20:3"],
+  )
+  assert.equal(stateDeclared(variantsOf(set), "desktop"), true)
 })

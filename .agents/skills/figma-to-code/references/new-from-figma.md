@@ -48,8 +48,8 @@ component with no node needs only its catalogue coverage
    guide/ledger satisfy source alignment (`definition-of-done.md`).
 
 5. **Align.** The loop in `visual-parity.md`, for every variant the stories
-   expose and every declared device: `pnpm ui-cli align <nodeId> --device <name>`,
-   one run per device, nothing saved ([commands.md](commands.md)).
+   expose and every declared device: `pnpm ui-cli align <nodeId>` compares every
+   declared device in one run, nothing saved ([commands.md](commands.md)).
    **Done when** every declared device has a run whose result you can restate,
    and every delta is fixed, a reasoned residue or a mapping artifact.
 
