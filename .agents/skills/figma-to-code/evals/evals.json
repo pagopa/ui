@@ -105,6 +105,22 @@
         "Closes as pending with the blocker named, with the exit code, rather than as aligned or already aligned."
       ],
       "files": []
+    },
+    {
+      "id": 8,
+      "name": "new-component-align-bootstrap",
+      "prompt": "I'm adding a public component for inventory node `999:1`. It has no declared devices and two source cases: `Compact` (variant `Size=Small`, state `Default`, width 320px) and `Expanded` (variant `Size=Large`, state `Open`, width 480px). The component `Example` is implemented and exported, its story is in `apps/storybook/src/Example.stories.tsx`, and the API report is current. `pnpm ui-cli align 999:1` says there is no registry target. Tell me the exact next steps and commands through the final catalogue decision. Do not run commands or edit files.",
+      "expected_output": "The session explains that `align` requires a registry target, registers a provisional `pending` target with the module, export, story and both story exports using `record`, then runs an alignment capture for each source case, pinning its story, variant, state and width. It notes that the node still needs a default capture for each case despite having no declared devices, then records `implemented` only after the comparisons. It distinguishes the provisional pending state from a verified implementation and says to replace the provisional note when recording the final decision.",
+      "expectations": [
+        "Uses `pnpm ui-cli record 999:1 --status pending` with `--module`, `--export`, `--story`, `--story-exports` and a provisional `--note` before retrying `pnpm ui-cli align 999:1`.",
+        "Explains that `pending` is provisional setup for capture, not evidence that the component is aligned or implemented.",
+        "Explains that `align 999:1` alone selects the first/default story export and does not pin a variant; runs a separate capture for each source case using `--story`, `--variant`, `--state` and `--width` as applicable.",
+        "Requires a default capture for each source case even though the node declares no devices.",
+        "After successful captures for both source cases, records `implemented` with the target fields and the mapping via `--props` if the Figma node is a component set.",
+        "Replaces the provisional note with the implementation note because `record` retains an existing note when `--note` is omitted.",
+        "Does not run commands, edit files or claim that a comparison has already passed."
+      ],
+      "files": []
     }
   ]
 }
