@@ -1,8 +1,9 @@
 # New component from a Figma node
 
-The node is in `catalog.inventory` and `pending` (or the person names it). A
-component with no node needs only its catalogue coverage
-(`new-without-node.md`).
+The node must be in `catalog.inventory` and `pending`. If the person names a
+node that is not in the inventory, refresh and triage it through the delta route
+before implementing it. A component with no node needs only its catalogue
+coverage (`new-without-node.md`).
 
 ## Steps
 
@@ -47,23 +48,44 @@ component with no node needs only its catalogue coverage
    **Done when** the story renders in Storybook, the a11y suite passes and the
    guide/ledger satisfy source alignment (`definition-of-done.md`).
 
-5. **Align.** The loop in `visual-parity.md`, for every variant the stories
+5. **Register a capture target.** `align` needs a registry target before it can
+   capture a new node. Once the component, public export and story exist, register
+   them provisionally as `pending`. If the public export changed, update the API
+   report first with `pnpm nx run pagopa-ui:api:update`.
+
+   ```bash
+   pnpm ui-cli record <nodeId> --status pending \
+     --module src/components/<family>/<module>.tsx \
+     --export <Component> \
+     --story apps/storybook/src/<Component>.stories.tsx \
+     --story-exports <StoryExport> \
+     --note "Awaiting source alignment; target is provisional."
+   ```
+
+   **Done when** `record` reports a passing catalogue check and the registry
+   entry names the module, export and story that `align` will capture. This
+   provisional status is not an implementation decision.
+
+6. **Align.** The loop in `visual-parity.md`, for every variant the stories
    expose and every declared device: `pnpm ui-cli align <nodeId>` compares every
    declared device in one run, nothing saved ([commands.md](commands.md)).
    **Done when** every declared device has a run whose result you can restate,
    and every delta is fixed, a reasoned residue or a mapping artifact.
 
-6. **Record.** Use `pnpm ui-cli record <nodeId> --status implemented` with the
-   target flags and the note in `catalogue/statuses.md`: one atomic run writes the
-   registry, the page surface and the generated documents, and reports the
-   catalogue verdict. Several implementations of a set still require an in-place
+7. **Record.** After the comparison is clear, use
+   `pnpm ui-cli record <nodeId> --status implemented` with the target flags,
+   `--props` for a component set and the implementation note from
+   `catalogue/statuses.md`. Replace the provisional note: `record` keeps the
+   existing note when `--note` is omitted. One atomic run writes the registry,
+   the page surface and the generated documents, and reports the catalogue
+   verdict. Several implementations of a set still require an in-place
    `additionalExports` edit. Export it publicly when it is a production component.
    An open point for the design owner is a design request
-   (`design-request.md`); the node stays `pending` and the
-   request is named in the note.
+   (`design-request.md`); keep the node `pending` and name the request and blocker
+   in the note.
    **Done when** the node is `implemented` with the catalogue verdict its own run
-   reported, or `pending` with its design request named.
+   reported, or remains `pending` with its design request named.
 
-7. **Close** with the source-alignment checklist in
+8. **Close** with the source-alignment checklist in
    `definition-of-done.md` and the closing steps of the
    skill.
