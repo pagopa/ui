@@ -66,10 +66,16 @@ coverage (`new-without-node.md`).
    entry names the module, export and story that `align` will capture. This
    provisional status is not an implementation decision.
 
-6. **Align.** The loop in `visual-parity.md`, for every variant the stories
-   expose and every declared device: `pnpm ui-cli align <nodeId>` compares every
-   declared device in one run, nothing saved ([commands.md](commands.md)).
-   **Done when** every declared device has a run whose result you can restate,
+6. **Align.** Follow the loop in `visual-parity.md` for every source case the
+   stories expose. `align <nodeId>` alone selects the first/default story export
+   and does not pin a variant. For each case, pass its `--story` and `--variant`,
+   plus `--state` and `--width` when the case has a state or a specific source
+   width; use `--device` for the matching declared device. A run compares every
+   declared device only when the case is valid for all of them
+   ([commands.md](commands.md)). A node with no declared devices still needs its
+   default capture. Align writes nothing.
+   **Done when** every source case has a matching capture (including the default
+   capture when there are no declared devices), every result can be restated,
    and every delta is fixed, a reasoned residue or a mapping artifact.
 
 7. **Record.** After the comparison is clear, use
