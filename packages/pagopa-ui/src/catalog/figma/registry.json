@@ -1731,7 +1731,7 @@
       "note": "Reviewed 2026-10-15: affected by the same Button 108:1402 helper delta; design fingerprints unchanged. The cover set renders 272x441 desktop and 272x437 mobile exactly, with the 272x191 cover, the 64x64 plate at the 24px inset (8px corners, 4px nested tile) and the source 24/32 and 18/28 Bold headings via `text-title-xs`/`text-title-xs-mobile`; the action measures 111.67x48 against the source 108x48 (bundled-font metrics) and the description keeps the semantic grey-700 against the source's raw, unpublished #17324d. The text-only set 757:10713 was unpublished in the 2026-10-14 export, so its story is a caller composition."
     },
     "759:6399": {
-      "status": "pending",
+      "status": "implemented",
       "target": {
         "module": "src/components/navigation/accordion.tsx",
         "export": "Accordion",
@@ -1747,9 +1747,12 @@
           "FidelityOpen",
           "FidelityDisabled",
           "FidelitySkeleton"
-        ]
+        ],
+        "capture": {
+          "root": "[data-slot=\"accordion-item\"]"
+        }
       },
-      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. Reviewed 2026-10-23 (closing the 2026-10-14 delta): the set has no Device axis (its `State` values are states, not devices), so each of the four drawn states is verified once at the source 580 width. `759-6399-closed` (State=Close 759:6398): the item is 580x100 against the source 580x98 because Figma draws the 1px stroke inside the frame while CSS border-box adds it (+1px per edge); pad 24, radius 8, #e8ebf1 stroke, white fill; the header is 532x50 with the 24px photo, the 8px gap, the 16/22 Semibold"
+      "note": "2026-12-28 delta (affected): a REST diff against version 2431439187440892290 finds only the List item -> ListItem rename of the sample rows in State=Open (759:6537), same component 897:18749 and geometry. No component change. With root data-slot=accordion-item at 580: Skeleton verifies; Close and Disabled report gap 8 vs 0, inert because the source frame has one visible child; Open is 184 vs 1247 because the source fills the caller-owned content slot with sixteen sample rows. 2026-10-23: Close 580x100 vs 98, the CSS border adds the inside stroke."
     },
     "760:7432": {
       "status": "pending",

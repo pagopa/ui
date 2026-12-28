@@ -2541,7 +2541,7 @@
       "figma": "AccordionItem",
       "page": "• Accordion 🟢",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [
         "Accordion"
       ],
