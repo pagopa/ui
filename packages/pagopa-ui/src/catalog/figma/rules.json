@@ -2680,14 +2680,14 @@
       "status": "",
       "title": "Comportamento allo scroll",
       "titleEn": "Scroll behaviour",
-      "summary": "The action row stays anchored to the bottom of the panel; only the content scrolls.",
-      "sourceHash": "cd24dba3b9f8739f",
+      "summary": "An operational drawer pins its action row to the bottom; an editorial or informative drawer places its closing action after the content.",
+      "sourceHash": "95bb6fd111efdf2d",
       "targets": ["1278:6527"],
       "scope": "component",
       "disposition": "imported",
       "guide": "apps/storybook/src/guides/drawer.md",
-      "reviewedAt": "2026-10-23",
-      "figmaVersion": "2412426961662147678"
+      "reviewedAt": "2026-12-28",
+      "figmaVersion": "2436228484471324245"
     },
     "I1262:6496;52:903": {
       "pageId": "1262:6072",
