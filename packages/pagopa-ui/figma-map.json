@@ -2594,7 +2594,7 @@
       "figma": "ListItem",
       "page": "• List Item",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [
         "ListItem"
       ],

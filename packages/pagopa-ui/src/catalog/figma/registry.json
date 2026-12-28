@@ -1927,7 +1927,7 @@
       }
     },
     "908:2234": {
-      "status": "pending",
+      "status": "implemented",
       "target": {
         "module": "src/components/content/list-item.tsx",
         "export": "ListItem",
@@ -1944,9 +1944,12 @@
           "ErrorState",
           "WithAction",
           "Loading"
-        ]
+        ],
+        "capture": {
+          "root": "[data-slot=\"list-item\"]"
+        }
       },
-      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. Figma delta 2026-10-14: reviewed 2026-10-22 (M5 wave). All ten Type variants are committed cases, each 320 wide: Informative 897:18749 320x96, Informative + CTA 908:2235 320x96, Actionable 908:2267 320x96, Transactional 913:2749 320x68, Error 916:2861 320x66, Skeleton 919:2084 320x68, Informative + Avatar 920:2104 320x96, Amount 1029:3195 320x82, Link 3793:40018 320x65 and Link + Avatar 8939:37715 320x96. The source row is edge-to-edge: 12px block padding and 0 inline padding (the component moved from"
+      "note": "2026-12-28 delta: a REST diff against version 2431439187440892290 finds one change, the layer rename Avatar small -> AvatarSmall in Type=Informative + Avatar (920:2104), same component 160:1345 and geometry. No component change. With root data-slot=list-item at 320, 920:2104, 8939:37715 and 897:18749 verify. 2026-10-22: all ten Type variants are 320-wide committed cases; the row is edge to edge with 12px block padding and 0 inline padding."
     },
     "9082:974": {
       "status": "implemented",
