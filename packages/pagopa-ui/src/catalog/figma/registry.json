@@ -463,7 +463,7 @@
         "storyExports": ["SourceDesktop", "SourceMobile"],
         "props": {}
       },
-      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. Reviewed desktop 1278:6528 (417x800) and mobile 1278:6526 (320x646): mobile matches, desktop uses the nearest 416px token (1px residue); body description, 40px action gap, bottom sheet without a handle, 8px header gap and shadow-32. The 2026-11-20 drift changed nothing in this tree. Pending the shared width/mobile decision and the unreviewed Service detail, Search, Filters and Sort dependencies: https://github.com/pagopa/ui/issues/39."
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. Reviewed desktop 1278:6528 (417x800) and mobile 1278:6526 (320x646): mobile matches, desktop uses the nearest 416px token (1px residue); body description, 40px action gap, bottom sheet without a handle, 8px header gap and shadow-32. The 2026-11-20 drift changed nothing in this tree. Pending the shared width/mobile decision and the unreviewed Service detail, Search, Filters and Sort dependencies: https://github.com/pagopa/ui/issues/39."
     },
     "12785:14427": {
       "status": "implemented",
@@ -1014,7 +1014,7 @@
         "story": "apps/storybook/src/InformativeDrawer.stories.tsx",
         "storyExports": ["NarrowFrame", "WideFrame"]
       },
-      "note": "Figma delta 2026-12-14: review new/changed node or dependency before marking implemented. 2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The bottom sheet and side panel compositions, the three device cases and the 4px copy residue stand unchanged."
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. 2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The bottom sheet and side panel compositions, the three device cases and the 4px copy residue stand unchanged."
     },
     "1992:130380": {
       "status": "mocked",
@@ -1635,7 +1635,7 @@
       "note": "Reviewed 2026-10-23 (second ring, implemented node without a case): all five source variants at the 320px set width, no Device axis — `61-2786-line` (Padding=0, Type=Line, 320x1 #e8ebf1), `61-2786-padding-16`, `61-2786-padding-24` and `61-2786-padding-32` (the line inset 16/24/32, 288/272/256x1, the spacers unpainted) and `61-2786-with-text` (320x20, 8px root gap, the 130x1 lines at y9.5, the Text layer `oppure` 14/20 Regular #555c70 at x138 measuring 43.47 against 44, a font metric). All five are strict-composition clean. The `With text` source `Line-Left`/`Line-Right` are empty frames that carry a 10px padding with no DOM counterpart, so they are mapped through the root gap and the centred text (mapping note). The `Fidelity` story renders all five variants at 320. `--border` is Figma Color/Border/Border fill #e8ebf1 (grey-100); do not swap in grey-200 #d2d6e3, which is reserved for nodes whose source stroke is grey-200 (Stepper 1314:10512). Text contract: `label` is consumer-owned content, translated outside the component. Guide: apps/storybook/src/guides/separator.md."
     },
     "616:3864": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/inputs/menus.tsx",
         "export": "Dropdown",
@@ -1664,7 +1664,7 @@
           }
         }
       },
-      "note": "2026-12-07 delta: a single-choice row is 94px, not 68. 610:35534 stacks the Chip under the description (22+2+20+2+24 in 12/12 padding); item-row.tsx now does it only where a panel asks (chipPlacement='stacked', DropDown), keeping the chip trailing for Select/Autocomplete and beside the checkbox for multiple rows. 610:36297 and 617:18348 measure 523, no delta; the panel stays 274 against 272, the 15px Figma scrollbar is a mockup artifact. Loading panel lost a 6px sliver, now 251. Residues: Empty 756:6063 and Skeleton box the menuitem, inset one level down; the empty title keeps text-label-sb."
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. 2026-12-07 delta: a single-choice row is 94px, not 68. 610:35534 stacks the Chip under the description (22+2+20+2+24 in 12/12 padding); item-row.tsx now does it only where a panel asks (chipPlacement='stacked', DropDown), keeping the chip trailing for Select/Autocomplete and beside the checkbox for multiple rows. 610:36297 and 617:18348 measure 523, no delta; the panel stays 274 against 272, the 15px Figma scrollbar is a mockup artifact. Loading panel lost a 6px sliver, now 251. Residues: Empty 756:6063"
     },
     "67:3964": {
       "status": "implemented",
@@ -1677,14 +1677,14 @@
       "note": "Reviewed: the scrim uses Color/Surface/Surface overlay (`bg-overlay`) at 35% opacity, #0e0f13, with no blur, radius 0 and clipping to its container, the same modal backdrop as Dialog and Drawer. Case `67-3964-default` captures the source 320x568 veil from `Fidelity` at 320x568, no device axis; residue: the component's p-6 (24px) content inset guards projected content, since the source scrim draws no content. The default loading spinner is a documented runtime extension and is disabled in Fidelity. Adaptation `accessible-status-region`: a polite, visually hidden loading status is kept while the source scrim has no visible content. Guide: apps/storybook/src/guides/overlay.md."
     },
     "731:20386": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/composites/identity-provider-picker.tsx",
         "export": "IdentityProviderPicker",
         "story": "apps/storybook/src/IdentityProviderPicker.stories.tsx",
         "storyExports": ["Playground", "ContainerResponsive"]
       },
-      "note": "Reviewed 2026-10-29: the delta carries no geometry for this node — the semantic diff of the pinned source found no structural field changed across its 803 nodes, so both declared devices were re-rendered: 731-20386-desktop-desktop and 731-20386-mobile-mobile verify clean with no residues. No component change."
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. Reviewed 2026-10-29: the delta carries no geometry for this node — the semantic diff of the pinned source found no structural field changed across its 803 nodes, so both declared devices were re-rendered: 731-20386-desktop-desktop and 731-20386-mobile-mobile verify clean with no residues. No component change."
     },
     "733:22841": {
       "status": "implemented",
@@ -1728,7 +1728,7 @@
       "note": "Reviewed 2026-10-15: affected by the same Button 108:1402 helper delta; design fingerprints unchanged. The cover set renders 272x441 desktop and 272x437 mobile exactly, with the 272x191 cover, the 64x64 plate at the 24px inset (8px corners, 4px nested tile) and the source 24/32 and 18/28 Bold headings via `text-title-xs`/`text-title-xs-mobile`; the action measures 111.67x48 against the source 108x48 (bundled-font metrics) and the description keeps the semantic grey-700 against the source's raw, unpublished #17324d. The text-only set 757:10713 was unpublished in the 2026-10-14 export, so its story is a caller composition."
     },
     "759:6399": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/navigation/accordion.tsx",
         "export": "Accordion",
@@ -1746,7 +1746,7 @@
           "FidelitySkeleton"
         ]
       },
-      "note": "Reviewed 2026-10-23 (closing the 2026-10-14 delta): the set has no Device axis (its `State` values are states, not devices), so each of the four drawn states is verified once at the source 580 width. `759-6399-closed` (State=Close 759:6398): the item is 580x100 against the source 580x98 because Figma draws the 1px stroke inside the frame while CSS border-box adds it (+1px per edge); pad 24, radius 8, #e8ebf1 stroke, white fill; the header is 532x50 with the 24px photo, the 8px gap, the 16/22 Semibold title, the 24px Status chip at a 4px gap and the 24px chevron 12px after the title frame; the root gap is the single-child phantom gap. `759-6399-open` (State=Open 759:6537): the header is 50, the description sits at offset 82 (the 8px step) and the caller content starts at 136 (the 32px step); the item height follows the content slot, so the case records a height residue (the fixture carries one paragraph against the source three-section sample list) and leaves the content subtree unmapped as caller data. `759-6399-disabled` (State=Disabled 13027:5052): grey-100 item fill, the Status chip as a 1px #0e0f13 outline, the title at full #0e0f13 and only the chevron at #bbc2d6. `759-6399-skeleton` (State=Skeleton 13027:5623): the header plus the 32px step and six 68px placeholder rows (100x22 and 200x16 bars, 6px gap, #e8ebf1 fill) with five 1px dividers, so the content is 532x413 and the item 580x543, every offset exact. Component fixes in this wave: the loading item now renders the source skeleton composition instead of a generic two-bar card, the disabled item no longer fades its title (only the chevron changes colour), and the header title/chip stacks fill their row (496/464) like the source fill frames so the chevron keeps the 12px gap. The guide apps/storybook/src/guides/accordion.md records the source mapping. Prop conventions: the source `State` axis maps to the caller's `disabled`/`skeleton` data, `value` with `onValueChange` owns the open sections and `defaultValue` opens them at mount; `multiple` keeps several open at once, an extension of the primitive rather than a source variant, since the source draws one open card. `AccordionItemData` carries the caller copy (`title`, `description`, `chip`, `icon`, `content`); `ref`, `className` and the standard `div` attributes land on the root; the announced strings are `aria-label` for the group (default `Approfondimenti`) and `loadingLabel` for the skeleton (default `Caricamento in corso`). Open design question: avatar and coloured icon in the header — https://github.com/pagopa/ui/issues/35 (issue #35). The node stays implemented for the drawn states."
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. Reviewed 2026-10-23 (closing the 2026-10-14 delta): the set has no Device axis (its `State` values are states, not devices), so each of the four drawn states is verified once at the source 580 width. `759-6399-closed` (State=Close 759:6398): the item is 580x100 against the source 580x98 because Figma draws the 1px stroke inside the frame while CSS border-box adds it (+1px per edge); pad 24, radius 8, #e8ebf1 stroke, white fill; the header is 532x50 with the 24px photo, the 8px gap, the 16/22 Semibold"
     },
     "760:7432": {
       "status": "pending",
@@ -1924,7 +1924,7 @@
       }
     },
     "908:2234": {
-      "status": "implemented",
+      "status": "pending",
       "target": {
         "module": "src/components/content/list-item.tsx",
         "export": "ListItem",
@@ -1943,7 +1943,7 @@
           "Loading"
         ]
       },
-      "note": "Figma delta 2026-10-14: reviewed 2026-10-22 (M5 wave). All ten Type variants are committed cases, each 320 wide: Informative 897:18749 320x96, Informative + CTA 908:2235 320x96, Actionable 908:2267 320x96, Transactional 913:2749 320x68, Error 916:2861 320x66, Skeleton 919:2084 320x68, Informative + Avatar 920:2104 320x96, Amount 1029:3195 320x82, Link 3793:40018 320x65 and Link + Avatar 8939:37715 320x96. The source row is edge-to-edge: 12px block padding and 0 inline padding (the component moved from p-3 to py-3), a 12px gap, content stacks of 6px on informative/link/actionable, 2px on amount/transactional and 0 on error. The CTA action is a 16/22 text button 22px tall with its 44px target on the invisible ::after, not a 48px control. The Transactional source hides its Suggestion layer, so the parity fixture does not render it; the WithSuggestion demo keeps the prop covered. Icons are 24, Avatar small 44, the chip 24, the chevron 24 and the amount 16/22 primary."
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. Figma delta 2026-10-14: reviewed 2026-10-22 (M5 wave). All ten Type variants are committed cases, each 320 wide: Informative 897:18749 320x96, Informative + CTA 908:2235 320x96, Actionable 908:2267 320x96, Transactional 913:2749 320x68, Error 916:2861 320x66, Skeleton 919:2084 320x68, Informative + Avatar 920:2104 320x96, Amount 1029:3195 320x82, Link 3793:40018 320x65 and Link + Avatar 8939:37715 320x96. The source row is edge-to-edge: 12px block padding and 0 inline padding (the component moved from"
     },
     "9082:974": {
       "status": "implemented",
@@ -3819,6 +3819,14 @@
       "localAsset": {
         "rendering": "mask"
       }
+    },
+    "17712:4501": {
+      "status": "pending",
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented"
+    },
+    "17729:5523": {
+      "status": "pending",
+      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented"
     }
   }
 }
