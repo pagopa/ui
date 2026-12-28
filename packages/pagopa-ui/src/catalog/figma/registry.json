@@ -3821,8 +3821,16 @@
       }
     },
     "17712:4501": {
-      "status": "pending",
-      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented"
+      "status": "implemented",
+      "target": {
+        "module": "src/components/icons/PagoPAIcon.tsx",
+        "export": "PagoPAIcon",
+        "story": "apps/storybook/src/Icons.stories.tsx",
+        "storyExports": ["Catalogue"]
+      },
+      "localAsset": {
+        "rendering": "mask"
+      }
     },
     "17729:5523": {
       "status": "pending",

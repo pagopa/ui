@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "syncedAt": "2026-12-14",
+  "syncedAt": "2026-12-28",
   "nodes": {
     "50:1700": {
       "figma": "White Template",
@@ -2465,7 +2465,7 @@
       "figma": "DropDown",
       "page": "• Drop Down 🟢",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [
         "Dropdown"
       ],
@@ -2487,7 +2487,7 @@
       "figma": "IDModule",
       "page": "• Identity Provider Module 🟢",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [
         "IdentityProviderPicker"
       ],
@@ -2541,7 +2541,7 @@
       "figma": "AccordionItem",
       "page": "• Accordion 🟢",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [
         "Accordion"
       ],
@@ -2594,7 +2594,7 @@
       "figma": "ListItem",
       "page": "• List Item",
       "type": "COMPONENT_SET",
-      "status": "implemented",
+      "status": "pending",
       "exports": [
         "ListItem"
       ],
@@ -3857,6 +3857,23 @@
         "PagoPAIcon"
       ],
       "story": "foundations-icons-and-pictograms--catalogue"
+    },
+    "17712:4501": {
+      "figma": "arrow_outward",
+      "page": "• Icon 🟢",
+      "type": "COMPONENT",
+      "status": "implemented",
+      "exports": [
+        "PagoPAIcon"
+      ],
+      "story": "foundations-icons-and-pictograms--catalogue"
+    },
+    "17729:5523": {
+      "figma": "AvatarMini",
+      "page": "• Avatar 🟠",
+      "type": "COMPONENT_SET",
+      "status": "pending",
+      "exports": []
     }
   },
   "exports": {
@@ -4166,7 +4183,8 @@
       "14709:279",
       "15901:18590",
       "15901:18591",
-      "15901:18592"
+      "15901:18592",
+      "17712:4501"
     ],
     "PagoPAPictogram": [
       "329:1629",
