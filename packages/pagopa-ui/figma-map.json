@@ -2487,7 +2487,7 @@
       "figma": "IDModule",
       "page": "• Identity Provider Module 🟢",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [
         "IdentityProviderPicker"
       ],
