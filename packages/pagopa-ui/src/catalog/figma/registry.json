@@ -1007,14 +1007,17 @@
       "note": "rendered by TemplateShell demo content; real implementation pending"
     },
     "1992:127582": {
-      "status": "pending",
+      "status": "implemented",
       "target": {
         "module": "apps/storybook/src/templates/InformativeDrawer.tsx",
         "export": "InformativeDrawer",
         "story": "apps/storybook/src/InformativeDrawer.stories.tsx",
-        "storyExports": ["NarrowFrame", "WideFrame"]
+        "storyExports": ["NarrowFrame", "WideFrame"],
+        "capture": {
+          "root": "[data-slot=\"drawer-viewport\"]"
+        }
       },
-      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented. 2026-11-20 drift: no change of its own at the pinned version (0 nodes in the snapshot diff, no manifest case moved). The bottom sheet and side panel compositions, the three device cases and the 4px copy residue stand unchanged."
+      "note": "2026-12-28 delta (affected, queued by the 2026-12-14 drift): no change of its own; the REST tree diff against version 2431439187440892290 is empty. Root drawer-viewport, subject Drawer=drawer-template-body: SM/MD Tablet and LG/XL Desktop verify on WideFrame at an 800px viewport height; XS Mobile on NarrowFrame at 650 keeps the known 4px copy residue (body 508 vs 504). The bottom sheet and side panel compositions stand unchanged."
     },
     "1992:130380": {
       "status": "mocked",

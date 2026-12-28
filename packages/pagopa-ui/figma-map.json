@@ -3000,7 +3000,7 @@
       "figma": "Informative Drawer",
       "page": "◆ KEY TEMPLATE",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [],
       "unexported": [
         "InformativeDrawer"
