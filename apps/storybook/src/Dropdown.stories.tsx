@@ -373,7 +373,9 @@ function StaticIndicatorExample() {
 // The source panel (`616:3864`): a location action row followed by five rich
 // option rows with their dividers. The mockup repeats one row; the fixture keeps
 // the count so the panel is the source's content-driven sample. `selected` and
-// the multiselect check states are the source `Status`/`Checked` axes.
+// the multiselect check states are the source `Status`/`Checked` axes. Since the
+// 2026-12-28 drift the multiselect rows lead with an AvatarMini (17729:5524),
+// centred over the text and the stacked chip, instead of the 16px location glyph.
 type SourcePanelMode = "single" | "single-selected" | "multi" | "multi-selected" | "multi-all"
 
 function SourcePanel({ mode }: { mode: SourcePanelMode }) {
@@ -385,7 +387,11 @@ function SourcePanel({ mode }: { mode: SourcePanelMode }) {
       id: `option-${index}`,
       label: "Value",
       description: "Description",
-      leading: <LocationOnIcon size={16} />,
+      leading: multiple ? (
+        <Avatar size="compact" alt="Identità dell'opzione" />
+      ) : (
+        <LocationOnIcon size={16} />
+      ),
       chip: (
         <Chip variant="warning" size="compact" data-slot="chip">
           <span data-slot="chip-label" className="pui:font-medium">
@@ -393,7 +399,7 @@ function SourcePanel({ mode }: { mode: SourcePanelMode }) {
           </span>
         </Chip>
       ),
-      leadingAlignment: "label" as const,
+      leadingAlignment: multiple ? ("center" as const) : ("label" as const),
     }
     return multiple
       ? {
@@ -442,6 +448,25 @@ export const SourcePanelSelected: Story = {
 export const SourcePanelMultiselect: Story = {
   tags: ["color-pinned"],
   render: () => <SourcePanel mode="multi" />,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Open options" }))
+    const menu = await screen.findByRole("menu")
+    const [row] = within(menu).getAllByRole("menuitemcheckbox")
+    const leading = row.querySelector('[data-slot="item-row-leading"]')
+    const label = row.querySelector('[data-slot="item-row-label"]')
+    if (!(leading instanceof HTMLElement) || !(label instanceof HTMLElement))
+      throw new Error("Expected the AvatarMini leading and the row label")
+    // AvatarMini (17729:5524): a 32px face centred over the 72px text column of
+    // the 96px row, with the label 8px after it. The panel opens with a 95%
+    // zoom, so measure once the entry animation has settled.
+    await waitFor(() => expect(row.getBoundingClientRect().height).toBe(96))
+    const rowBox = row.getBoundingClientRect()
+    const leadingBox = leading.getBoundingClientRect()
+    await expect(leadingBox.width).toBe(32)
+    await expect(leadingBox.top - rowBox.top).toBe(32)
+    await expect(label.getBoundingClientRect().left - leadingBox.right).toBe(8)
+    await expect(leading.querySelector('[data-slot="avatar-identity"]')).toBeInTheDocument()
+  },
 }
 
 export const SourcePanelMultiselectSelected: Story = {

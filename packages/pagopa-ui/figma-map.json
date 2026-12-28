@@ -2465,7 +2465,7 @@
       "figma": "DropDown",
       "page": "• Drop Down 🟢",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [
         "Dropdown"
       ],
