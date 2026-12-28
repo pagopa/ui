@@ -18,6 +18,7 @@ a page of this tree.
 | [Design defaults](./design-defaults.md)         | The ratified system-level defaults an alignment applies before it asks a question        | [design-defaults.md](./design-defaults.md)                                              |
 | Design requests                                 | The questions opened to the design owner and the answers recorded against them           | [pagopa/ui issues](https://github.com/pagopa/ui/issues?q=label%3Astatus%2Fneeds-answer) |
 | [Figma drift handoff](./figma-drift-handoff.md) | The runbook of the weekly drift pull request and the work order it carries               | [figma-drift-handoff.md](./figma-drift-handoff.md)                                      |
+| [Figma drift reports](./figma-drift/)           | Generated drift evidence reviewed in the weekly pull request                             | [Token drift](./figma-drift/token-drift.json)                                           |
 | [Figma drift secrets](./figma-drift-secrets.md) | The delivery tokens, where they live and how they are rotated                            | [figma-drift-secrets.md](./figma-drift-secrets.md)                                      |
 
 ## Decisions

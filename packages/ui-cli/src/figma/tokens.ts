@@ -145,6 +145,10 @@ const EXCLUDED_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/^Divider\//, "hidden draft alias of Color/Neutrals/Grey 100, not published"],
   [/^Space\//, "hidden draft spacing namespace, not published"],
   [/^Unit\//, "hidden draft spacing unit superseded by the spacing foundations"],
+  [
+    /^Color (?:1|12)$/,
+    "unbound remote Custom Style variable hidden from publishing, duplicating Color/Neutrals/White and Black",
+  ],
 ]
 
 // The source Titillio family is bundled directly from the pagopa/titillio

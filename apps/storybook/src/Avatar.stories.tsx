@@ -441,6 +441,60 @@ export const FigmaSmallStates: Story = {
   },
 }
 
+// The seven variants of the mini source set (`17729:5523`): the 32px face the
+// list rows and the Dropdown panel compose, rendered by `size="compact"`.
+export const FigmaMiniStates: Story = {
+  tags: ["color-pinned"],
+  parameters: {
+    // The matrix is wider than one avatar: fullscreen keeps it unclipped.
+    layout: "fullscreen",
+    // Reflow exemption: fixture pinned at the source width, not a product surface.
+    a11yContract: { reflow: false },
+    design: { type: "figma", url: figmaEmbedUrl("17729:5523") },
+  },
+  render: () => (
+    <div className="pui:flex pui:w-max pui:flex-wrap pui:items-start pui:gap-4 pui:p-4">
+      <div data-fidelity-variant="17729-5524">
+        <Avatar alt="Identità mini non disponibile" size="compact" />
+      </div>
+      <div data-fidelity-variant="17729-5529">
+        <Avatar alt="Identità mini selezionata" size="compact" selected />
+      </div>
+      <div data-fidelity-variant="17729-5533">
+        <Avatar alt="Logo del comune mini" src={productLogo} imageFit="contain" size="compact" />
+      </div>
+      <div data-fidelity-variant="17729-5540">
+        <Avatar
+          alt="Logo dell'istituzione mini"
+          src={productLogo}
+          imageFit="contain"
+          size="compact"
+        />
+      </div>
+      <div data-fidelity-variant="17729-5547">
+        <Avatar alt="Logo del servizio mini" src={productLogo} imageFit="contain" size="compact" />
+      </div>
+      <div data-fidelity-variant="17729-5554">
+        <Avatar alt="Logo del prodotto mini" src={productLogo} imageFit="contain" size="compact" />
+      </div>
+      <div data-fidelity-variant="17729-5561">
+        <Avatar alt="Identità mini in caricamento" size="compact" loading />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const variants = canvasElement.querySelectorAll("[data-fidelity-variant]")
+    await expect(variants).toHaveLength(7)
+    const canvas = within(canvasElement)
+    for (const identity of canvas.getAllByRole("img")) {
+      const bounds = identity.getBoundingClientRect()
+      await expect(bounds.width).toBe(32)
+      await expect(bounds.height).toBe(32)
+    }
+    await expect(canvas.getByText("Selezionato", { exact: false })).toBeInTheDocument()
+  },
+}
+
 // The eight variants of the large source set (`160:1403`).
 export const FigmaBigStates: Story = {
   tags: ["color-pinned"],

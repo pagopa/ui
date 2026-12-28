@@ -1,6 +1,6 @@
 {
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "version": "2418407510373603717",
+  "version": "2436228484471324245",
   "entries": {
     "94:1982": {
       "name": "category",
@@ -4060,6 +4060,30 @@
           "nodeId": "15901:18592",
           "file": "15901-18592.svg",
           "sha256": "a9bc40883b73323538844150628785360e341a8a2f8a7c9930a0d173812ab3bb"
+        }
+      }
+    },
+    "17712:4501": {
+      "name": "arrow_outward",
+      "rendering": "mask",
+      "kind": "glyph",
+      "designFingerprint": "4971fb6e89383ab84c26ea981ea5e1e616b16183fcb7ceb8f8d56ad95b606f3f",
+      "contractFingerprint": "267dca6da50c2b6e7daad104ebb154c13166a1c17543a1a79c165cefe92a1f75",
+      "defaultVariantNodeId": "17712:4501",
+      "aliases": {},
+      "provenance": {
+        "provider": "Material Symbols (Google)",
+        "origin": "material-symbols",
+        "license": "Apache-2.0",
+        "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+        "sourceUrl": "https://fonts.google.com/icons",
+        "note": "Built with the Figma Material Symbols plugin: Rounded shape, weight 400, fill off, grade normal, optical size 24dp. Brand marks and custom glyphs carry their own complete provenance override."
+      },
+      "variants": {
+        "17712:4501": {
+          "nodeId": "17712:4501",
+          "file": "17712-4501.svg",
+          "sha256": "91933f2aab60d2f7cfcc323710286778425015152cc0d5843bc05e0f0cbb0444"
         }
       }
     }

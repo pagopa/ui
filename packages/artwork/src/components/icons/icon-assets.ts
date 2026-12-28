@@ -164,6 +164,13 @@ export const iconAssets: Record<string, IconAsset> = {
     aliases: {},
     variants: { "15901:18592": { nodeId: "15901:18592", file: "15901-18592.svg" } },
   },
+  "17712:4501": {
+    name: "arrow_outward",
+    rendering: "mask",
+    defaultVariantNodeId: "17712:4501",
+    aliases: {},
+    variants: { "17712:4501": { nodeId: "17712:4501", file: "17712-4501.svg" } },
+  },
   "2080:3319": {
     name: "arrow_menu_close",
     rendering: "mask",
@@ -1236,6 +1243,7 @@ export const iconAssetsByName = {
   approval_delegation: iconAssets["1101:4296"],
   arrow: iconAssets["98:919"],
   arrow_menu_close: iconAssets["2080:3319"],
+  arrow_outward: iconAssets["17712:4501"],
   attach_email: iconAssets["98:1290"],
   attach_file: iconAssets["99:2208"],
   auto_awesome_mosaic: iconAssets["99:2180"],
@@ -1399,6 +1407,7 @@ export type IconVariantsByName = {
   approval_delegation: never
   arrow: "down" | "left" | "right" | "up"
   arrow_menu_close: never
+  arrow_outward: never
   attach_email: never
   attach_file: never
   auto_awesome_mosaic: never

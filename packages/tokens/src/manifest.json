@@ -1,14 +1,15 @@
 {
   "schemaVersion": 2,
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "syncedAt": "2026-11-30",
+  "syncedAt": "2026-12-28",
   "source": {
     "method": "rest-variables-local + rest-file-styles + rest-file-nodes",
-    "ids": "published keys from REST /variables/local and /files/<key>/styles, 2026-11-30",
+    "ids": "published keys from REST /variables/local and /files/<key>/styles, 2026-12-28",
     "libraries": [
       "Breakpoints",
       "Collection 1",
       "Color Primitives",
+      "Custom Style",
       "Design tokens",
       "Device size",
       "Foundation",
@@ -1914,10 +1915,11 @@
       "category": "size",
       "origin": "local-extension",
       "source": {
-        "kind": "snapshot",
-        "note": "48px is the most recurring control box height in the component roots (88 variants)"
+        "kind": "variable",
+        "ref": "458e68867bcbd7f09ece93ebca1a7014317748f1",
+        "note": "size/field-height = 48 in the Multiselect Counter / Geometry collection: the file publishes the height the component roots recur on (88 variants)"
       },
-      "reason": "default control height; no published variable — requested to design",
+      "reason": "the published variable names a field measurement, not the control scale, so the value is carried under our own name",
       "cssName": "figma-size-control-48"
     },
     "size-control-56": {
@@ -2034,10 +2036,11 @@
       "category": "spacing",
       "origin": "local-extension",
       "source": {
-        "kind": "snapshot",
-        "note": "padding: 12px appears 7575 times, itemSpacing: 12px 1223 times in the component roots"
+        "kind": "variable",
+        "ref": "941bbbe34482e9ac7f0879ed6ef832e0abaac878",
+        "note": "space/field-padding-x = 12 in the Multiselect Counter / Geometry collection: the file publishes the value as a field padding, and 12px recurs 7575 times as padding and 1223 times as itemSpacing in the component roots"
       },
-      "reason": "the most recurring value outside the published scale; no published variable — requested to design",
+      "reason": "the published variable names a field measurement, not the spacing scale, so the value is carried under our own name",
       "theme": {
         "namespace": "spacing",
         "key": "3"
@@ -2511,6 +2514,8 @@
     "Black/100": "hidden draft overlay alphas, not published",
     "Black/200": "hidden draft overlay alphas, not published",
     "Button/Button primary": "legacy MUI Italia namespace superseded by Color/Button/*",
+    "Color 1": "unbound remote Custom Style variable hidden from publishing, duplicating Color/Neutrals/White and Black",
+    "Color 12": "unbound remote Custom Style variable hidden from publishing, duplicating Color/Neutrals/White and Black",
     "Color/Blue IO/Blue IO 100": "App IO library variable, not published by MUI Italia Next",
     "Color/Blue IO/Blue IO 300": "App IO library variable, not published by MUI Italia Next",
     "Color/Blue IO/Blue IO 500": "App IO library variable, not published by MUI Italia Next",
@@ -2536,7 +2541,7 @@
     "Device/SM Tablet 600": "layout sizes, not runtime CSS tokens",
     "Device/XL Desltop 1536": "layout sizes, not runtime CSS tokens",
     "Device/XS Mobile 320": "layout sizes, not runtime CSS tokens",
-    "Divider/Divider fill": "hidden draft alias of Color/Neutri/Grey 100, not published",
+    "Divider/Divider fill": "hidden draft alias of Color/Neutrals/Grey 100, not published",
     "Height/Big": "minimum viewport height at the small-device breakpoints: a layout size, like Device/*",
     "Height/Small": "minimum viewport height at the small-device breakpoints: a layout size, like Device/*",
     "LG Desktop": "duplicate shorthand of Device/* and of the breakpoints",

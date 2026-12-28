@@ -17,7 +17,7 @@ export type FigmaToken = {
 
 export const figmaTokenSource = {
   fileKey: "pvhsJpPGQbEwNLiyP7BOIw",
-  syncedAt: "2026-11-30",
+  syncedAt: "2026-12-28",
   method: "rest-variables-local + rest-file-styles + rest-file-nodes",
 }
 

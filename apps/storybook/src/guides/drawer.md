@@ -6,7 +6,7 @@
 - On mobile compose a full-width bottom sheet anchored to the bottom edge; keep 24px of empty space at its top and let the body scroll inside the viewport.
 - At the SM breakpoint keep the desktop placement and width, with the title on the mobile type scale.
 - Use the drawer for additional details about an object, or to select and insert elements that affect the main page, such as adding from a library.
-- Keep the action row anchored to the bottom of the panel: only the content scrolls, the actions stay visible.
+- Choose where the actions sit by what they do. An operational drawer, whose action confirms or changes something (for example "Applica filtri"), keeps the action row anchored to the bottom of the panel at every breakpoint: only the content scrolls, the action stays visible — `footerPlacement="pinned"`, the default. An editorial or informative drawer, whose action closes or acknowledges ("Chiudi", "Ho capito"), places the actions after the content, reached at the end of the scroll — `footerPlacement="flow"`.
 
 <!-- component-rules:end -->
 

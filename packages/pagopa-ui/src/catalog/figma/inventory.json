@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "syncedAt": "2026-12-14",
-  "fileVersion": "2431439187440892290",
-  "lastModified": "2026-12-10T17:32:52Z",
+  "syncedAt": "2026-12-28",
+  "fileVersion": "2436228484471324245",
+  "lastModified": "2026-12-23T17:17:37Z",
   "components": [
     {
       "nodeId": "50:1700",
@@ -9598,7 +9598,7 @@
             "width": 272,
             "height": 533
           },
-          "designFingerprint": "47caed7e8a4b8d6258b4a3565fa27c1dae8bce80e4faa5b8998b1522db4109a6"
+          "designFingerprint": "803daf69cf030a0542e194d9ce079eb6e8bb8d520d9614f5406b33feed617e1a"
         },
         {
           "nodeId": "617:18348",
@@ -9618,7 +9618,7 @@
             "width": 272,
             "height": 533
           },
-          "designFingerprint": "f71672b3ef9c97234ac5dc97380b5426a28473827e5ba6c05304b8552040a98a"
+          "designFingerprint": "7738548fc22ae301b4ad0d7f77a368cc6b8e3c939d5ac10927beee61acec4200"
         },
         {
           "nodeId": "617:19035",
@@ -9628,7 +9628,7 @@
             "width": 272,
             "height": 533
           },
-          "designFingerprint": "96fdd0c4835d36ed77a624299c7ede2d73e56e555b129e24f09222874ecd6317"
+          "designFingerprint": "2f9b8a9cab9760a9b9b11e0be7cc26fdc844d50d306e92d55c4189165b5df10a"
         },
         {
           "nodeId": "756:6063",
@@ -9652,7 +9652,7 @@
         }
       ],
       "contractFingerprint": "e083f9d18c71c0ae68838ab75d2a136cc62ea0486c35c88d743af7fc7592f4e4",
-      "designFingerprint": "742d16e97d55cf234732798d95d8078f9b9c1e0a4fef84cb89d9adad8d202400"
+      "designFingerprint": "0a28d17daab5c0db2fa37cc7d37185d66037239f45b73259a7e6a73f7398b972"
     },
     {
       "nodeId": "731:20386",
@@ -9688,7 +9688,7 @@
             "width": 320,
             "height": 908
           },
-          "designFingerprint": "b80ae2fa7f31b74644e2bb8143d3d4f02e36f78447cc12422b97a9b763e71cb7"
+          "designFingerprint": "1ccee2da33f942a32d7a0ed3f658cf4b30e21230905abf61a52810eab3c64a80"
         },
         {
           "nodeId": "731:20387",
@@ -9698,11 +9698,11 @@
             "width": 410,
             "height": 912
           },
-          "designFingerprint": "9111951bc4010053229200a0289da78d263824ea34f413807e096751a73727d5"
+          "designFingerprint": "f07b3591feb6e0755deac6c759547264bce5031928327901fb7beb9a18f86d76"
         }
       ],
       "contractFingerprint": "0fbc8c1112a17b812825ecc974ab626e85ebe557763c4e265a83bc13b3f7cc33",
-      "designFingerprint": "7c7ccd170aac360e581e2840b575500b5067e44dbbeffca5f26d7e843b299468"
+      "designFingerprint": "39552589fe19e6a1979be333be4a40f00bd5a955fe8e6e3540bac7954ec48674"
     },
     {
       "nodeId": "733:22841",
@@ -10793,7 +10793,7 @@
             "width": 320,
             "height": 96
           },
-          "designFingerprint": "fd40387775c20de7395116e4e562453de3d651b8099f41384cf2794b2804f46c"
+          "designFingerprint": "89f0a8a17729e3a9c18602f40078ccce5c2e0b330524454411c846201f88c31e"
         },
         {
           "nodeId": "1029:3195",
@@ -10827,7 +10827,7 @@
         }
       ],
       "contractFingerprint": "b49364e00e6e100209c660d06f159ffeec44ab09f9edc9fae4f1b1e29031b654",
-      "designFingerprint": "c0039b3d714e81fc4b425a1592e0b65d9f031e25e3e66a63a1723bb345c3f5fa"
+      "designFingerprint": "1b3b9f7b73b975ed2b11b4aa0a16fbaa24beb6c5e1eb11b9fd4d55fb97dc9e04"
     },
     {
       "nodeId": "920:4502",
@@ -11843,7 +11843,7 @@
             "width": 417,
             "height": 720
           },
-          "designFingerprint": "57c8df9691a0a4f47a78b8d525c31a8213c2389d4d7f609dd4e5c929aa615846"
+          "designFingerprint": "3b12b5825cdc486e5b8751a264bb7a4032c54afd26746e7ecc1e976039ce145b"
         },
         {
           "nodeId": "1278:11987",
@@ -11853,7 +11853,7 @@
             "width": 320,
             "height": 760
           },
-          "designFingerprint": "059819e665892fa97a9b5157a4dcefd7238b994a574e238e1430df13e71e6f5d"
+          "designFingerprint": "055851f6b03810f701873f7e5f9ecf4f68099d81b1fcf89d5cefd19c48a0b41d"
         },
         {
           "nodeId": "1299:12374",
@@ -11897,7 +11897,7 @@
         }
       ],
       "contractFingerprint": "1e6c6e5a3d933d2d3d131c4f05916a891b2b2d136024a5c9ce92a5b26811369c",
-      "designFingerprint": "49a3f4ee81dcfeb2d1c79dcd8c055fbb2ccc6d1d2bbb8e2380c07952a6b65fe4"
+      "designFingerprint": "dd7392a60177d4c10e004bbc1bb8b9b19be78d989bf938a42eea17c3e8144dac"
     },
     {
       "nodeId": "1293:8394",
@@ -14101,7 +14101,7 @@
             "width": 320,
             "height": 650
           },
-          "designFingerprint": "b75af6c77ab8ef3c55643a746961b7297afbf8e6eb43a715b5f8fe9b8a35bd90"
+          "designFingerprint": "93177879dbd4fb3c9f88d7864d4501a00a2c709db4a5be1e94484e804d0e6810"
         },
         {
           "nodeId": "1992:131352",
@@ -14111,7 +14111,7 @@
             "width": 600,
             "height": 800
           },
-          "designFingerprint": "9fb1bc4793d9bbdba05f415cee38896a35a8319270061314f77b4fe28d556a84"
+          "designFingerprint": "e44d4710b46649f5be70df2b97732c778261b87162238df0e6da90baa14c228d"
         },
         {
           "nodeId": "1992:131355",
@@ -14121,7 +14121,7 @@
             "width": 900,
             "height": 800
           },
-          "designFingerprint": "c25cf77f6b77e32940f9c3de619f7401cc96daf063026d7c7bf259eb73511c55"
+          "designFingerprint": "60e9e39f05126b7768357933b6efac7ab6701c85180454aa99f6dbc570ea8a8f"
         },
         {
           "nodeId": "1992:131357",
@@ -14131,7 +14131,7 @@
             "width": 1200,
             "height": 800
           },
-          "designFingerprint": "fded4571b097f78095c1cc1b5cf2f8b90c27e2320dba59e58671c1e4f248410f"
+          "designFingerprint": "927da82044c430f6057eb4ff1ead87d277dc5fa0882c4b74e34834fffa9c1e01"
         },
         {
           "nodeId": "1992:131360",
@@ -14141,11 +14141,11 @@
             "width": 1536,
             "height": 800
           },
-          "designFingerprint": "27515fbb80e47d4c71634d8a95733c5174a35b05f4506e6ded19fe65e6e310ad"
+          "designFingerprint": "ae588f58973318aaa22788861706fcf5e524aae9ebb79f9443c62d21f64ef378"
         }
       ],
       "contractFingerprint": "917f18b1caeac5f046e97398aa6039468bb1f11f33b6569deadee97d375a11b4",
-      "designFingerprint": "1b0d866028ae240d2e1f089979bc7b965816d871a231740662424b8046503cf5"
+      "designFingerprint": "b0f81a27c0bac90b16121e6a8bf586950e0a719e6cd3bf7afe1b30fb119416dc"
     },
     {
       "nodeId": "1992:147363",
@@ -14181,7 +14181,7 @@
             "width": 320,
             "height": 650
           },
-          "designFingerprint": "61119dbfb1a83ff6478e8e19884f536d161be8eb7b8c851ddd588c1fc1e46553"
+          "designFingerprint": "d9d9c3d459da0d498f8a2388443a41dec69da777144436bc8bca8ad61c4e3bb1"
         },
         {
           "nodeId": "1992:147359",
@@ -14191,7 +14191,7 @@
             "width": 600,
             "height": 962
           },
-          "designFingerprint": "ed5fb5c3817722e5fbe1b7976b2ecdfe86b294a463bb3561a2bdacf1e9aaf988"
+          "designFingerprint": "b1fb63ee80c4c8e591f995be0f9ebd8aff13e8bf1ee7bbef3ddc8f6d65c99072"
         },
         {
           "nodeId": "1992:147360",
@@ -14201,7 +14201,7 @@
             "width": 900,
             "height": 962
           },
-          "designFingerprint": "2b08bca73db0ea12fedb23ebad73f1fa70ccb2ede6db1481fcb2f5d2754d95e0"
+          "designFingerprint": "f45a350875f5a0a71d741c0db477d37f16cfe72e4b9178335ecf94cbdf4c55e9"
         },
         {
           "nodeId": "1992:147361",
@@ -14211,7 +14211,7 @@
             "width": 1200,
             "height": 962
           },
-          "designFingerprint": "0306bb0764123c5d2a098d48aef8c18faae2c95b4d2988fb9731e45089a3c0a6"
+          "designFingerprint": "805c1c16df8a2d3553472bece7f36a937d312accd0646b076fc019cafbd3e106"
         },
         {
           "nodeId": "1992:147362",
@@ -14221,11 +14221,11 @@
             "width": 1536,
             "height": 962
           },
-          "designFingerprint": "ded68b4fbe4b9e5fd8b0537e0e09b4196b6b56d3d7d37f2d4d72ad4c90fe5800"
+          "designFingerprint": "a0a424dadfb8eb68c49ca86d32fb25d15a6c79ab17fb338b0431b4581e86d29f"
         }
       ],
       "contractFingerprint": "0dae598e39b3e6b61e1359540ea15bc82ef54481d0f21d8d4bbd487b74a93599",
-      "designFingerprint": "5c4edb3a23255392c44f96a0a43862049133ae561d5195f03272b617d7c0c629"
+      "designFingerprint": "1dbc5a2b48174a781570b2c9469dc8a027484cd32a9106243c07671f58b77941"
     },
     {
       "nodeId": "2080:3319",
@@ -18053,6 +18053,155 @@
       "dependencies": [],
       "contractFingerprint": "267dca6da50c2b6e7daad104ebb154c13166a1c17543a1a79c165cefe92a1f75",
       "designFingerprint": "199364d7b397d1e116a50482a5f6f716acaadfc7dd7479f7a55dad5017408cc9"
+    },
+    {
+      "nodeId": "17712:4501",
+      "name": "arrow_outward",
+      "type": "COMPONENT",
+      "pageId": "1:24",
+      "pageName": "• Icon 🟢",
+      "assetKey": "6136bc1f7c95ed48acd53b0ca422aac2ff626d2e",
+      "sources": ["rest"],
+      "properties": {},
+      "dependencies": [],
+      "contractFingerprint": "267dca6da50c2b6e7daad104ebb154c13166a1c17543a1a79c165cefe92a1f75",
+      "designFingerprint": "4971fb6e89383ab84c26ea981ea5e1e616b16183fcb7ceb8f8d56ad95b606f3f"
+    },
+    {
+      "nodeId": "17729:5523",
+      "name": "AvatarMini",
+      "type": "COMPONENT_SET",
+      "pageId": "157:744",
+      "pageName": "• Avatar 🟠",
+      "assetKey": "7721833608129b41011f6cce22a936d1ce3bb1dc",
+      "sources": ["rest"],
+      "properties": {
+        "Product#1527:9": {
+          "type": "INSTANCE_SWAP",
+          "defaultValue": "1527:8132"
+        },
+        "Ente#6274:1": {
+          "type": "INSTANCE_SWAP",
+          "defaultValue": "160:1248"
+        },
+        "Institutions#7628:77": {
+          "type": "INSTANCE_SWAP",
+          "defaultValue": "160:1250"
+        },
+        "Services#7711:0": {
+          "type": "INSTANCE_SWAP",
+          "defaultValue": "160:1259"
+        },
+        "Type": {
+          "type": "VARIANT",
+          "defaultValue": "Placeholder",
+          "variantOptions": [
+            "Institutions",
+            "Municipalities",
+            "Placeholder",
+            "Products",
+            "Selected",
+            "Services",
+            "Skeleton"
+          ]
+        }
+      },
+      "dependencies": [
+        {
+          "external": true,
+          "assetKey": "33de951e1de87c371fba939cff6f75b592fb46d3"
+        },
+        {
+          "external": true,
+          "assetKey": "53a7526bdaa5656b83371b424519bd896fd29d16"
+        },
+        {
+          "external": true,
+          "assetKey": "5a59b8bc80b5d9b63c7ffeefecf5f77c06aa8757"
+        },
+        {
+          "external": true,
+          "assetKey": "b2cd2a805ec367b082411a7c1d44d2e6dff8ff30"
+        },
+        {
+          "external": true,
+          "assetKey": "dcf58a8b01cab6b6f6b2efd6b48d6677cac93b41"
+        }
+      ],
+      "variants": [
+        {
+          "nodeId": "17729:5524",
+          "name": "Type=Placeholder",
+          "device": null,
+          "box": {
+            "width": 32,
+            "height": 32
+          },
+          "designFingerprint": "ec207cc035acc5cae01985efdabb4e128f9939370bb9bb5b7eb426fd90da2e63"
+        },
+        {
+          "nodeId": "17729:5529",
+          "name": "Type=Selected",
+          "device": null,
+          "box": {
+            "width": 32,
+            "height": 32
+          },
+          "designFingerprint": "740f07f6d9bad70169ca070548b6e06b5cf0681415fa8b83bd90c4318d1e041b"
+        },
+        {
+          "nodeId": "17729:5533",
+          "name": "Type=Municipalities",
+          "device": null,
+          "box": {
+            "width": 32,
+            "height": 32
+          },
+          "designFingerprint": "2c8bcda402e69dcff6d3d6091f8f115859d4c219ce24ad89398885f99ef24305"
+        },
+        {
+          "nodeId": "17729:5540",
+          "name": "Type=Institutions",
+          "device": null,
+          "box": {
+            "width": 32,
+            "height": 32
+          },
+          "designFingerprint": "d08e31dfece0ac9732f2728f1c848e7a95cbb8c402ae3d8e5cf92d7214128daf"
+        },
+        {
+          "nodeId": "17729:5547",
+          "name": "Type=Services",
+          "device": null,
+          "box": {
+            "width": 32,
+            "height": 32
+          },
+          "designFingerprint": "e5b25d6bd115eb2a118a1b4fddc3ca669e08fd329d1214beb656d54c90b90732"
+        },
+        {
+          "nodeId": "17729:5554",
+          "name": "Type=Products",
+          "device": null,
+          "box": {
+            "width": 32,
+            "height": 32
+          },
+          "designFingerprint": "ea17a53bbf5ff35d4d2116d5e5ee0a1d6cb6db425ee2c558bf11d3a0e998a40b"
+        },
+        {
+          "nodeId": "17729:5561",
+          "name": "Type=Skeleton",
+          "device": null,
+          "box": {
+            "width": 32,
+            "height": 32
+          },
+          "designFingerprint": "4dac3378eac5fa542ad5e1f975794bd0bc36bacad383b708da0750ed82528154"
+        }
+      ],
+      "contractFingerprint": "9543a1fb8c95978b4eaf4e5e048ceace14cd6bacebd3f433ad8545070447f44f",
+      "designFingerprint": "02e12ddd21cbd1a3696d90b1f3df2cc3daabb5f0e6c7efb43bd03f92318cbd8a"
     }
   ]
 }

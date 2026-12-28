@@ -13,6 +13,7 @@ export const figmaIconNames = [
   "approval_delegation",
   "arrow",
   "arrow_menu_close",
+  "arrow_outward",
   "attach_email",
   "attach_file",
   "auto_awesome_mosaic",

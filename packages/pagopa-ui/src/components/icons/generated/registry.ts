@@ -24,6 +24,7 @@ import { variants as confirmationNumberVariants } from "./confirmation-number"
 import { variants as schoolVariants } from "./school"
 import { variants as directionsSubwayVariants } from "./directions-subway"
 import { variants as healthAndSafetyVariants } from "./health-and-safety"
+import { variants as arrowOutwardVariants } from "./arrow-outward"
 import { variants as arrowMenuCloseVariants } from "./arrow-menu-close"
 import { variants as leftPanelCloseVariants } from "./left-panel-close"
 import { variants as ioLogoVariants } from "./io-logo"
@@ -190,6 +191,7 @@ export const iconVariantsByName: Record<FigmaIconName, IconVariantComponents> = 
   school: schoolVariants,
   directions_subway: directionsSubwayVariants,
   health_and_safety: healthAndSafetyVariants,
+  arrow_outward: arrowOutwardVariants,
   arrow_menu_close: arrowMenuCloseVariants,
   left_panel_close: leftPanelCloseVariants,
   "IO logo": ioLogoVariants,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "fileKey": "pvhsJpPGQbEwNLiyP7BOIw",
-  "syncedAt": "2026-12-14",
+  "syncedAt": "2026-12-28",
   "nodes": {
     "50:1700": {
       "figma": "White Template",
@@ -3000,7 +3000,7 @@
       "figma": "Informative Drawer",
       "page": "◆ KEY TEMPLATE",
       "type": "COMPONENT_SET",
-      "status": "pending",
+      "status": "implemented",
       "exports": [],
       "unexported": [
         "InformativeDrawer"
@@ -3857,6 +3857,30 @@
         "PagoPAIcon"
       ],
       "story": "foundations-icons-and-pictograms--catalogue"
+    },
+    "17712:4501": {
+      "figma": "arrow_outward",
+      "page": "• Icon 🟢",
+      "type": "COMPONENT",
+      "status": "implemented",
+      "exports": [
+        "PagoPAIcon"
+      ],
+      "story": "foundations-icons-and-pictograms--catalogue"
+    },
+    "17729:5523": {
+      "figma": "AvatarMini",
+      "page": "• Avatar 🟠",
+      "type": "COMPONENT_SET",
+      "status": "implemented",
+      "exports": [
+        "Avatar"
+      ],
+      "story": "components-content-avatar--figma-mini-states",
+      "propsMap": {
+        "version": 1,
+        "props": {}
+      }
     }
   },
   "exports": {
@@ -3883,7 +3907,8 @@
     ],
     "Avatar": [
       "160:1344",
-      "160:1403"
+      "160:1403",
+      "17729:5523"
     ],
     "Badge": [
       "360:797"
@@ -4166,7 +4191,8 @@
       "14709:279",
       "15901:18590",
       "15901:18591",
-      "15901:18592"
+      "15901:18592",
+      "17712:4501"
     ],
     "PagoPAPictogram": [
       "329:1629",
