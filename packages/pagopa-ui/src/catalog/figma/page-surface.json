@@ -2567,7 +2567,7 @@
           "kind": "COMPONENT_SET",
           "inLibrary": true,
           "decision": "pending",
-          "reason": "Reviewed desktop 1278:6528 (417x800) and mobile 1278:6526 (320x646): mobile matches, desktop uses the nearest 416px token (1px residue); body description, 40px action gap, bottom sheet without a handle, 8px header gap and shadow-32. The 2026-11-20 drift changed nothing in this tree. Pending the shared width/mobile decision and the unreviewed Service detail, Search, Filters and Sort dependencies: https://github.com/pagopa/ui/issues/39."
+          "reason": "2026-12-28 delta reviewed: only layer renames (List item, .Single drop down item, .Drawer drop down) and, in both Search variants, AvatarSmall -> AvatarMini at the same 32px; none of it settles the open question. Reviewed desktop 1278:6528 (417x800) and mobile 1278:6526 (320x646): mobile matches, desktop uses the nearest 416px token (1px residue). Pending the shared width/mobile decision and the unreviewed Service detail, Search, Filters and Sort dependencies: https://github.com/pagopa/ui/issues/39."
         },
         {
           "nodeId": "1294:14848",
