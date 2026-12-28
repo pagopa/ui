@@ -1,8 +1,21 @@
-One `Avatar` covers both source sizes and their visual states. The required `alt`
+One `Avatar` covers every source size and its visual states. The required `alt`
 names the composite image throughout loading, selection and image recovery; the
 internal native image is decorative. Callers supply `src`, optional `initials` and
 any organisation or product artwork. The default `imageFit="cover"` preserves
 photographs; `"contain"` places source logos on a white frame.
+
+| Source set                | `size`      | Face |
+| ------------------------- | ----------- | ---- |
+| `AvatarMini` (17729:5523) | `"compact"` | 32px |
+| `AvatarSmall` (160:1344)  | `"small"`   | 44px |
+| `AvatarBig` (160:1403)    | `"large"`   | 64px |
+
+The `Type` variant of each set is not one prop: `Type=Placeholder` is the default
+face, `Type=Selected` is `selected`, `Type=Skeleton` is `loading`, and
+`Type=Municipalities`, `Institutions`, `Services` and `Products` are the caller's
+logo passed as `src` with `imageFit="contain"`. `AvatarMini` is the face list rows
+and the Dropdown panel compose; its 24px contained logo is 1px larger than the
+source's 23px.
 
 ```tsx
 <Avatar

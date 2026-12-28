@@ -1702,8 +1702,7 @@
           "name": "AvatarMini",
           "kind": "COMPONENT_SET",
           "inLibrary": true,
-          "decision": "pending",
-          "reason": "Figma delta 2026-12-28: queued by the drift refresh, the review decides"
+          "decision": "shipped"
         }
       ],
       "compositions": []

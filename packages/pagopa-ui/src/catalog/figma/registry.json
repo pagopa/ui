@@ -3833,8 +3833,15 @@
       }
     },
     "17729:5523": {
-      "status": "pending",
-      "note": "Figma delta 2026-12-28: review new/changed node or dependency before marking implemented"
+      "status": "implemented",
+      "target": {
+        "module": "src/components/content/avatar.tsx",
+        "export": "Avatar",
+        "story": "apps/storybook/src/Avatar.stories.tsx",
+        "storyExports": ["FigmaMiniStates"],
+        "props": {}
+      },
+      "note": "Mini source set added 2026-12-23 for list rows and the Dropdown panel. All seven Type variants render through Avatar size=\"compact\": 32px face, 5.82px corners (8/11 of the small radius), 16px placeholder and check glyphs. Contained logos are 24px against the source 23px at a 4px inset (-1px, the same residue as AvatarBig). Type spreads over selected, loading and src/imageFit, so no axis maps to one prop. Guide: apps/storybook/src/guides/avatars.md."
     }
   }
 }
