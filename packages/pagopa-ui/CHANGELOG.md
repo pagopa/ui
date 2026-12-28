@@ -1,3 +1,13 @@
+## 0.1.18 (2026-12-28)
+
+### 🚀 Features
+
+- feat(icons): add the arrow_outward icon from the Figma library ([#257](https://github.com/pagopa/ui/pull/257))
+
+### ❤️ Thank You
+
+- gunzip
+
 ## 0.1.17 (2026-12-14)
 
 ### 🚀 Features
